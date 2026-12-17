@@ -248,8 +248,9 @@
 
   /* ---------- onboarding ---------- */
   .prog { flex: 1; display: flex; gap: 4px; }
-  .prog i { flex: 1; height: 4px; border-radius: 2px; background: var(--raised); transition: background-color 240ms var(--ease); }
-  .prog i.on { background: var(--text); }
+  .prog i { position: relative; flex: 1; height: 4px; border-radius: 2px; background: var(--raised); overflow: hidden; }
+  .prog i b { position: absolute; inset: 0; background: var(--text); transform: scaleX(0); transform-origin: left center; transition: transform 420ms var(--ease); }
+  .prog i.on b { transform: scaleX(1); }
   .count { font-size: 13px; color: var(--text-3); min-width: 36px; text-align: right; }
   .buddy { display: flex; align-items: center; gap: 12px; padding: 8px 24px 0; min-height: 88px; }
   .buddy .mz { flex: 0 0 64px; width: 64px; height: 64px; }
@@ -306,6 +307,8 @@
   .people { list-style: none; margin: 0 16px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
   .person { padding: 12px; border-radius: 12px; background: var(--card); border: 1px solid var(--hair); }
   .person .top { display: flex; align-items: center; gap: 12px; }
+  .av { flex: 0 0 36px; width: 36px; height: 36px; border-radius: 50%; overflow: hidden; display: block; }
+  .av img { width: 100%; height: 100%; display: block; transform: translateY(3px) scale(1.08); }
   .ini { flex: 0 0 36px; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 500; background: var(--raised); color: var(--text); }
   .person .who2 { min-width: 0; flex: 1; font-size: 14px; line-height: 18px; }
   .person .who2 small { display: block; font-size: 12px; color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -535,7 +538,7 @@
 
       <!-- home: all agents -->
       <section class="screen" id="s-home" aria-label="Home">
-        <div class="nav"><div class="ini" id="homeIni"></div><div><div class="title" style="font-size:20px;line-height:24px">Your team</div><div class="orgname" id="homeOrg"></div></div><span class="date" style="margin-left:auto;font-size:12px;color:var(--text-3)">17 Dec</span></div>
+        <div class="nav"><span class="av" style="background:#E9DCCB;width:40px;height:40px;flex-basis:40px"><img src="avatars/riya.svg" alt="Riya"></span><div><div class="title" style="font-size:20px;line-height:24px">Your team</div><div class="orgname" id="homeOrg"></div></div><span class="date" style="margin-left:auto;font-size:12px;color:var(--text-3)">17 Dec</span></div>
         <div class="scroll">
           <div class="agents" id="agents"></div>
           <div class="dots" id="agDots" aria-hidden="true"></div>
@@ -947,7 +950,7 @@
   let step = 0;
   const qEl = document.getElementById('q'), sayEl = document.getElementById('say'), buddy = document.getElementById('buddy');
   const prog = document.getElementById('prog');
-  prog.innerHTML = STEPS.map(() => '<i></i>').join('');
+  prog.innerHTML = STEPS.map(() => '<i><b></b></i>').join('');
   setMood(buddy, A.cash, '');
   let lastMood = null, lastText = '';
   function react() {
@@ -955,6 +958,7 @@
     if (r.mood !== lastMood) { setMood(buddy, null, r.mood); lastMood = r.mood; }
     if (r.text !== lastText) { sayEl.textContent = r.text; lastText = r.text; }
   }
+  let stepBusy = false;
   function renderStep(dir = 1) {
     const st = STEPS[step];
     const draw = () => {
@@ -977,17 +981,33 @@
       document.getElementById('onbCount').textContent = `${step + 1}/${STEPS.length}`;
       document.getElementById('onbNext').textContent = step === STEPS.length - 1 ? 'Finish' : 'Continue';
       react();
-      qEl.classList.remove('out'); qEl.classList.add(dir > 0 ? 'in' : 'out'); void qEl.offsetWidth; qEl.classList.remove('in', 'out');
     };
-    if (reduced || !qEl.innerHTML) return draw();
-    qEl.classList.add(dir > 0 ? 'out' : 'in'); setTimeout(draw, 160);
+    const buddyWrap = document.querySelector('#s-onb .buddy');
+    const first = !qEl.innerHTML;
+    if (first || reduced) { draw(); return; }
+    stepBusy = true;
+    const dx = dir > 0 ? 1 : -1;
+    const outEls = [buddyWrap, ...qEl.children];
+    const outs = outEls.map((el, i) => el.animate(
+      [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateX(${-28 * dx}px)` }],
+      { duration: 170, delay: i * 25, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'forwards' }));
+    Promise.all(outs.map((o) => o.finished)).then(() => {
+      draw();
+      outs.forEach((o) => o.cancel());
+      const inEls = [buddyWrap, ...qEl.children];
+      const ins = inEls.map((el, i) => el.animate(
+        [{ opacity: 0, transform: `translateX(${32 * dx}px)` }, { opacity: 1, transform: 'none' }],
+        { duration: 380, delay: i * 55, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'backwards' }));
+      Promise.all(ins.map((x) => x.finished)).then(() => { stepBusy = false; });
+    });
   }
   document.getElementById('onbNext').addEventListener('click', () => {
+    if (stepBusy) return;
     if (step < STEPS.length - 1) { step++; renderStep(1); return; }
     setMood(buddy, null, 'load'); lastMood = 'load';
     loading(`Setting up ${ans.company || 'your company'}`, 1400, () => { applyAnswers(); go('connect'); });
   });
-  document.getElementById('onbBack').addEventListener('click', () => { if (step > 0) { step--; renderStep(-1); } else back(); });
+  document.getElementById('onbBack').addEventListener('click', () => { if (stepBusy) return; if (step > 0) { step--; renderStep(-1); } else back(); });
 
   // ---------- connectors ----------
   const TOOLS = [
@@ -1040,14 +1060,14 @@
   const TAGS = ['Cash', 'Bank', 'Invoices', 'Payroll', 'Investors', 'Decisions'];
   const ROLES = { Owner: TAGS, Admin: TAGS, Finance: ['Cash', 'Bank', 'Invoices', 'Decisions'], Viewer: ['Cash'] };
   const people = [
-    { name: 'Riya', email: 'you', role: 'Owner', tags: [...TAGS], you: true },
-    { name: 'Arjun Mehta', email: 'arjun@vardhan.in', role: 'Admin', tags: [...TAGS] },
-    { name: 'S. Iyer & Co', email: 'ca@iyerco.in', role: 'Finance', tags: [...ROLES.Finance] },
+    { name: 'Riya', email: 'you', role: 'Owner', tags: [...TAGS], you: true, av: 'avatars/riya.svg', bg: '#E9DCCB' },
+    { name: 'Arjun Mehta', email: 'arjun@vardhan.in', role: 'Admin', tags: [...TAGS], av: 'avatars/arjun.svg', bg: '#D6E4D2' },
+    { name: 'S. Iyer & Co', email: 'ca@iyerco.in', role: 'Finance', tags: [...ROLES.Finance], av: 'avatars/ca.svg', bg: '#D8DEEB' },
   ];
   const peopleEl = document.getElementById('people');
   function renderPeople() {
     peopleEl.innerHTML = people.map((p, i) => `<li class="person" data-i="${i}">
-      <div class="top"><span class="ini">${initials(p.name)}</span>
+      <div class="top"><span class="av" style="background:${p.bg}"><img src="${p.av}" alt=""></span>
         <span class="who2">${p.name}${p.you ? ' (you)' : ''}<small>${p.invited ? '<span class="inv">Invite sent</span> · ' : ''}${p.you ? 'Owner of this organisation' : p.email}</small></span>
         <select class="role" aria-label="Role for ${p.name}" ${p.you ? 'disabled' : ''}>${Object.keys(ROLES).filter((r) => p.you || r !== 'Owner').map((r) => `<option ${r === p.role ? 'selected' : ''}>${r}</option>`).join('')}${p.role === 'Custom' ? '<option selected>Custom</option>' : ''}</select></div>
       <div class="tags" role="group" aria-label="What ${p.name} can see">${TAGS.map((t) => `<button type="button" class="tag" aria-pressed="${p.tags.includes(t)}" data-tag="${t}" ${p.you ? 'disabled' : ''}>${t}</button>`).join('')}</div></li>`).join('');
@@ -1068,7 +1088,8 @@
     const inp = document.getElementById('invEmail'), v = inp.value.trim();
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) { inp.focus(); inp.style.borderColor = 'var(--neg)'; setTimeout(() => (inp.style.borderColor = ''), 1200); return; }
     const nm = v.split('@')[0].replace(/[._-]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
-    people.push({ name: nm, email: v, role: 'Viewer', tags: [...ROLES.Viewer], invited: true }); inp.value = ''; renderPeople();
+    const pool = [['avatars/p1.svg', '#EAD9D7'], ['avatars/p2.svg', '#E4DFEE'], ['avatars/p3.svg', '#E8E3C9'], ['avatars/p4.svg', '#D3E6E4']][(people.length - 3) % 4];
+    people.push({ name: nm, email: v, role: 'Viewer', tags: [...ROLES.Viewer], invited: true, av: pool[0], bg: pool[1] }); inp.value = ''; renderPeople();
   });
   document.getElementById('copyInv').addEventListener('click', async (e) => {
     const btn = e.currentTarget, text = 'https://' + document.getElementById('invLink').textContent;
@@ -1110,7 +1131,6 @@
     { a: 'ca', go: 'ca', t: 'Send the December plan to your CA', s: '3 items to review' },
   ].map((n) => `<li><button type="button" data-go="${n.go}">${mz(A[n.a])}<span>${n.t}<small>${n.s}</small></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></li>`).join('');
   function paintHome() {
-    document.getElementById('homeIni').textContent = initials(ans.name || 'You');
     document.getElementById('homeOrg').textContent = document.getElementById('orgName').value || ans.company;
   }
   applyAnswers();
