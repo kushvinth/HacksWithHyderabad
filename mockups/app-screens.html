@@ -32,7 +32,8 @@
     --amber: #d98a0b;
     --ease: cubic-bezier(0.22, 1, 0.36, 1);
   }
-  * { box-sizing: border-box; }
+  * { box-sizing: border-box; scrollbar-width: none; }
+  *::-webkit-scrollbar { display: none; }
   html, body { margin: 0; background: var(--page); color: #f2f1ee; font-family: "DM Sans", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
   html { scrollbar-color: #3a3a38 var(--page); }
   button { font: inherit; color: inherit; cursor: pointer; }

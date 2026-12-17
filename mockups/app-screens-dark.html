@@ -32,7 +32,8 @@
     --ease: cubic-bezier(0.22, 1, 0.36, 1);
     --mono: "JetBrains Mono", ui-monospace, monospace;
   }
-  * { box-sizing: border-box; }
+  * { box-sizing: border-box; scrollbar-width: none; }
+  *::-webkit-scrollbar { display: none; }
   html { scrollbar-color: #2c2c30 var(--page); }
   html, body { margin: 0; background: var(--page); color: var(--text); font-family: "DM Sans", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
   button { font: inherit; color: inherit; cursor: pointer; }
