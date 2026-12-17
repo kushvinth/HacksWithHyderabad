@@ -758,14 +758,14 @@
     { id: 'ca', name: 'CA Review', shape: 'scallop', cur: '£', color: 'var(--a-blue)', desc: 'Sends the plan to your accountant before anything counts' },
   ];
   const A = Object.fromEntries(AGENTS.map((a) => [a.id, a]));
-  // Currency mascots. Two looks to compare: ?mascot=token (default) or ?mascot=sign
-  const MSTYLE = new URLSearchParams(location.search).get('mascot') === 'sign' ? 'sign' : 'token';
+  // Currency mascots. Two looks: ?mascot=sign (default) or ?mascot=token
+  const MSTYLE = new URLSearchParams(location.search).get('mascot') === 'token' ? 'token' : 'sign';
+  const SIGN_FACE = { '₹': [65.5, 37.5], '$': [50, 20], '€': [31, 41.5], '¥': [50, 52.5], '£': [40, 48.5] };
   const SIGN_DY = { '₹': 0, '$': 2, '€': 0, '¥': 0, '£': 0 };
   function money(a) {
     if (MSTYLE === 'sign') {
       // the sign is the body; a white face sticker sits on it
-      return `<text x="50" y="${88 + SIGN_DY[a.cur]}" text-anchor="middle" font-family="Geist, system-ui, sans-serif" font-weight="800" font-size="108" fill="${a.color}">${a.cur}</text>
-        <circle cx="50" cy="47" r="18" fill="#f4f2ee"/>`;
+      return `<text x="50" y="${88 + SIGN_DY[a.cur]}" text-anchor="middle" font-family="Geist, system-ui, sans-serif" font-weight="800" font-size="108" fill="${a.color}">${a.cur}</text><circle cx="${SIGN_FACE[a.cur][0]}" cy="${SIGN_FACE[a.cur][1] + SIGN_DY[a.cur] * 0}" r="16" fill="${a.color}"/>`;
     }
     // token: flat shape, big bold white sign
     const note = a.shape === 'note';
@@ -773,7 +773,11 @@
       <text x="50" y="${note ? 74 : 86}" text-anchor="middle" font-family="Geist, system-ui, sans-serif" font-weight="800" font-size="${note ? 34 : 48}" fill="#fff">${a.cur}</text>`;
   }
   function eyesOf(a) {
-    if (MSTYLE === 'sign') return { y: 40, h: 12, w: 5, x1: 42.5, x2: 52.5, dk: ' dk', arcY: 49, arcW: 8 };
+    if (MSTYLE === 'sign') {
+      // eyes sit inside the thickest part of each sign (measured with a distance transform of Geist 800)
+      const [cx, cy] = SIGN_FACE[a.cur];
+      return { y: cy - 8, h: 16, w: 7, x1: cx - 9.5, x2: cx + 2.5, dk: " dk", arcY: cy + 4, arcW: 9 };
+    }
     const y = a.shape === 'note' ? 31 : 22;
     return { y, h: 14, w: 6, x1: 38, x2: 56, dk: '', arcY: y + 10, arcW: 10 };
   }
