@@ -39,6 +39,9 @@ class InvoiceRecord:
     paid_amount: Decimal = Decimal("0.00")
     currency: str = "INR"
     discretionary: bool = False
+    disputed: bool = False
+    dispute_reason: str = ""
+    behavioral_delay_days: int = 0
 
     @property
     def outstanding(self) -> Decimal:
@@ -201,7 +204,12 @@ def build_13_week_forecast(
                 if inv.outstanding <= Decimal("0.00"):
                     continue
                 if inv.direction == "AR":
-                    expected_date = max(as_of_date, inv.due_date + timedelta(days=ar_delay_days))
+                    if inv.disputed:
+                        continue
+                    expected_date = max(
+                        as_of_date,
+                        inv.due_date + timedelta(days=inv.behavioral_delay_days + ar_delay_days),
+                    )
                     if w_start <= expected_date <= w_end:
                         inflow = q2(inflow + inv.outstanding * ar_mult)
                 else:
@@ -249,3 +257,40 @@ def build_13_week_forecast(
         )
 
     return results
+
+
+def split_dispute_and_late_ar(
+    invoices: Sequence[InvoiceRecord],
+    as_of_date: date,
+    currency: str = "INR",
+) -> dict[str, list[InvoiceRecord]]:
+    """Separate disputed/blocked invoices from late collectible invoices."""
+    ar = [i for i in invoices if i.direction == "AR" and i.outstanding > Decimal("0.00")]
+    require_single_currency([i.currency for i in ar], currency)
+    disputed: list[InvoiceRecord] = []
+    overdue_collectible: list[InvoiceRecord] = []
+    for inv in ar:
+        if inv.disputed:
+            disputed.append(inv)
+        elif inv.due_date < as_of_date:
+            overdue_collectible.append(inv)
+    return {"disputed": disputed, "overdue_collectible": overdue_collectible}
+
+
+def simulate_discount_vs_stretch(
+    ar_target_amount: Decimal,
+    early_discount_pct: Decimal,
+    ap_stretch_amount: Decimal,
+    baseline_lowest_cash: Decimal,
+) -> dict[str, Decimal]:
+    """Compare net cash impact of early-pay discount vs. supplier bill stretch."""
+    discount_cost = q2(ar_target_amount * (early_discount_pct / Decimal("100")))
+    net_ar_boost = q2(ar_target_amount - discount_cost)
+    with_discount_lowest = q2(baseline_lowest_cash + net_ar_boost)
+    with_stretch_lowest = q2(baseline_lowest_cash + ap_stretch_amount)
+    return {
+        "discount_cost": discount_cost,
+        "net_ar_boost": net_ar_boost,
+        "with_discount_lowest_cash": with_discount_lowest,
+        "with_stretch_lowest_cash": with_stretch_lowest,
+    }

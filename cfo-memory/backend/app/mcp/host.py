@@ -9,6 +9,7 @@ ProviderKind = Literal[
     "slack",
     "razorpay",
     "tally_prime",
+    "voip",
     "github",
     "xero",
 ]
@@ -20,6 +21,7 @@ DEFAULT_READONLY_ALLOWLISTS: dict[ProviderKind, frozenset[str]] = {
     "slack": frozenset({"search_messages", "read_thread"}),
     "razorpay": frozenset({"fetch_payment", "list_payments", "list_settlements"}),
     "tally_prime": frozenset({"export_ledgers", "export_vouchers", "export_outstanding"}),
+    "voip": frozenset({"draft_collection_call", "get_call_p2p_result", "get_morning_brief_audio"}),
     "github": frozenset({"list_pull_requests", "list_workflow_runs"}),
     "xero": frozenset({"list_invoices", "list_bank_transactions", "list_contacts"}),
 }
@@ -32,6 +34,8 @@ BLOCKED_WRITE_TOOLS: frozenset[str] = frozenset({
     "send_email",
     "post_message",
     "approve_bill_payment",
+    "place_outbound_call",
+    "send_whatsapp_message",
 })
 
 

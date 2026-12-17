@@ -31,6 +31,21 @@ class SafetyAndMemoryTests(unittest.TestCase):
         with self.assertRaises(PermissionError):
             host.authorize_tool_call("t2", "razorpay-1", "fetch_payment")
 
+    def test_voip_blocks_unapproved_outbound_call(self) -> None:
+        host = MCPHostRegistry()
+        host.register_server(
+            MCPServerConfig(
+                server_id="voip-sarvam",
+                tenant_id="t1",
+                provider="voip",
+                transport="mock",
+                endpoint_or_cmd="mock://ringg-sarvam",
+            )
+        )
+        self.assertTrue(host.authorize_tool_call("t1", "voip-sarvam", "draft_collection_call").read_only)
+        with self.assertRaises(PermissionError):
+            host.authorize_tool_call("t1", "voip-sarvam", "place_outbound_call")
+
     def test_hindsight_rejects_secrets_and_isolates_tenants(self) -> None:
         hs = InMemoryHindsightClient()
         with self.assertRaises(ValueError):

@@ -3,7 +3,8 @@
 Hackathon repository for **CFO-Memory** (`cfo-memory/`), the master coding-agent build prompt (`CFO_AGENT_PROMPT.md`), reference cloner (`scripts/clone_references.sh`), and pitch videos (`burnwise-video/`, `my-video/`).
 
 ## Contents
-- [`cfo-memory/`](./cfo-memory) — Bootstrapped Slice 1–3 foundation for **CFO-Memory**:
+- [`CFO_MEMORY_MASTER_DOC.md`](./CFO_MEMORY_MASTER_DOC.md) — **Master Product, Competitive & Feature Document** (Clockwork/Agicap/Kolleno/Truewind/Centime differentiation, VoIP/Voice AI MSME workflows, behavioral payment-date adjustment, dispute queue, discount-vs-stretch simulator, MCP host, safety & evals).
+- [`cfo-memory/`](./cfo-memory) — Bootstrapped foundation for **CFO-Memory**:
   - `backend/`: FastAPI MCP host, PostgreSQL/SQLAlchemy models, deterministic `Decimal` 13-week finance engine (`base`/`downside`/`upside`), per-tenant Hindsight adapter (`retain`/`recall`/`reflect`), 11 narrow typed tools, and unit tests.
   - `frontend/`: Next.js starter dashboard.
   - `.agents/skills/`: 6 project-local `SKILL.md` skills (`cashflow-domain`, `financial-import`, `hindsight-memory`, `cashflow-forecast`, `agent-safety`, `evaluation`).

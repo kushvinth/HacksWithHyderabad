@@ -74,7 +74,14 @@ Study `references/dev-skills/superpowers` (spec -> plan -> worktrees -> TDD -> r
 ======================================================================
 1. PRODUCT SCOPE (ONE WORKFLOW DONE EXCEPTIONALLY WELL)
 ======================================================================
-Build ONE workflow end-to-end: **13-week cash-flow forecasting and early prevention of cash shortfalls**.
+Read `CFO_MEMORY_MASTER_DOC.md` for full competitive differentiation and feature specs. Build ONE workflow end-to-end: **13-week cash-flow forecasting and early prevention of cash shortfalls** (closing the experiential decision-memory loop that Clockwork, Agicap, Kolleno, Truewind, and Centime miss).
+
+Signature MVP Capabilities:
+- **13-Week Rolling Cash Trough Detector:** Separate fixed obligations (payroll, rent, GST/tax) from flexible outflows; surface base/downside/upside bands and first shortfall week.
+- **Behavioral Payment-Date Adjustment:** Override nominal invoice due dates with each customer's actual historical median delay learned in Hindsight.
+- **Dispute & Exception Queue:** Separate disputed/blocked invoices (missing PO, quality hold) from overdue collectible invoices so owners don't burn goodwill.
+- **Pre-Approved Action Playbooks & Early-Pay Discount vs. Supplier Stretch Simulator:** Preview deterministic "before vs. after 13-week cash impact" before human sign-off.
+- **VoIP / Voice AI Workflow (1 End-to-End Flow):** After owner approval, Indian-language voice agent (Ringg.ai / Acefone / Sarvam AI + Vapi behind a mockable `VoiceProvider`) calls overdue buyer, captures structured **Promise-to-Pay (P2P)** date or billing-cycle rule, updates the 13-week forecast live, and retains the behavior in Hindsight (plus optional 60s Morning Cash Brief & voice approval).
 
 Flow:
 1. Owner imports bank statement CSV/XLSX, sales/invoice CSV or manual invoices, invoice PDFs, AR/AP records, recurring fixed costs, and loan schedules (or syncs evidence via read-only MCP connectors), plus owner assumptions (collection likelihood, planned spend, minimum cash reserve).

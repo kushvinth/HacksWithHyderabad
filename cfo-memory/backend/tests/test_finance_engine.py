@@ -11,6 +11,8 @@ from app.finance.engine import (
     build_13_week_forecast,
     compute_cash_position,
     compute_receivables_aging,
+    simulate_discount_vs_stretch,
+    split_dispute_and_late_ar,
     validate_invoice_totals,
 )
 
@@ -82,6 +84,42 @@ class FinanceEngineTests(unittest.TestCase):
         self.assertEqual(len(forecasts["base"].weeks), 13)
         self.assertEqual(forecasts["base"].first_shortfall_week, 2)
         self.assertLess(forecasts["downside"].lowest_closing_cash, forecasts["upside"].lowest_closing_cash)
+
+    def test_behavioral_delay_and_dispute_queue(self) -> None:
+        as_of = date(2026, 12, 17)
+        invs = [
+            InvoiceRecord(
+                "AR-DELAYED", "biz1", "AR", "Late Buyer",
+                date(2026, 11, 20), date(2026, 12, 18),
+                Decimal("50000.00"), Decimal("0.00"), Decimal("50000.00"),
+                behavioral_delay_days=21,
+            ),
+            InvoiceRecord(
+                "AR-DISPUTED", "biz1", "AR", "Blocked Buyer",
+                date(2026, 11, 1), date(2026, 12, 5),
+                Decimal("80000.00"), Decimal("0.00"), Decimal("80000.00"),
+                disputed=True, dispute_reason="Missing PO",
+            ),
+        ]
+        queues = split_dispute_and_late_ar(invs, as_of)
+        self.assertEqual([i.invoice_id for i in queues["disputed"]], ["AR-DISPUTED"])
+        self.assertEqual(queues["overdue_collectible"], [])
+
+        fc = build_13_week_forecast(as_of, Decimal("10000.00"), invs, [])
+        # Disputed excluded; delayed AR-DELAYED lands in week 4 (Dec 18 + 21d = Jan 8)
+        self.assertEqual(fc["base"].weeks[0].inflows, Decimal("0.00"))
+        self.assertEqual(fc["base"].weeks[3].inflows, Decimal("50000.00"))
+
+    def test_discount_vs_stretch_simulator(self) -> None:
+        sim = simulate_discount_vs_stretch(
+            ar_target_amount=Decimal("100000.00"),
+            early_discount_pct=Decimal("1.5"),
+            ap_stretch_amount=Decimal("60000.00"),
+            baseline_lowest_cash=Decimal("-40000.00"),
+        )
+        self.assertEqual(sim["discount_cost"], Decimal("1500.00"))
+        self.assertEqual(sim["with_discount_lowest_cash"], Decimal("58500.00"))
+        self.assertEqual(sim["with_stretch_lowest_cash"], Decimal("20000.00"))
 
 
 if __name__ == "__main__":
