@@ -14,7 +14,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22%3E%3Crect x=%222%22 y=%224%22 width=%2236%22 height=%2232%22 rx=%2212%22 fill=%22%234cc38a%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;800&display=swap" rel="stylesheet">
 <style>
   /* Graphite ramp (unslop tokens). One accent: the off-white primary button. */
   :root {
@@ -226,7 +226,8 @@
   .mz .bd { transform-box: fill-box; transform-origin: 50% 100%; }
   .mz .ey, .mz .eh { transition: opacity 200ms var(--ease); }
   .mz .eh { opacity: 0; }
-  .mz .eh path { fill: none; stroke: #fff; stroke-width: 7; stroke-linecap: round; }
+  .mz .eh path { fill: none; stroke: #fff; stroke-width: 5; stroke-linecap: round; }
+  .eye.dk { fill: #141415; } .mz .eh path.dk { stroke: #141415; stroke-width: 4; }
   .mz.happy .eh { opacity: 1; } .mz.happy .ey { opacity: 0; }
   .mz.happy .bd { animation: hop 1100ms var(--ease) infinite; }
   .mz.sad .eye { transform: rotate(22deg) scaleY(0.55) translateY(6px); }
@@ -728,16 +729,28 @@
     { id: 'ca', name: 'CA Review', shape: 'scallop', cur: '£', color: 'var(--a-blue)', desc: 'Sends the plan to your accountant before anything counts' },
   ];
   const A = Object.fromEntries(AGENTS.map((a) => [a.id, a]));
-  // currency body: coin or note, with a rim and the symbol embossed behind the eyes
+  // Currency mascots. Two looks to compare: ?mascot=token (default) or ?mascot=sign
+  const MSTYLE = new URLSearchParams(location.search).get('mascot') === 'sign' ? 'sign' : 'token';
+  const SIGN_DY = { '₹': 0, '$': 2, '€': 0, '¥': 0, '£': 0 };
   function money(a) {
+    if (MSTYLE === 'sign') {
+      // the sign is the body; a white face sticker sits on it
+      return `<text x="50" y="${88 + SIGN_DY[a.cur]}" text-anchor="middle" font-family="Geist, system-ui, sans-serif" font-weight="800" font-size="108" fill="${a.color}">${a.cur}</text>
+        <circle cx="50" cy="47" r="18" fill="#f4f2ee"/>`;
+    }
+    // token: flat shape, big bold white sign
     const note = a.shape === 'note';
-    const rim = note
-      ? `<rect x="11" y="29" width="78" height="46" rx="5" fill="none" stroke="rgba(255,255,255,0.32)" stroke-width="2.5" stroke-dasharray="5 4"/>`
-      : `<path d="${SHAPES[a.shape]}" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="3" transform="translate(50 52) scale(0.8) translate(-50 -52)"/>`;
-    const glyph = `<text x="${note ? 74 : 50}" y="${note ? 74 : 78}" text-anchor="middle" font-family="Geist, system-ui, sans-serif" font-weight="700" font-size="${note ? 22 : 64}" fill="rgba(0,0,0,0.17)">${a.cur}</text>`;
-    return `<path d="${SHAPES[a.shape]}" fill="${a.color}"/>${rim}${glyph}`;
+    return `<path d="${SHAPES[a.shape]}" fill="${a.color}"/>
+      <text x="50" y="${note ? 74 : 86}" text-anchor="middle" font-family="Geist, system-ui, sans-serif" font-weight="800" font-size="${note ? 34 : 48}" fill="#fff">${a.cur}</text>`;
   }
-  const inner = (a) => `${money(a)}<rect class="eye" x="36" y="38" width="8" height="22" rx="4"/><rect class="eye" x="56" y="38" width="8" height="22" rx="4"/>`;
+  function eyesOf(a) {
+    if (MSTYLE === 'sign') return { y: 40, h: 12, w: 5, x1: 42.5, x2: 52.5, dk: ' dk', arcY: 49, arcW: 8 };
+    const y = a.shape === 'note' ? 31 : 22;
+    return { y, h: 14, w: 6, x1: 38, x2: 56, dk: '', arcY: y + 10, arcW: 10 };
+  }
+  const eyeRects = (e) => `<rect class="eye${e.dk}" x="${e.x1}" y="${e.y}" width="${e.w}" height="${e.h}" rx="${e.w / 2}"/><rect class="eye${e.dk}" x="${e.x2}" y="${e.y}" width="${e.w}" height="${e.h}" rx="${e.w / 2}"/>`;
+  const eyeArcs = (e) => `<path class="${e.dk.trim()}" d="M${e.x1 - 2} ${e.arcY} q${e.arcW / 2} -${e.arcW} ${e.arcW} 0"/><path class="${e.dk.trim()}" d="M${e.x2 - 2} ${e.arcY} q${e.arcW / 2} -${e.arcW} ${e.arcW} 0"/>`;
+  const inner = (a) => `${money(a)}${eyeRects(eyesOf(a))}`;
   const mascot = (a) => `<svg viewBox="0 0 100 100" aria-hidden="true">${inner(a)}</svg>`;
 
   // ---------- the wire ----------
@@ -854,9 +867,8 @@
 
   // ---------- mascot with moods: idle, happy, sad, load ----------
   function mzInner(a) {
-    return `<g class="bd">${money(a)}
-      <g class="ey"><rect class="eye" x="36" y="38" width="8" height="22" rx="4"/><rect class="eye" x="56" y="38" width="8" height="22" rx="4"/></g>
-      <g class="eh"><path d="M33 52 q7 -11 14 0"/><path d="M53 52 q7 -11 14 0"/></g></g>`;
+    const e = eyesOf(a);
+    return `<g class="bd">${money(a)}<g class="ey">${eyeRects(e)}</g><g class="eh">${eyeArcs(e)}</g></g>`;
   }
   const mz = (a, mood = '', size) => `<svg class="mz ${mood}" viewBox="-10 -10 120 120" aria-hidden="true"${size ? ` width="${size}" height="${size}"` : ''}>${mzInner(a)}</svg>`;
   function setMood(svg, a, mood) { if (a) svg.innerHTML = mzInner(a); svg.setAttribute('class', 'mz ' + (mood || '')); }
@@ -1197,7 +1209,7 @@
   }
   addEventListener('resize', fit); fit();
 
-  history.replaceState(null, '', location.pathname);
+  history.replaceState(null, '', location.pathname + location.search);
   show('welcome', 1);
 </script>
 </body>
