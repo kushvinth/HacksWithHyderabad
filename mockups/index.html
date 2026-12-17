@@ -101,6 +101,35 @@
   /* mascots */
   .eye { fill: #fff; transform-box: fill-box; transform-origin: center; transform: rotate(-14deg); transition: transform 320ms var(--ease); }
   .low .eye { transform: rotate(22deg) scaleY(0.55) translateY(6px); }
+  /* mascot life: blink (.bk wraps each eye), glance (.gl wraps both eyes), coin spin (.sp wraps the body).
+     --bp/--bd blink period and delay, --gp/--gd/--gx glance period, delay and shift: set inline per instance by life(a) */
+  .bk, .gl, .sp { transform-box: fill-box; transform-origin: 50% 50%; }
+  .sp { transform-origin: 50% 100%; }
+  .bk { animation: blink var(--bp, 12s) ease-in-out var(--bd, 0s) infinite; }
+  .gl { animation: glance var(--gp, 18s) ease-in-out var(--gd, 0s) infinite; }
+  .mz.happy .bk, .mz.load .bk, .mz.happy .gl, .mz.sad .gl, .mz.load .gl, .low .gl { animation: none; }
+  .screen:not(.on) .bk, .screen:not(.on) .gl { animation-play-state: paused; }
+  .sp.spin { animation: flip 660ms linear both; }
+  /* three blinks per loop, the last one double. One blink is 1.2% of the loop: 126 to 156ms for a 10.5 to 13s loop */
+  @keyframes blink {
+    0%, 32.1%, 33.3%, 65.4%, 66.6%, 96.6%, 97.8%, 98.4%, 99.6%, 100% { transform: scaleY(1); }
+    32.7%, 66%, 97.2%, 99% { transform: scaleY(0.08); }
+  }
+  @keyframes glance {
+    0%, 38%, 50%, 86%, 98%, 100% { transform: translateX(0); }
+    40%, 48% { transform: translateX(var(--gx, 3px)); }
+    88%, 96% { transform: translateX(calc(var(--gx, 3px) * -0.8)); }
+  }
+  /* coin flip: two fast edge-on passes, a small lift, then a squash on landing */
+  @keyframes flip {
+    0% { transform: translateY(0) scale(1, 1); animation-timing-function: cubic-bezier(0.5, 0, 1, 0.6); }
+    18% { transform: translateY(-3%) scale(0.04, 1.03); animation-timing-function: cubic-bezier(0, 0.4, 0.5, 1); }
+    36% { transform: translateY(-4%) scale(1, 1.03); animation-timing-function: cubic-bezier(0.5, 0, 1, 0.6); }
+    54% { transform: translateY(-3%) scale(0.04, 1.03); animation-timing-function: cubic-bezier(0, 0.4, 0.5, 1); }
+    72% { transform: translateY(0) scale(1, 1); animation-timing-function: ease-out; }
+    84% { transform: translateY(0) scale(1.07, 0.93); animation-timing-function: ease-in-out; }
+    100% { transform: translateY(0) scale(1, 1); }
+  }
 
   /* the wire */
   .wire-svg { display: block; overflow: visible; }
@@ -236,7 +265,7 @@
   .mz.load .ey { animation: look 1500ms ease-in-out infinite; }
   .mz:not(.happy):not(.sad):not(.load) .bd { animation: idle 5200ms ease-in-out infinite; }
   @keyframes idle { 0%, 100% { transform: rotate(-2.5deg) scale(1, 1); } 50% { transform: rotate(2.5deg) scale(1.02, 0.98); } }
-  @keyframes hop { 0%, 100% { transform: translateY(0) scale(1, 1); } 25% { transform: translateY(-12%) scale(0.95, 1.05); } 50% { transform: translateY(0) scale(1.07, 0.93); } 65% { transform: translateY(0) scale(1, 1); } }
+  @keyframes hop { 0%, 78%, 100% { transform: translateY(0) scale(1, 1); } 22% { transform: translateY(-14%) scale(0.94, 1.06); } 44% { transform: translateY(0) scale(1.09, 0.91); } 56% { transform: translateY(-4%) scale(0.98, 1.02); } 67% { transform: translateY(0) scale(1.03, 0.97); } }
   @keyframes droop { 0%, 100% { transform: translateY(4%) rotate(-3deg); } 50% { transform: translateY(6%) rotate(3deg); } }
   @keyframes squish { 0%, 100% { transform: scale(1.05, 0.95); } 50% { transform: scale(0.96, 1.04) translateY(-4%); } }
   @keyframes look { 0%, 100% { transform: translateX(-7px); } 50% { transform: translateX(7px); } }
@@ -748,9 +777,18 @@
     const y = a.shape === 'note' ? 31 : 22;
     return { y, h: 14, w: 6, x1: 38, x2: 56, dk: '', arcY: y + 10, arcW: 10 };
   }
-  const eyeRects = (e) => `<rect class="eye${e.dk}" x="${e.x1}" y="${e.y}" width="${e.w}" height="${e.h}" rx="${e.w / 2}"/><rect class="eye${e.dk}" x="${e.x2}" y="${e.y}" width="${e.w}" height="${e.h}" rx="${e.w / 2}"/>`;
+  const eyeRects = (e) => `<g class="gl">${[e.x1, e.x2].map((x) => `<g class="bk"><rect class="eye${e.dk}" x="${x}" y="${e.y}" width="${e.w}" height="${e.h}" rx="${e.w / 2}"/></g>`).join('')}</g>`;
   const eyeArcs = (e) => `<path class="${e.dk.trim()}" d="M${e.x1 - 2} ${e.arcY} q${e.arcW / 2} -${e.arcW} ${e.arcW} 0"/><path class="${e.dk.trim()}" d="M${e.x2 - 2} ${e.arcY} q${e.arcW / 2} -${e.arcW} ${e.arcW} 0"/>`;
-  const inner = (a) => `${money(a)}${eyeRects(eyesOf(a))}`;
+  // life: every mascot instance gets its own blink and glance clock, seeded from the agent id and a counter
+  let lifeSeq = 0;
+  function life(a) {
+    let h = ++lifeSeq * 7919;
+    for (const c of a.id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+    const r = () => (h = (h * 1664525 + 1013904223) >>> 0) / 4294967296;
+    const bp = 10.5 + r() * 2.5, gp = 12 + r() * 12;
+    return `--bp:${bp.toFixed(2)}s;--bd:${(-r() * bp).toFixed(2)}s;--gp:${gp.toFixed(2)}s;--gd:${(-r() * gp).toFixed(2)}s;--gx:${(r() < 0.5 ? -1 : 1) * (MSTYLE === 'sign' ? 2 : 3)}px`;
+  }
+  const inner = (a) => `<g class="sp" style="${life(a)}">${money(a)}${eyeRects(eyesOf(a))}</g>`;
   const mascot = (a) => `<svg viewBox="0 0 100 100" aria-hidden="true">${inner(a)}</svg>`;
 
   // ---------- the wire ----------
@@ -868,7 +906,7 @@
   // ---------- mascot with moods: idle, happy, sad, load ----------
   function mzInner(a) {
     const e = eyesOf(a);
-    return `<g class="bd">${money(a)}<g class="ey">${eyeRects(e)}</g><g class="eh">${eyeArcs(e)}</g></g>`;
+    return `<g class="bd" style="${life(a)}"><g class="sp">${money(a)}<g class="ey">${eyeRects(e)}</g><g class="eh">${eyeArcs(e)}</g></g></g>`;
   }
   const mz = (a, mood = '', size) => `<svg class="mz ${mood}" viewBox="-10 -10 120 120" aria-hidden="true"${size ? ` width="${size}" height="${size}"` : ''}>${mzInner(a)}</svg>`;
   function setMood(svg, a, mood) { if (a) svg.innerHTML = mzInner(a); svg.setAttribute('class', 'mz ' + (mood || '')); }
@@ -882,6 +920,34 @@
     setTimeout(() => { then(); setTimeout(() => loader.classList.remove('on'), 60); }, reduced ? 200 : ms);
   }
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // coin spin: idle mascots on the open screen, one at a time, each on its own 8 to 14 s clock
+  const spinAt = new WeakMap();
+  function spin(sp, any) {
+    if (!sp || reduced || sp.classList.contains('spin')) return;
+    const m = sp.closest('.mz');
+    if (m && m.classList.contains('load')) return;
+    if (m && !any && (m.classList.contains('happy') || m.classList.contains('sad'))) return;
+    sp.classList.add('spin');
+    setTimeout(() => sp.classList.remove('spin'), 700);
+  }
+  if (!reduced) setInterval(() => {
+    if (document.hidden) return;
+    const now = performance.now();
+    for (const sp of document.querySelectorAll('.sp')) {
+      const scr = sp.closest('.screen'), due = spinAt.get(sp);
+      if (scr && !scr.classList.contains('on')) continue;
+      if (!due || due < now - 2000) { spinAt.set(sp, now + 2000 + Math.random() * 10000); continue; }
+      if (due <= now) { spinAt.set(sp, now + 8000 + Math.random() * 6000); spin(sp); break; }
+    }
+  }, 900);
+  // hover or tap spins the mascot once: Home agent cards and the welcome crew
+  function spinOnPoint(host, sel) {
+    const go = (e) => { const el = e.target.closest(sel); if (el && (e.type === 'pointerdown' || !el.contains(e.relatedTarget))) spin(el.querySelector('.sp'), true); };
+    host.addEventListener('pointerover', go); host.addEventListener('pointerdown', go);
+  }
+  spinOnPoint(document.getElementById('crew'), 'svg');
+  spinOnPoint(document.getElementById('agents'), '.ag');
 
   // ---------- scroll wheel picker ----------
   function makeWheel(host, values, fmt, start, onChange) {
