@@ -147,7 +147,7 @@
   .verdict .fig { margin-top: 4px; font-family: var(--mono); font-size: 28px; line-height: 32px; font-weight: 500; transition: color 300ms var(--ease); }
   .verdict .why { margin-top: 4px; font-size: 13px; line-height: 18px; color: var(--text-2); min-height: 36px; }
   .decide { margin: 12px 16px 0; width: calc(100% - 32px); }
-  .feed { list-style: none; margin: 16px 0 0; padding: 0 8px 16px; }
+  .feed { list-style: none; margin: 0; padding: 0 8px 16px; }
   .feed li > div { display: flex; gap: 12px; align-items: center; padding: 8px; border-radius: 10px; }
   .feed svg { flex: 0 0 32px; width: 32px; height: 32px; }
   .feed .t { min-width: 0; flex: 1; }
@@ -192,6 +192,48 @@
   .past li b { display: block; font-family: var(--mono); font-weight: 400; font-size: 12px; color: var(--text-3); }
   .past li s { color: var(--text-3); }
   .past li.keep::before { background: var(--pos); }
+
+
+  [hidden] { display: none !important; }
+  #w3 { width: 100%; height: auto; }
+  /* detail screens */
+  .pad { padding: 16px; }
+  .pad-x { padding-left: 24px; padding-right: 24px; }
+  .sec { margin: 24px 0 8px; font-size: 13px; color: var(--text-3); }
+  .scroll > .sec:first-child { margin-top: 8px; }
+  .row-h { display: flex; justify-content: space-between; align-items: center; }
+  .row-h b { font-size: 17px; font-weight: 500; }
+  .pill-s { font-size: 12px; padding: 4px 8px; border-radius: 6px; background: var(--raised); color: var(--text-2); }
+  .pill-s.warn { color: var(--warn); } .pill-s.pos { color: var(--pos); }
+  .kv { margin: 12px 0 0; display: grid; grid-template-columns: 88px 1fr; row-gap: 8px; font-size: 14px; line-height: 20px; }
+  .kv dt { color: var(--text-3); } .kv dd { margin: 0; }
+  .wide { display: block; width: calc(100% - 32px); margin: 12px 16px 0; }
+  .card .wide.in { width: 100%; margin: 16px 0 0; }
+  .primary.sm { height: 40px; padding: 0 16px; font-size: 14px; }
+  .ghost-btn { height: 40px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--hair-2); background: none; color: var(--text); font-size: 14px; transition: background-color 160ms var(--ease), box-shadow 180ms var(--ease); }
+  .ghost-btn:hover { background: var(--card); box-shadow: 0 6px 18px rgba(0,0,0,0.45); }
+  .primary:disabled { background: var(--raised); color: var(--text-2); box-shadow: none; cursor: default; }
+  .draft { margin: 12px 16px 0; padding: 16px; border-radius: 16px; border: 1px solid var(--hair-2); background: var(--deep); }
+  .draft .sec { margin: 0 0 8px; }
+  .draft p { margin: 0; font-size: 14px; line-height: 20px; }
+  .draft-actions { display: flex; gap: 8px; margin-top: 12px; }
+  .done { margin-top: 12px; font-size: 13px; line-height: 18px; color: var(--pos); }
+  .list { list-style: none; margin: 0 16px; padding: 0; border-radius: 16px; border: 1px solid var(--hair); background: var(--card); }
+  .list li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 16px; font-size: 14px; line-height: 20px; }
+  .list li + li { border-top: 1px solid var(--hair); }
+  .list small { display: block; font-size: 12px; color: var(--text-3); }
+  .muted { color: var(--text-3); }
+  .belief { margin: 0; font-size: 15px; line-height: 22px; }
+  .meta { margin-top: 8px; font-size: 12px; color: var(--text-3); }
+  .card.old { margin-top: 8px; background: none; }
+  .card.old s { color: var(--text-3); }
+  .checks { list-style: none; margin: 12px 0 0; padding: 0; font-size: 14px; line-height: 20px; color: var(--text-2); }
+  .checks li { padding: 4px 0 4px 20px; position: relative; }
+  .checks li::before { content: ""; position: absolute; left: 2px; top: 11px; width: 8px; height: 8px; border-radius: 2px; border: 1px solid var(--text-3); }
+  .feed-h { margin: 24px 24px 4px; font-size: 13px; color: var(--text-3); }
+  .feed li > button { display: flex; gap: 12px; align-items: center; width: 100%; padding: 8px; border: 0; border-radius: 12px; background: none; text-align: left; transition: background-color 160ms var(--ease), box-shadow 180ms var(--ease); }
+  .feed li > button:hover { background: var(--card); box-shadow: 0 6px 18px rgba(0,0,0,0.45); }
+  .feed .chev { flex: 0 0 16px; width: 16px; height: 16px; stroke: var(--text-3); stroke-width: 1.5; fill: none; }
 
   /* ---------- responsive ---------- */
   .side, .note { display: none; }
@@ -266,6 +308,7 @@
             <svg class="wire-svg" id="w3" width="284" height="188" role="img" aria-label="Cash for the next 30 days"></svg>
           </div>
           <button class="primary decide" type="button" data-go="chat">Decide the ₹4.0L stock order</button>
+          <div class="feed-h">From your team</div>
           <ul class="feed" id="feed"></ul>
         </div>
       </section>
@@ -286,6 +329,83 @@
         <div class="chat-foot" id="chatFoot">
           <div class="ask">Ask MANI</div>
           <button class="primary" type="button" data-go="journal">Save to decision journal</button>
+        </div>
+      </section>
+
+
+      <!-- collections -->
+      <section class="screen" id="s-collect" aria-label="Collections">
+        <div class="nav"><button class="icon-btn" type="button" data-back aria-label="Back"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><div class="title">Collections</div></div>
+        <div class="scroll">
+          <div class="card pad">
+            <div class="row-h"><b>Apex Retail</b><span class="pill-s warn">Late risk</span></div>
+            <dl class="kv">
+              <dt>Invoice</dt><dd>INV-2026-089</dd>
+              <dt>Amount</dt><dd class="num">₹4,00,000</dd>
+              <dt>Due</dt><dd>Day 10</dd>
+              <dt>Expected</dt><dd class="warn">Day 30</dd>
+              <dt>Why</dt><dd>No signed GRN uploaded yet</dd>
+            </dl>
+          </div>
+          <div class="draft" id="draft" hidden>
+            <div class="sec">Draft call · Hindi or English</div>
+            <p>Namaste, this is Vardhan Precision. Please upload the signed GRN for INV-2026-089 so the ₹4.0L can clear on Day 10.</p>
+            <div class="draft-actions" id="draftActions">
+              <button class="primary sm" type="button" id="approveCall">Approve call</button>
+              <button class="ghost-btn" type="button" id="cancelCall">Cancel</button>
+            </div>
+            <div class="done" id="callDone" hidden>Approved by you. Call set for 10:30 AM</div>
+          </div>
+          <button class="primary wide" type="button" id="draftCall">Draft a call to Apex</button>
+          <div class="sec pad-x">Other buyers</div>
+          <ul class="list">
+            <li><span>Metro Mart<small>₹2,50,000 · Day 5</small></span><span class="pos">On time</span></li>
+            <li><span>Zenith Logistics<small>₹85,000 · quality check</small></span><span class="muted">On hold</span></li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- memory -->
+      <section class="screen" id="s-memory" aria-label="Memory">
+        <div class="nav"><button class="icon-btn" type="button" data-back aria-label="Back"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><div class="title">Memory</div></div>
+        <div class="scroll">
+          <div class="sec pad-x">What it believes about Apex</div>
+          <div class="card pad">
+            <p class="belief">Pays on Day 10 only with a signed GRN. Without it, expect Day 30</p>
+            <div class="meta">From 5 invoices · Nov 2026</div>
+          </div>
+          <div class="card pad old">
+            <p class="belief"><s>Always pays 18 days late</s></p>
+            <div class="meta">Replaced 12 Nov · kept in history</div>
+          </div>
+          <div class="sec pad-x">Other things it remembers</div>
+          <ul class="list">
+            <li><span>Metro Mart pays between the 14th and 18th</span></li>
+            <li><span>Payroll and GST are never delayed</span></li>
+            <li><span>Cloud GPU bills can be split for 21 days</span></li>
+          </ul>
+          <button class="ghost-btn wide" type="button" id="correct">Correct a belief</button>
+          <div class="done pad-x" id="correctNote" hidden>Tap any belief to change it. Your CA sees the change, and the old one stays in history</div>
+        </div>
+      </section>
+
+      <!-- CA review -->
+      <section class="screen" id="s-ca" aria-label="CA Review">
+        <div class="nav"><button class="icon-btn" type="button" data-back aria-label="Back"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><div class="title">CA Review</div></div>
+        <div class="scroll">
+          <div class="card pad">
+            <div class="row-h"><b>December plan</b><span class="pill-s" id="decStatus">Not sent</span></div>
+            <ul class="checks">
+              <li>Stock order: split or wait</li>
+              <li>Apex GRN call</li>
+              <li>Zenith ₹85,000 kept out of cash</li>
+            </ul>
+            <button class="primary wide in" type="button" id="sendCa">Send to my CA</button>
+          </div>
+          <div class="card pad">
+            <div class="row-h"><b>November plan</b><span class="pill-s pos">Signed off</span></div>
+            <div class="meta">Signed 28 Nov · 2 changes made by your CA</div>
+          </div>
         </div>
       </section>
 
@@ -426,10 +546,20 @@
   document.querySelector('.seg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setMemory(b.dataset.mem === '1'); });
   setMemory(true);
   document.getElementById('feed').innerHTML = [
-    { a: 'collect', t: 'Yesterday', line: 'No signed GRN on INV-2026-089 yet' },
-    { a: 'memory', t: 'Tue', line: 'Replaced "Apex is always 18 days late"' },
-    { a: 'ca', t: 'Mon', line: 'Your CA signed off the November plan' },
-  ].map((f) => `<li><div>${mascot(A[f.a])}<span class="t"><b>${A[f.a].name}<small>${f.t}</small></b><span>${f.line}</span></span></div></li>`).join('');
+    { a: 'collect', go: 'collect', t: 'Yesterday', line: 'No signed GRN on INV-2026-089 yet' },
+    { a: 'memory', go: 'memory', t: 'Tue', line: 'Replaced "Apex is always 18 days late"' },
+    { a: 'ca', go: 'ca', t: 'Mon', line: 'December plan is ready to send' },
+  ].map((f) => `<li><button type="button" data-go="${f.go}">${mascot(A[f.a])}<span class="t"><b>${A[f.a].name}<small>${f.t}</small></b><span>${f.line}</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></li>`).join('');
+
+  // collections: draft, approve, cancel
+  const draft = document.getElementById('draft'), draftBtn = document.getElementById('draftCall');
+  draftBtn.addEventListener('click', () => { draft.hidden = false; draftBtn.hidden = true; });
+  document.getElementById('cancelCall').addEventListener('click', () => { draft.hidden = true; draftBtn.hidden = false; });
+  document.getElementById('approveCall').addEventListener('click', () => { document.getElementById('draftActions').hidden = true; document.getElementById('callDone').hidden = false; });
+  // memory: correct
+  document.getElementById('correct').addEventListener('click', (e) => { const n = document.getElementById('correctNote'); n.hidden = !n.hidden; e.currentTarget.textContent = n.hidden ? 'Correct a belief' : 'Done'; });
+  // CA: send
+  document.getElementById('sendCa').addEventListener('click', (e) => { e.currentTarget.disabled = true; e.currentTarget.textContent = 'Sent to your CA'; const st = document.getElementById('decStatus'); st.textContent = 'Waiting for review'; st.className = 'pill-s warn'; });
 
   document.getElementById('chatWho').innerHTML = mascot(A.decide) + '<span>Decision Lab<small>Uses your books and memory</small></span>';
   const R = { now: lowest(balances(true, 'now')), split: lowest(balances(true, 'split')), defer: lowest(balances(true, 'defer')) };
@@ -470,7 +600,7 @@
 
   // ---------- prototype navigation ----------
   const ORDER_S = ['welcome', 'agents', 'today', 'chat', 'journal'];
-  const NAMES = { welcome: 'Welcome', agents: 'Meet the team', today: 'Today', chat: 'Decide the order', journal: 'Decision journal' };
+  const NAMES = { welcome: 'Welcome', agents: 'Meet the team', today: 'Today', chat: 'Decide the order', journal: 'Decision journal', collect: 'Collections', memory: 'Memory', ca: 'CA Review' };
   const flow = document.getElementById('flow');
   flow.innerHTML = ORDER_S.map((s, i) => `<li><button type="button" data-jump="${s}"><span class="n">${i + 1}</span>${NAMES[s]}</button></li>`).join('');
   let now = null; const trail = [];
@@ -493,6 +623,9 @@
     trail.length = 0; choice = null; foot.classList.remove('ready');
     chat.querySelectorAll('.reply').forEach((n) => n.remove());
     optsEl.querySelectorAll('.opt').forEach((o) => o.setAttribute('aria-pressed', 'false'));
+    draft.hidden = true; draftBtn.hidden = false; document.getElementById('draftActions').hidden = false; document.getElementById('callDone').hidden = true;
+    const sc = document.getElementById('sendCa'); sc.disabled = false; sc.textContent = 'Send to my CA';
+    const st = document.getElementById('decStatus'); st.textContent = 'Not sent'; st.className = 'pill-s';
     setMemory(true); showAgent(0, false); show('welcome', -1);
   }
   const phone = document.getElementById('phone');
