@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ArthaMind — Voice-First MSME Collections &amp; Morning Brief</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet" />
+  <script>
+    if (new URLSearchParams(window.location.search).get('embed') === '1') {
+      document.documentElement.classList.add('is-embed');
+    }
+  </script>
+  <style>
+    :root {
+      --bg-outer: #050505;
+      --bg-screen: #0a0a0a;
+      --surface-1: #121214;
+      --surface-2: #1a1a1e;
+      --hairline: rgba(244, 244, 245, 0.09);
+      --hairline-strong: rgba(244, 244, 245, 0.16);
+      --text-primary: #f4f4f5;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.14);
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.14);
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      min-height: 100%;
+      font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-outer);
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stage {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 16px;
+      gap: 16px;
+    }
+
+    .backdrop-meta {
+      text-align: center;
+      max-width: 420px;
+    }
+    .backdrop-meta .eyebrow {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+    }
+    .backdrop-meta h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 19px;
+      font-weight: 500;
+      margin-top: 4px;
+    }
+
+    html.is-embed,
+    html.is-embed body { background: transparent; overflow: hidden; height: 100%; }
+    html.is-embed .stage { padding: 0; min-height: 100%; height: 100%; }
+    html.is-embed .backdrop-meta,
+    html.is-embed .backdrop-caption { display: none; }
+    @media (max-width: 440px) {
+      html:not(.is-embed) .phone-frame {
+        transform: scale(0.9);
+        transform-origin: top center;
+      }
+    }
+
+    /* iPhone 16 Pro Bezel */
+    .phone-frame {
+      width: 414px;
+      height: 868px;
+      padding: 12px;
+      border-radius: 54px;
+      background: #17171a;
+      box-shadow:
+        0 28px 70px rgba(0, 0, 0, 0.6),
+        inset 0 0 0 1.5px rgba(255, 255, 255, 0.12),
+        inset 0 0 0 3px #09090b;
+      flex-shrink: 0;
+    }
+
+    .phone-screen {
+      width: 390px;
+      height: 844px;
+      border-radius: 44px;
+      background: var(--bg-screen);
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--hairline);
+    }
+
+    /* Status Bar */
+    .ios-statusbar {
+      height: 52px;
+      padding: 14px 26px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      flex-shrink: 0;
+      background: var(--bg-screen);
+      z-index: 10;
+    }
+    .ios-time {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    .dynamic-island {
+      position: absolute;
+      left: 50%;
+      top: 11px;
+      transform: translateX(-50%);
+      width: 122px;
+      height: 34px;
+      border-radius: 20px;
+      background: #000000;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 10px;
+    }
+    .dynamic-island::after {
+      content: '';
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #2f3b58 0%, #090b12 75%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .ios-icons {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-primary);
+    }
+
+    .app-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      scrollbar-width: none;
+    }
+    .app-scroll::-webkit-scrollbar { display: none; }
+
+    /* Top Header + Language Switch */
+    .floor-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .owner-id {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .owner-id .shop {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .owner-id .title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 19px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .lang-pill {
+      display: flex;
+      background: var(--surface-1);
+      border: 1px solid var(--hairline-strong);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .lang-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background-color 140ms var(--ease), color 140ms var(--ease);
+    }
+    .lang-btn[aria-pressed="true"] {
+      background: var(--amber);
+      color: #09090b;
+      font-weight: 600;
+    }
+
+    /* 60s Morning Brief Audio Player Card */
+    .player-card {
+      background: var(--surface-1);
+      border: 1px solid var(--hairline-strong);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .player-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .player-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .player-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--amber);
+      font-weight: 500;
+    }
+    .player-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    .timer-mono {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .wave-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .play-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: none;
+      background: var(--amber);
+      color: #09090b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 140ms var(--ease), background-color 140ms var(--ease);
+    }
+    .play-btn:active { transform: scale(0.96); }
+
+    .wave-svg {
+      flex: 1;
+      height: 44px;
+      display: block;
+    }
+    .wave-bar {
+      transition: height 120ms linear, y 120ms linear, fill 150ms var(--ease);
+    }
+
+    .brief-transcript {
+      background: var(--bg-screen);
+      border: 1px solid var(--hairline);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--text-secondary);
+    }
+    .brief-transcript strong {
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    /* Week 3 Safety Status Strip */
+    .safety-card {
+      background: var(--surface-1);
+      border: 1px solid var(--hairline-strong);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: border-color 260ms var(--ease), background-color 260ms var(--ease);
+    }
+    .safety-card.is-safe {
+      border-color: rgba(16, 185, 129, 0.45);
+      background: rgba(16, 185, 129, 0.06);
+    }
+    .safety-left {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .safety-k {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .safety-v {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--red);
+    }
+    .safety-card.is-safe .safety-v {
+      color: var(--emerald);
+    }
+    .safety-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .safety-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: 8px;
+      background: var(--red-soft);
+      color: var(--red);
+      white-space: nowrap;
+    }
+    .safety-card.is-safe .safety-pill {
+      background: var(--emerald-soft);
+      color: var(--emerald);
+    }
+
+    /* Collection Queue Cards */
+    .queue-section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .queue-item {
+      background: var(--surface-1);
+      border: 1px solid var(--hairline);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .queue-item.blocked {
+      background: var(--bg-screen);
+      border-style: dashed;
+      opacity: 0.85;
+    }
+    .q-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .q-name {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+    .q-detail {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .q-right {
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 3px;
+    }
+    .q-amt {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--amber);
+    }
+    .queue-item.blocked .q-amt {
+      color: var(--text-muted);
+    }
+    .q-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+    .queue-item.blocked .q-tag {
+      background: var(--surface-2);
+      color: var(--text-secondary);
+    }
+
+    /* Primary Floor CTA (48px+ touch target) */
+    .approve-cta {
+      appearance: none;
+      border: none;
+      width: 100%;
+      min-height: 52px;
+      border-radius: 14px;
+      background: var(--emerald);
+      color: #052e16;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      transition: transform 140ms var(--ease), background-color 150ms var(--ease);
+    }
+    .approve-cta:active { transform: scale(0.98); }
+
+    /* Modal Sheet inside Phone Screen */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: flex;
+      align-items: flex-end;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 220ms var(--ease);
+      z-index: 30;
+    }
+    .modal-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .modal-sheet {
+      width: 100%;
+      background: var(--surface-1);
+      border-top: 1px solid var(--hairline-strong);
+      border-radius: 24px 24px 0 0;
+      padding: 18px 18px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transform: translateY(24px);
+      transition: transform 260ms var(--ease);
+    }
+    .modal-backdrop.is-open .modal-sheet {
+      transform: translateY(0);
+    }
+    .sheet-handle {
+      width: 36px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.2);
+      margin: 0 auto 2px;
+    }
+    .sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .sheet-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 17px;
+      font-weight: 600;
+    }
+    .close-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--hairline);
+      background: var(--surface-2);
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .call-status-box {
+      background: var(--bg-screen);
+      border: 1px solid var(--hairline-strong);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .call-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+    }
+    .call-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+    .call-badge.done {
+      background: var(--emerald-soft);
+      color: var(--emerald);
+    }
+    .call-script {
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--text-secondary);
+      border-top: 1px solid var(--hairline);
+      padding-top: 8px;
+    }
+
+    .impact-box {
+      background: var(--surface-2);
+      border: 1px solid var(--hairline-strong);
+      border-radius: 12px;
+      padding: 12px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 10px;
+    }
+    .impact-col .ik {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .impact-col .iv {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 16px;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+    .impact-col .is {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      color: var(--text-secondary);
+    }
+
+    .sheet-actions {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    .sheet-btn {
+      min-height: 46px;
+      border-radius: 12px;
+      border: none;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .sheet-btn.primary {
+      background: var(--amber);
+      color: #09090b;
+    }
+    .sheet-btn.success {
+      background: var(--emerald);
+      color: #052e16;
+    }
+
+    /* Home Bar */
+    .home-bar-wrap {
+      height: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-screen);
+      flex-shrink: 0;
+    }
+    .home-bar {
+      width: 134px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(244, 244, 245, 0.35);
+    }
+
+    .backdrop-caption {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--text-muted);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <main class="stage">
+    <header class="backdrop-meta">
+      <div class="eyebrow">08 / VOICE-FIRST MSME COLLECTIONS &amp; MORNING BRIEF</div>
+      <h1>Floor Companion — Vardhan Precision</h1>
+    </header>
+
+    <section class="phone-frame" aria-label="iPhone 16 Pro Mockup">
+      <div class="phone-screen">
+        <div class="ios-statusbar">
+          <span class="ios-time">9:41</span>
+          <div class="dynamic-island" aria-hidden="true"></div>
+          <div class="ios-icons" aria-hidden="true">
+            <svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+              <path d="M1.5 10.5V8.5M5 10.5V6.5M8.5 10.5V4.5M12 10.5V2" />
+            </svg>
+            <svg width="15" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+              <path d="M1.5 4.2C5.2 1 10.8 1 14.5 4.2" />
+              <path d="M4 6.8C6.3 4.8 9.7 4.8 12 6.8" />
+              <circle cx="8" cy="10" r="1" fill="currentColor" stroke="none" />
+            </svg>
+            <svg width="24" height="12" viewBox="0 0 24 12" fill="none" stroke="currentColor" stroke-width="1.4">
+              <rect x="1" y="1.5" width="19" height="9" rx="2.5" />
+              <rect x="3" y="3.5" width="15" height="5" rx="1" fill="currentColor" stroke="none" />
+              <path d="M21.5 4.5V7.5" stroke-linecap="round" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="app-scroll">
+          <div class="floor-header">
+            <div class="owner-id">
+              <span class="shop">Vardhan Precision · Shop Floor</span>
+              <h2 class="title">Voice Cash Brief</h2>
+            </div>
+            <div class="lang-pill" role="group" aria-label="Language Switch">
+              <button class="lang-btn" data-lang="en" aria-pressed="true">English</button>
+              <button class="lang-btn" data-lang="hi" aria-pressed="false">Hinglish</button>
+            </div>
+          </div>
+
+          <!-- Interactive 60s Morning Cash Brief Waveform Player -->
+          <div class="player-card">
+            <div class="player-top">
+              <div class="player-meta">
+                <div class="player-label">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z" />
+                    <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                    <path d="M12 19v3" />
+                  </svg>
+                  <span id="brief-lang-tag">60s Morning Cash Brief (HI/EN)</span>
+                </div>
+                <div class="player-title" id="brief-headline">Day 20 Reserve Risk Alert</div>
+              </div>
+              <span class="timer-mono" id="brief-timer">00:14 / 01:00</span>
+            </div>
+
+            <div class="wave-row">
+              <button class="play-btn" id="play-toggle" aria-label="Play or pause morning cash brief">
+                <svg id="play-icon" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" stroke="none">
+                  <polygon points="7 5 19 12 7 19 7 5" />
+                </svg>
+              </button>
+              <svg class="wave-svg" id="wave-svg" viewBox="0 0 248 44" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg>
+            </div>
+
+            <div class="brief-transcript" id="brief-transcript"></div>
+          </div>
+
+          <!-- Week 3 Safety Status -->
+          <div class="safety-card" id="safety-card">
+            <div class="safety-left">
+              <span class="safety-k">Week 3 (Day 20) Projected Cash</span>
+              <span class="safety-v" id="safety-val">₹0.00L</span>
+              <span class="safety-sub" id="safety-sub">Below ₹1.50L reserve after Payroll &amp; GPU bill</span>
+            </div>
+            <span class="safety-pill" id="safety-pill">Reserve Breach</span>
+          </div>
+
+          <!-- Receivables & Dispute Guard -->
+          <div class="queue-section">
+            <div class="section-head">
+              <span>Actionable AR &amp; Dispute Guard</span>
+              <span style="font-family: 'JetBrains Mono', monospace;">Open ₹6.50L</span>
+            </div>
+
+            <div class="queue-item">
+              <div class="q-info">
+                <span class="q-name">Apex Retail · INV-2026-089</span>
+                <span class="q-detail" id="apex-detail">Due D10 → Hindsight D30 (Missing Ack)</span>
+              </div>
+              <div class="q-right">
+                <span class="q-amt">₹4.00L</span>
+                <span class="q-tag" id="apex-tag">Call Approved Ready</span>
+              </div>
+            </div>
+
+            <div class="queue-item blocked">
+              <div class="q-info">
+                <span class="q-name">Zenith Logistics · INV-2026-074</span>
+                <span class="q-detail">Disputed — Quality Hold</span>
+              </div>
+              <div class="q-right">
+                <span class="q-amt">₹85,000</span>
+                <span class="q-tag">DO NOT CHASE</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- One-Tap Collection Call Approval -->
+          <button class="approve-cta" id="open-modal-btn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.362 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.338 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" />
+            </svg>
+            <span>Approve Ringg.ai Collection Call</span>
+          </button>
+        </div>
+
+        <!-- Ringg.ai Collection Call Modal -->
+        <div class="modal-backdrop" id="call-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+          <div class="modal-sheet">
+            <div class="sheet-handle" aria-hidden="true"></div>
+            <div class="sheet-head">
+              <h3 class="sheet-title" id="modal-title">Ringg.ai Outbound Approval</h3>
+              <button class="close-btn" id="close-modal-btn" aria-label="Close modal">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+                  <path d="M18 6L6 18M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+
+            <div class="call-status-box">
+              <div class="call-line">
+                <span style="color: var(--text-primary); font-weight: 500;">Apex Retail · ₹4.00L</span>
+                <span class="call-badge" id="call-state-badge">Awaiting Owner Tap</span>
+              </div>
+              <div class="call-line" style="color: var(--text-muted); font-size: 11px;">
+                <span>Guardrail: Zenith Logistics (₹85,000) excluded</span>
+                <span style="font-family: 'JetBrains Mono', monospace;">HI / EN</span>
+              </div>
+              <p class="call-script" id="modal-script"></p>
+            </div>
+
+            <div class="impact-box">
+              <div class="impact-col">
+                <div class="ik">Before (D30 Clear)</div>
+                <div class="iv" style="color: var(--red);">₹0.00L</div>
+                <div class="is">Day 20 Breach</div>
+              </div>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#a1a1aa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
+              <div class="impact-col" style="text-align: right;">
+                <div class="ik">With P2P (D18 Clear)</div>
+                <div class="iv" style="color: var(--emerald);">+₹4.00L</div>
+                <div class="is">Week 3 Safe (+₹2.50L)</div>
+              </div>
+            </div>
+
+            <div class="sheet-actions">
+              <button class="sheet-btn primary" id="dial-btn">Confirm &amp; Simulate Ringg.ai P2P Capture</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="home-bar-wrap" aria-hidden="true">
+          <div class="home-bar"></div>
+        </div>
+      </div>
+    </section>
+
+    <p class="backdrop-caption">Floor-ready voice player · HI/EN switch · Live Ringg.ai P2P capture simulation</p>
+  </main>
+
+  <script>
+    (function () {
+      const COPY = {
+        en: {
+          tag: '60s Morning Cash Brief (EN)',
+          headline: 'Day 20 Reserve Risk Alert',
+          transcript: '<strong>Brief:</strong> Opening cash is ₹6.50L. Apex Retail (₹4.00L) lacks a signed Delivery Ack and typically settles Day 30. Buying ₹4.00L inventory on Day 8 leaves ₹0.00L on Day 20 after Payroll (₹3.00L) and Cloud GPU (₹2.00L). Zenith ₹85,000 stays on Quality Hold.',
+          modalIdle: 'Agent script: "Namaste Rajesh ji, calling from Vardhan Precision regarding INV-2026-089 (₹4.00L). May we confirm Delivery Ack receipt so AP schedules settlement before Day 18?"',
+          modalDone: 'P2P Captured: Apex AP confirmed Delivery Ack uploaded via email. Promise-to-Pay logged for Day 18 (+12 days earlier than Day 30 lag). Hindsight memory updated.'
+        },
+        hi: {
+          tag: '60s Morning Cash Brief (Hinglish)',
+          headline: 'Day 20 Reserve Alert (Shop Floor)',
+          transcript: '<strong>Brief:</strong> Aaj opening cash ₹6.50L hai. Apex Retail ka ₹4.00L bill Delivery Ack ke bina Day 30 ko aayega. Agar Day 8 ko ₹4.00L maal liya, toh Day 15 Payroll aur Day 20 Supplier ke baad cash ₹0.00L bachega. Zenith ₹85,000 quality hold par hai, call mat karo.',
+          modalIdle: 'Agent script: "Namaste Rajesh ji, Vardhan Precision se bol rahe hain INV-2026-089 (₹4.00L) ke liye. Delivery Ack confirm kar dijiye taaki Day 18 tak payment clear ho sake."',
+          modalDone: 'P2P Captured: Apex ne Delivery Ack verify kar diya. Day 18 payment promise (P2P) record ho gaya — Week 3 ab ₹1.50L reserve ke upar safe hai.'
+        }
+      };
+
+      let currentLang = 'en';
+      let isPlaying = false;
+      let elapsed = 14;
+      let callCaptured = false;
+      let timerId = null;
+
+      const waveSvg = document.getElementById('wave-svg');
+      const barCount = 34;
+      const baseHeights = [10, 18, 26, 14, 30, 22, 36, 28, 16, 24, 34, 20, 12, 28, 38, 26, 18, 32, 22, 14, 28, 36, 24, 16, 30, 20, 14, 26, 32, 18, 24, 14, 20, 12];
+      const bars = [];
+
+      for (let i = 0; i < barCount; i++) {
+        const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        const x = i * 7.3;
+        const h = baseHeights[i];
+        const y = (44 - h) / 2;
+        rect.setAttribute('x', x.toFixed(1));
+        rect.setAttribute('y', y.toFixed(1));
+        rect.setAttribute('width', '4');
+        rect.setAttribute('height', h.toString());
+        rect.setAttribute('rx', '2');
+        rect.setAttribute('class', 'wave-bar');
+        waveSvg.appendChild(rect);
+        bars.push(rect);
+      }
+
+      const playBtn = document.getElementById('play-toggle');
+      const playIcon = document.getElementById('play-icon');
+      const timerEl = document.getElementById('brief-timer');
+      const langBtns = document.querySelectorAll('.lang-btn');
+      const briefTag = document.getElementById('brief-lang-tag');
+      const briefHeadline = document.getElementById('brief-headline');
+      const briefTranscript = document.getElementById('brief-transcript');
+      const modalScript = document.getElementById('modal-script');
+      const callModal = document.getElementById('call-modal');
+      const openModalBtn = document.getElementById('open-modal-btn');
+      const closeModalBtn = document.getElementById('close-modal-btn');
+      const dialBtn = document.getElementById('dial-btn');
+      const callBadge = document.getElementById('call-state-badge');
+      const safetyCard = document.getElementById('safety-card');
+      const safetyVal = document.getElementById('safety-val');
+      const safetySub = document.getElementById('safety-sub');
+      const safetyPill = document.getElementById('safety-pill');
+      const apexDetail = document.getElementById('apex-detail');
+      const apexTag = document.getElementById('apex-tag');
+
+      function formatSec(sec) {
+        const s = Math.max(0, Math.min(60, sec));
+        return s === 60 ? '01:00' : '00:' + (s < 10 ? '0' + s : s);
+      }
+
+      function paintWaveform(tick) {
+        const progressIdx = Math.floor((elapsed / 60) * barCount);
+        bars.forEach(function (rect, idx) {
+          let h = baseHeights[idx];
+          if (isPlaying) {
+            const wave = Math.sin(tick * 0.35 + idx * 0.55) * 8;
+            h = Math.max(6, Math.min(40, Math.round(h + wave)));
+          }
+          const y = (44 - h) / 2;
+          rect.setAttribute('height', h.toString());
+          rect.setAttribute('y', y.toFixed(1));
+          rect.setAttribute('fill', idx <= progressIdx ? '#F59E0B' : 'rgba(244, 244, 245, 0.22)');
+        });
+        timerEl.textContent = formatSec(elapsed) + ' / 01:00';
+      }
+
+      let animTick = 0;
+      let animInterval = null;
+
+      function setPlaying(next) {
+        isPlaying = next;
+        if (isPlaying) {
+          playIcon.innerHTML = '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>';
+          animInterval = setInterval(function () {
+            animTick += 1;
+            if (animTick % 5 === 0) {
+              elapsed = elapsed >= 60 ? 0 : elapsed + 1;
+            }
+            paintWaveform(animTick);
+          }, 180);
+        } else {
+          playIcon.innerHTML = '<polygon points="7 5 19 12 7 19 7 5" />';
+          if (animInterval) clearInterval(animInterval);
+          paintWaveform(animTick);
+        }
+      }
+
+      function applyLanguage(lang) {
+        currentLang = lang;
+        langBtns.forEach(function (btn) {
+          btn.setAttribute('aria-pressed', btn.dataset.lang === lang ? 'true' : 'false');
+        });
+        const c = COPY[lang];
+        briefTag.textContent = c.tag;
+        briefHeadline.textContent = c.headline;
+        briefTranscript.innerHTML = c.transcript;
+        modalScript.textContent = callCaptured ? c.modalDone : c.modalIdle;
+      }
+
+      playBtn.addEventListener('click', function () {
+        setPlaying(!isPlaying);
+      });
+
+      langBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          applyLanguage(btn.dataset.lang);
+        });
+      });
+
+      openModalBtn.addEventListener('click', function () {
+        callModal.classList.add('is-open');
+      });
+
+      closeModalBtn.addEventListener('click', function () {
+        callModal.classList.remove('is-open');
+      });
+
+      dialBtn.addEventListener('click', function () {
+        if (callCaptured) {
+          callModal.classList.remove('is-open');
+          return;
+        }
+        dialBtn.disabled = true;
+        dialBtn.textContent = 'Dialing Apex AP via Ringg.ai...';
+        callBadge.textContent = 'Live Call Active';
+
+        setTimeout(function () {
+          callCaptured = true;
+          callBadge.textContent = 'P2P Captured: Day 18';
+          callBadge.classList.add('done');
+          modalScript.textContent = COPY[currentLang].modalDone;
+          dialBtn.disabled = false;
+          dialBtn.className = 'sheet-btn success';
+          dialBtn.textContent = 'Done — View Updated Week 3 Safety';
+
+          safetyCard.classList.add('is-safe');
+          safetyVal.textContent = '+₹4.00L';
+          safetySub.textContent = '+₹2.50L above ₹1.50L reserve via D18 P2P';
+          safetyPill.textContent = 'Week 3 Safe';
+
+          apexDetail.textContent = 'P2P Locked: Day 18 (Ack Verified)';
+          apexTag.textContent = 'P2P Confirmed';
+          apexTag.style.background = 'rgba(16, 185, 129, 0.14)';
+          apexTag.style.color = '#10B981';
+        }, 700);
+      });
+
+      applyLanguage('en');
+      paintWaveform(0);
+    })();
+  </script>
+</body>
+</html>

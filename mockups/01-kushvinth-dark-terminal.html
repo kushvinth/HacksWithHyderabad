@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>ArthaMind — K Studio Obsidian Cockpit</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    if (window.location.search.includes('embed=1')) {
+      document.documentElement.classList.add('is-embed');
+    }
+  </script>
+  <style>
+    :root {
+      --bg: #09090B;
+      --surface: #111113;
+      --surface-raised: #18181B;
+      --border: #262626;
+      --border-strong: #333338;
+      --text-primary: #FAFAFA;
+      --text-secondary: #A1A1AA;
+      --text-muted: #71717A;
+      --emerald: #10B981;
+      --emerald-dim: rgba(16, 185, 129, 0.14);
+      --red: #EF4444;
+      --red-dim: rgba(239, 68, 68, 0.14);
+      --amber: #F59E0B;
+      --amber-dim: rgba(245, 158, 11, 0.14);
+      --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      background: #050507;
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .stage {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      background: radial-gradient(circle at 50% 0%, #141418 0%, #050507 70%);
+    }
+
+    .showcase-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .showcase-meta .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--emerald);
+    }
+
+    /* iPhone 16 Pro Bezel */
+    .phone-bezel {
+      position: relative;
+      padding: 12px;
+      border-radius: 54px;
+      background: linear-gradient(145deg, #2b2b30 0%, #141417 50%, #242429 100%);
+      box-shadow:
+        0 32px 80px rgba(0, 0, 0, 0.78),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.14),
+        inset 0 0 0 3px #0a0a0c;
+    }
+
+    .phone-bezel::before,
+    .phone-bezel::after {
+      content: '';
+      position: absolute;
+      background: #2c2c32;
+      border-radius: 2px;
+    }
+    .phone-bezel::before {
+      left: -3px;
+      top: 164px;
+      width: 3px;
+      height: 52px;
+      box-shadow: 0 64px 0 #2c2c32;
+    }
+    .phone-bezel::after {
+      right: -3px;
+      top: 190px;
+      width: 3px;
+      height: 76px;
+    }
+
+    .phone-screen {
+      position: relative;
+      width: 390px;
+      height: 844px;
+      background: var(--bg);
+      border-radius: 44px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    /* Embed Mode */
+    html.is-embed,
+    html.is-embed body {
+      background: var(--bg);
+      overflow: hidden;
+    }
+    .is-embed .stage {
+      min-height: 100vh;
+      height: 100vh;
+      padding: 0;
+      background: var(--bg);
+    }
+    .is-embed .showcase-meta {
+      display: none;
+    }
+    .is-embed .phone-bezel {
+      padding: 0;
+      border-radius: 0;
+      background: none;
+      box-shadow: none;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .is-embed .phone-bezel::before,
+    .is-embed .phone-bezel::after {
+      display: none;
+    }
+    .is-embed .phone-screen {
+      width: 100%;
+      height: 100%;
+      max-width: 390px;
+      max-height: 844px;
+      border-radius: 0;
+      border: none;
+    }
+
+    @media (max-width: 430px), (max-height: 880px) {
+      html:not(.is-embed) .phone-bezel {
+        transform: scale(0.92);
+        transform-origin: center center;
+      }
+    }
+
+    /* Status Bar + Dynamic Island */
+    .status-bar {
+      position: relative;
+      height: 54px;
+      padding: 14px 26px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .status-time {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+      width: 54px;
+    }
+
+    .dynamic-island {
+      position: absolute;
+      left: 50%;
+      top: 12px;
+      transform: translateX(-50%);
+      width: 122px;
+      height: 34px;
+      background: #000000;
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 11px;
+    }
+
+    .di-camera {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #23304c 0%, #090c14 70%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .status-icons {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-primary);
+    }
+
+    /* Main Scrollable Content */
+    .screen-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px 16px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      scrollbar-width: none;
+    }
+    .screen-body::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* Top Cockpit Header */
+    .cockpit-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 2px;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--emerald);
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.2;
+    }
+
+    .entity-pill {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-secondary);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 5px 9px;
+      border-radius: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .kpi-value {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .kpi-note {
+      margin-top: 3px;
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Hindsight Toggle Panel */
+    .chart-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .toggle-label-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .toggle-title {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--emerald);
+      transition: background 180ms var(--ease);
+    }
+    .status-dot.alert {
+      background: var(--red);
+    }
+
+    .toggle-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .segmented-switch {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 160ms var(--ease), color 160ms var(--ease);
+    }
+
+    .seg-btn.active {
+      background: var(--surface-raised);
+      color: var(--text-primary);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .seg-btn.active.on-state {
+      color: var(--emerald);
+    }
+
+    .trough-banner {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      transition: border-color 220ms var(--ease), background 220ms var(--ease);
+    }
+
+    .trough-banner.danger {
+      border-color: rgba(239, 68, 68, 0.32);
+      background: rgba(239, 68, 68, 0.06);
+    }
+
+    .trough-banner.safe {
+      border-color: rgba(16, 185, 129, 0.32);
+      background: rgba(16, 185, 129, 0.06);
+    }
+
+    .trough-metric {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .trough-kicker {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .trough-val {
+      font-family: var(--font-mono);
+      font-size: 22px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      transition: color 200ms var(--ease);
+    }
+    .trough-val.danger { color: var(--red); }
+    .trough-val.safe { color: var(--emerald); }
+
+    .trough-delta {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      padding: 4px 8px;
+      border-radius: 5px;
+      font-weight: 500;
+    }
+    .trough-delta.danger {
+      color: var(--red);
+      background: var(--red-dim);
+    }
+    .trough-delta.safe {
+      color: var(--emerald);
+      background: var(--emerald-dim);
+    }
+
+    /* Chart Container */
+    .svg-wrap {
+      position: relative;
+      width: 100%;
+      height: 146px;
+    }
+
+    .svg-wrap svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .week-chips {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .week-chip {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 6px;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 160ms var(--ease), background 160ms var(--ease);
+    }
+
+    .week-chip.selected {
+      border-color: var(--text-muted);
+      background: var(--surface-raised);
+    }
+
+    .week-chip-lbl {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .week-chip-num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+    }
+
+    /* Citations & Cash Queue */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .section-head span.mono {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .feed-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .feed-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .feed-left {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .feed-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: var(--text-secondary);
+      margin-top: 1px;
+    }
+
+    .feed-icon.warn { color: var(--red); border-color: rgba(239, 68, 68, 0.25); }
+    .feed-icon.lock { color: var(--amber); border-color: rgba(245, 158, 11, 0.25); }
+    .feed-icon.ok { color: var(--emerald); border-color: rgba(16, 185, 129, 0.25); }
+
+    .feed-title {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-primary);
+      line-height: 1.25;
+    }
+
+    .feed-meta {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 3px;
+      line-height: 1.35;
+    }
+
+    .feed-tag {
+      display: inline-block;
+      margin-top: 5px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      background: var(--bg);
+    }
+
+    .feed-tag.hold {
+      color: var(--amber);
+      border-color: rgba(245, 158, 11, 0.3);
+      background: var(--amber-dim);
+    }
+
+    .feed-tag.delay {
+      color: var(--red);
+      border-color: rgba(239, 68, 68, 0.3);
+      background: var(--red-dim);
+    }
+
+    .feed-amount {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+      white-space: nowrap;
+    }
+    .feed-amount.out { color: var(--text-primary); }
+    .feed-amount.in { color: var(--emerald); }
+    .feed-amount.muted { color: var(--text-muted); }
+
+    .feed-day {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-muted);
+      text-align: right;
+      margin-top: 2px;
+    }
+
+    /* Action Bar */
+    .action-dock {
+      padding: 12px 16px 26px;
+      background: linear-gradient(180deg, rgba(9, 9, 11, 0) 0%, #09090B 22%);
+      border-top: 1px solid var(--border);
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .action-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      flex: 1;
+      height: 44px;
+      border-radius: 10px;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      background: var(--emerald);
+      color: #042419;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: transform 120ms var(--ease), background 160ms var(--ease);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary.dispatched {
+      background: var(--surface-raised);
+      border-color: var(--emerald);
+      color: var(--emerald);
+    }
+
+    .btn-secondary {
+      height: 44px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: border-color 160ms var(--ease), color 160ms var(--ease);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .voip-toast {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--surface-raised);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .voip-toast.visible {
+      display: flex;
+    }
+
+    .voip-toast strong {
+      color: var(--emerald);
+      font-weight: 500;
+    }
+
+    /* Home Indicator */
+    .home-indicator {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 134px;
+      height: 5px;
+      border-radius: 100px;
+      background: rgba(255, 255, 255, 0.35);
+      pointer-events: none;
+      z-index: 30;
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div class="showcase-meta">
+      <span class="dot"></span>
+      <span>01 · K Studio Obsidian Cockpit · ArthaMind CFO-Memory</span>
+    </div>
+
+    <div class="phone-bezel">
+      <div class="phone-screen" role="application" aria-label="ArthaMind Obsidian Cockpit">
+        <!-- Status Bar & Dynamic Island -->
+        <div class="status-bar">
+          <div class="status-time">9:41</div>
+          <div class="dynamic-island" aria-hidden="true">
+            <div class="di-camera"></div>
+          </div>
+          <div class="status-icons" aria-hidden="true">
+            <svg width="16" height="11" viewBox="0 0 16 11" fill="currentColor">
+              <rect x="0" y="7" width="2.5" height="4" rx="0.8"/>
+              <rect x="4" y="5" width="2.5" height="6" rx="0.8"/>
+              <rect x="8" y="3" width="2.5" height="8" rx="0.8"/>
+              <rect x="12" y="0" width="2.5" height="11" rx="0.8"/>
+            </svg>
+            <svg width="15" height="11" viewBox="0 0 15 11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+              <path d="M1.5 3.8C4.8 0.8 10.2 0.8 13.5 3.8"/>
+              <path d="M3.8 6.4C5.9 4.5 9.1 4.5 11.2 6.4"/>
+              <circle cx="7.5" cy="9.2" r="1" fill="currentColor" stroke="none"/>
+            </svg>
+            <svg width="24" height="11" viewBox="0 0 24 11" fill="none">
+              <rect x="0.75" y="0.75" width="20" height="9.5" rx="2.5" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.2"/>
+              <rect x="2.2" y="2.2" width="16.5" height="6.6" rx="1.3" fill="currentColor"/>
+              <path d="M22 3.8V7.2C22.8 6.9 23.3 6.3 23.3 5.5C23.3 4.7 22.8 4.1 22 3.8Z" fill="currentColor" fill-opacity="0.5"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Scrollable Body -->
+        <div class="screen-body">
+          <div class="cockpit-header">
+            <div class="brand-lockup">
+              <div class="brand-mark">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 3v18h18"/>
+                  <path d="m19 9-5 5-4-4-3 3"/>
+                </svg>
+              </div>
+              <div>
+                <div class="brand-title">ArthaMind</div>
+                <div class="brand-sub">Vardhan Precision Components</div>
+              </div>
+            </div>
+            <div class="entity-pill">MSME · B2B</div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">
+                <span>Opening Cash</span>
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="6" width="20" height="12" rx="2"/>
+                  <circle cx="12" cy="12" r="2"/>
+                </svg>
+              </div>
+              <div class="kpi-value">₹6.50L</div>
+              <div class="kpi-note">Day 0 Verified Ledger</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">
+                <span>Minimum Reserve</span>
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                </svg>
+              </div>
+              <div class="kpi-value">₹1.50L</div>
+              <div class="kpi-note">Hard Floor Policy</div>
+            </div>
+          </div>
+
+          <!-- 13-Week Cash Trough Chart + Hindsight Toggle -->
+          <div class="chart-panel">
+            <div class="toggle-row">
+              <div class="toggle-label-group">
+                <div class="toggle-title">
+                  <span class="status-dot alert" id="memoryDot"></span>
+                  <span>Hindsight Memory</span>
+                </div>
+                <div class="toggle-sub" id="modeSubtitle">13-week projection with behavioural lag</div>
+              </div>
+              <div class="segmented-switch" role="tablist" aria-label="Hindsight Memory Mode">
+                <button class="seg-btn active on-state" id="btnOn" type="button" role="tab" aria-selected="true">ON</button>
+                <button class="seg-btn" id="btnOff" type="button" role="tab" aria-selected="false">OFF</button>
+              </div>
+            </div>
+
+            <div class="trough-banner danger" id="troughBanner">
+              <div class="trough-metric">
+                <span class="trough-kicker" id="troughKicker">Week 3 Cash Trough (Hindsight)</span>
+                <span class="trough-val danger" id="troughVal">-₹42k</span>
+              </div>
+              <span class="trough-delta danger" id="troughDelta">Breaches ₹1.50L by ₹1.92L</span>
+            </div>
+
+            <div class="svg-wrap">
+              <svg id="cashChart" viewBox="0 0 330 142" aria-label="13-week cash trough chart">
+                <defs>
+                  <linearGradient id="areaDanger" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#EF4444" stop-opacity="0.22"/>
+                    <stop offset="100%" stop-color="#EF4444" stop-opacity="0"/>
+                  </linearGradient>
+                  <linearGradient id="areaSafe" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#10B981" stop-opacity="0.22"/>
+                    <stop offset="100%" stop-color="#10B981" stop-opacity="0"/>
+                  </linearGradient>
+                </defs>
+                <!-- Grid lines -->
+                <line x1="28" y1="18" x2="322" y2="18" stroke="#262626" stroke-width="1"/>
+                <line x1="28" y1="54" x2="322" y2="54" stroke="#262626" stroke-width="1"/>
+                <!-- Reserve 1.50L line (y=80) -->
+                <line x1="28" y1="80" x2="322" y2="80" stroke="#71717A" stroke-width="1" stroke-dasharray="3 3"/>
+                <!-- Zero line (y=108) -->
+                <line x1="28" y1="108" x2="322" y2="108" stroke="#3F3F46" stroke-width="1"/>
+
+                <!-- Y labels -->
+                <text x="0" y="21" fill="#71717A" font-family="JetBrains Mono" font-size="9">₹6L</text>
+                <text x="0" y="83" fill="#A1A1AA" font-family="JetBrains Mono" font-size="9">1.5L</text>
+                <text x="0" y="111" fill="#71717A" font-family="JetBrains Mono" font-size="9">₹0</text>
+
+                <!-- Contractual Ghost Line -->
+                <path id="ghostPath" d="M28,16 L52,58 L77,42 L101,72 L126,64 L150,52 L175,44 L199,38 L224,33 L248,29 L273,26 L297,22 L322,19" fill="none" stroke="#3F3F46" stroke-width="1.2" stroke-dasharray="3 3"/>
+
+                <!-- Active Area + Line -->
+                <path id="activeArea" d="M28,16 L52,58 L77,118 L101,106 L126,76 L150,65 L175,58 L199,52 L224,46 L248,40 L273,36 L297,31 L322,26 L322,108 L28,108 Z" fill="url(#areaDanger)"/>
+                <path id="activeLine" d="M28,16 L52,58 L77,118 L101,106 L126,76 L150,65 L175,58 L199,52 L224,46 L248,40 L273,36 L297,31 L322,26" fill="none" stroke="#EF4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+                <!-- Week 3 Marker -->
+                <circle id="troughMarker" cx="77" cy="118" r="4.5" fill="#09090B" stroke="#EF4444" stroke-width="2"/>
+                <rect id="markerTagBg" x="55" y="124" width="46" height="16" rx="4" fill="#18181B" stroke="#EF4444" stroke-width="1"/>
+                <text id="markerTagTxt" x="78" y="135" text-anchor="middle" fill="#EF4444" font-family="JetBrains Mono" font-size="9" font-weight="600">-₹42k</text>
+
+                <!-- X labels -->
+                <text x="28" y="141" fill="#71717A" font-family="JetBrains Mono" font-size="9">W1</text>
+                <text x="126" y="141" fill="#71717A" font-family="JetBrains Mono" font-size="9">W5</text>
+                <text x="224" y="141" fill="#71717A" font-family="JetBrains Mono" font-size="9">W9</text>
+                <text x="306" y="141" fill="#71717A" font-family="JetBrains Mono" font-size="9">W13</text>
+              </svg>
+            </div>
+
+            <div class="week-chips" id="weekChips">
+              <button class="week-chip" type="button" data-week="1">
+                <span class="week-chip-lbl">W1 · D0</span>
+                <span class="week-chip-num">₹6.50L</span>
+              </button>
+              <button class="week-chip selected" type="button" data-week="3">
+                <span class="week-chip-lbl">W3 · Trough</span>
+                <span class="week-chip-num" id="chipW3">-₹42k</span>
+              </button>
+              <button class="week-chip" type="button" data-week="5">
+                <span class="week-chip-lbl">W5 · Apex</span>
+                <span class="week-chip-num" id="chipW5">+₹3.58L</span>
+              </button>
+              <button class="week-chip" type="button" data-week="13">
+                <span class="week-chip-lbl">W13 · Close</span>
+                <span class="week-chip-num" id="chipW13">+₹5.90L</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Memory Citations & Commitments -->
+          <div class="section-head">
+            <span>Hindsight Signals & Ledger</span>
+            <span class="mono">5 active items</span>
+          </div>
+
+          <div class="feed-list">
+            <div class="feed-item">
+              <div class="feed-left">
+                <div class="feed-icon warn">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"/>
+                    <polyline points="12 6 12 12 16 14"/>
+                  </svg>
+                </div>
+                <div>
+                  <div class="feed-title">Apex Retail Invoice</div>
+                  <div class="feed-meta">Contract Day 10 vs recalled Day 30. Missing Delivery Acknowledgement.</div>
+                  <span class="feed-tag delay">+18d Hindsight Delay</span>
+                </div>
+              </div>
+              <div>
+                <div class="feed-amount in">+₹4.00L</div>
+                <div class="feed-day" id="apexDayLabel">Day 30</div>
+              </div>
+            </div>
+
+            <div class="feed-item">
+              <div class="feed-left">
+                <div class="feed-icon lock">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                  </svg>
+                </div>
+                <div>
+                  <div class="feed-title">Zenith Logistics</div>
+                  <div class="feed-meta">Disputed batch #ZN-912 quality inspection pending.</div>
+                  <span class="feed-tag hold">Quality Hold · DO NOT CHASE</span>
+                </div>
+              </div>
+              <div>
+                <div class="feed-amount muted">₹85,000</div>
+                <div class="feed-day">Excluded</div>
+              </div>
+            </div>
+
+            <div class="feed-item">
+              <div class="feed-left">
+                <div class="feed-icon">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                  </svg>
+                </div>
+                <div>
+                  <div class="feed-title">Inventory Purchase (Pending)</div>
+                  <div class="feed-meta">CNC raw billet procurement PO #VP-884.</div>
+                </div>
+              </div>
+              <div>
+                <div class="feed-amount out">-₹4.00L</div>
+                <div class="feed-day">Day 8</div>
+              </div>
+            </div>
+
+            <div class="feed-item">
+              <div class="feed-left">
+                <div class="feed-icon">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                    <circle cx="9" cy="7" r="4"/>
+                  </svg>
+                </div>
+                <div>
+                  <div class="feed-title">Payroll & Cloud GPU / Supplier</div>
+                  <div class="feed-meta">Shop-floor wages ₹3.00L (D15) + Supplier ₹2.00L (D20).</div>
+                </div>
+              </div>
+              <div>
+                <div class="feed-amount out">-₹5.00L</div>
+                <div class="feed-day">D15 · D20</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Action Dock -->
+        <div class="action-dock">
+          <div class="voip-toast" id="voipToast">
+            <span><strong>VoIP Agent Ready</strong> · Ref POD #APX-402</span>
+            <span style="font-family:var(--font-mono);color:var(--emerald);">Queued</span>
+          </div>
+          <div class="action-row">
+            <button class="btn-primary" id="voipBtn" type="button">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+              </svg>
+              <span id="voipBtnText">Approve VoIP Call</span>
+            </button>
+            <button class="btn-secondary" id="deferBtn" type="button">
+              <span>Hold PO</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="home-indicator" aria-hidden="true"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var btnOn = document.getElementById('btnOn');
+      var btnOff = document.getElementById('btnOff');
+      var memoryDot = document.getElementById('memoryDot');
+      var modeSubtitle = document.getElementById('modeSubtitle');
+      var troughBanner = document.getElementById('troughBanner');
+      var troughKicker = document.getElementById('troughKicker');
+      var troughVal = document.getElementById('troughVal');
+      var troughDelta = document.getElementById('troughDelta');
+      var activeLine = document.getElementById('activeLine');
+      var activeArea = document.getElementById('activeArea');
+      var troughMarker = document.getElementById('troughMarker');
+      var markerTagBg = document.getElementById('markerTagBg');
+      var markerTagTxt = document.getElementById('markerTagTxt');
+      var chipW3 = document.getElementById('chipW3');
+      var chipW5 = document.getElementById('chipW5');
+      var apexDayLabel = document.getElementById('apexDayLabel');
+      var voipBtn = document.getElementById('voipBtn');
+      var voipBtnText = document.getElementById('voipBtnText');
+      var voipToast = document.getElementById('voipToast');
+      var deferBtn = document.getElementById('deferBtn');
+      var weekChips = document.querySelectorAll('.week-chip');
+
+      var pointsOn = [
+        [28, 16], [52, 58], [77, 118], [101, 106], [126, 76], [150, 65],
+        [175, 58], [199, 52], [224, 46], [248, 40], [273, 36], [297, 31], [322, 26]
+      ];
+      var pointsOff = [
+        [28, 16], [52, 58], [77, 74], [101, 68], [126, 62], [150, 52],
+        [175, 44], [199, 38], [224, 33], [248, 29], [273, 26], [297, 22], [322, 19]
+      ];
+
+      var currentPoints = pointsOn.map(function (p) { return p.slice(); });
+      var animFrame = null;
+      var hindsightOn = true;
+      var voipApproved = false;
+      var poHeld = false;
+
+      function buildLinePath(pts) {
+        return pts.map(function (p, i) {
+          return (i === 0 ? 'M' : 'L') + p[0].toFixed(1) + ',' + p[1].toFixed(1);
+        }).join(' ');
+      }
+
+      function buildAreaPath(pts) {
+        return buildLinePath(pts) + ' L322,108 L28,108 Z';
+      }
+
+      function animateChart(targetPts, isDanger) {
+        if (animFrame) cancelAnimationFrame(animFrame);
+        var startPts = currentPoints.map(function (p) { return p.slice(); });
+        var startTime = performance.now();
+        var duration = 360;
+
+        function step(now) {
+          var t = Math.min(1, (now - startTime) / duration);
+          var ease = 1 - Math.pow(1 - t, 3);
+          for (var i = 0; i < targetPts.length; i++) {
+            currentPoints[i][0] = startPts[i][0] + (targetPts[i][0] - startPts[i][0]) * ease;
+            currentPoints[i][1] = startPts[i][1] + (targetPts[i][1] - startPts[i][1]) * ease;
+          }
+          activeLine.setAttribute('d', buildLinePath(currentPoints));
+          activeArea.setAttribute('d', buildAreaPath(currentPoints));
+          var w3y = currentPoints[2][1];
+          troughMarker.setAttribute('cy', w3y.toFixed(1));
+          var tagY = isDanger ? Math.min(124, w3y + 6) : Math.max(20, w3y - 24);
+          markerTagBg.setAttribute('y', tagY.toFixed(1));
+          markerTagTxt.setAttribute('y', (tagY + 11).toFixed(1));
+          if (t < 1) {
+            animFrame = requestAnimationFrame(step);
+          }
+        }
+        animFrame = requestAnimationFrame(step);
+      }
+
+      function setMode(on) {
+        hindsightOn = on;
+        btnOn.classList.toggle('active', on);
+        btnOn.classList.toggle('on-state', on);
+        btnOn.setAttribute('aria-selected', on ? 'true' : 'false');
+        btnOff.classList.toggle('active', !on);
+        btnOff.setAttribute('aria-selected', !on ? 'true' : 'false');
+
+        if (on) {
+          memoryDot.classList.add('alert');
+          modeSubtitle.textContent = '13-week projection with behavioural lag';
+          troughBanner.className = 'trough-banner danger';
+          troughKicker.textContent = 'Week 3 Cash Trough (Hindsight)';
+          troughVal.className = 'trough-val danger';
+          troughVal.textContent = poHeld ? '+₹1.58L' : '-₹42k';
+          troughDelta.className = 'trough-delta danger';
+          troughDelta.textContent = poHeld ? 'PO Held · Above ₹1.50L floor' : 'Breaches ₹1.50L by ₹1.92L';
+          if (poHeld) {
+            troughBanner.className = 'trough-banner safe';
+            troughVal.className = 'trough-val safe';
+            troughDelta.className = 'trough-delta safe';
+          }
+          activeLine.setAttribute('stroke', poHeld ? '#10B981' : '#EF4444');
+          activeArea.setAttribute('fill', poHeld ? 'url(#areaSafe)' : 'url(#areaDanger)');
+          troughMarker.setAttribute('stroke', poHeld ? '#10B981' : '#EF4444');
+          markerTagBg.setAttribute('stroke', poHeld ? '#10B981' : '#EF4444');
+          markerTagTxt.setAttribute('fill', poHeld ? '#10B981' : '#EF4444');
+          markerTagTxt.textContent = poHeld ? '+₹1.58L' : '-₹42k';
+          chipW3.textContent = poHeld ? '+₹1.58L' : '-₹42k';
+          chipW5.textContent = '+₹3.58L';
+          apexDayLabel.textContent = 'Day 30';
+          animateChart(poHeld ? pointsOff : pointsOn, !poHeld);
+        } else {
+          memoryDot.classList.remove('alert');
+          modeSubtitle.textContent = 'Naive contractual due-date assumptions';
+          troughBanner.className = 'trough-banner safe';
+          troughKicker.textContent = 'Week 3 Cash Trough (Contractual)';
+          troughVal.className = 'trough-val safe';
+          troughVal.textContent = '+₹1.66L';
+          troughDelta.className = 'trough-delta safe';
+          troughDelta.textContent = '+₹16k above ₹1.50L reserve';
+          activeLine.setAttribute('stroke', '#10B981');
+          activeArea.setAttribute('fill', 'url(#areaSafe)');
+          troughMarker.setAttribute('stroke', '#10B981');
+          markerTagBg.setAttribute('stroke', '#10B981');
+          markerTagTxt.setAttribute('fill', '#10B981');
+          markerTagTxt.textContent = '+₹1.66L';
+          chipW3.textContent = '+₹1.66L';
+          chipW5.textContent = '+₹4.10L';
+          apexDayLabel.textContent = 'Day 10';
+          animateChart(pointsOff, false);
+        }
+      }
+
+      btnOn.addEventListener('click', function () { setMode(true); });
+      btnOff.addEventListener('click', function () { setMode(false); });
+
+      weekChips.forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          weekChips.forEach(function (c) { c.classList.remove('selected'); });
+          chip.classList.add('selected');
+        });
+      });
+
+      voipBtn.addEventListener('click', function () {
+        voipApproved = !voipApproved;
+        voipBtn.classList.toggle('dispatched', voipApproved);
+        voipBtnText.textContent = voipApproved ? 'VoIP Call Dispatched' : 'Approve VoIP Call';
+        voipToast.classList.toggle('visible', voipApproved);
+      });
+
+      deferBtn.addEventListener('click', function () {
+        poHeld = !poHeld;
+        deferBtn.textContent = poHeld ? 'PO Held' : 'Hold PO';
+        deferBtn.style.borderColor = poHeld ? '#10B981' : '';
+        deferBtn.style.color = poHeld ? '#10B981' : '';
+        if (hindsightOn) setMode(true);
+      });
+    })();
+  </script>
+</body>
+</html>

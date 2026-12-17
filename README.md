@@ -13,6 +13,7 @@ Hackathon repository for **CFO-Memory** (`cfo-memory/`), the master coding-agent
   - `docker-compose.yml` & `.env.example` for Postgres + Hindsight + FastAPI + Next.js.
 - [`CFO_AGENT_PROMPT.md`](./CFO_AGENT_PROMPT.md) — Complete coding-agent prompt with architecture, MCP host rules, invariants, and 8-slice vertical build plan.
 - [`scripts/clone_references.sh`](./scripts/clone_references.sh) & `.gitmodules` — Shallow-clones and tracks all 33 curated reference repositories as submodules under `./references/`.
+- [`mockups/index.html`](./mockups/index.html) — **Interactive 10-Concept iPhone UI Shotgun Review Board** (`01`–`10` self-contained interactive mobile app mockups grounded in local skills & iOS patterns).
 - [`burnwise-video/`](./burnwise-video) & [`my-video/`](./my-video) — Remotion pitch video projects (`Pitch`, `TeamPitch`, `CouncilOfMindsPitch`, `StartupFinOpsPitch`).
 
 ## Quick Start

@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>ArthaMind — Instant Verdict Triage (dosAi)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    if (window.location.search.includes('embed=1')) {
+      document.documentElement.classList.add('is-embed');
+    }
+  </script>
+  <style>
+    :root {
+      --bg-grouped: #F4F4F5;
+      --bg-card: #FFFFFF;
+      --border: #E4E4E7;
+      --ink: #111827;
+      --ink-sec: #52525B;
+      --ink-muted: #71717A;
+      --red: #DC2626;
+      --red-soft: #FEF2F2;
+      --amber: #D97706;
+      --amber-soft: #FFFBEB;
+      --green: #16A34A;
+      --green-soft: #F0FDF4;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      background: #E4E4E7;
+      color: var(--ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .stage {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      background: radial-gradient(circle at 50% 0%, #FAFAFA 0%, #D4D4D8 100%);
+    }
+
+    .showcase-meta {
+      margin-bottom: 14px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-sec);
+    }
+
+    .phone-bezel {
+      position: relative;
+      padding: 12px;
+      border-radius: 54px;
+      background: linear-gradient(150deg, #3F3F46 0%, #18181B 55%, #27272A 100%);
+      box-shadow:
+        0 28px 72px rgba(0, 0, 0, 0.28),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+    }
+
+    .phone-screen {
+      position: relative;
+      width: 390px;
+      height: 844px;
+      background: var(--bg-grouped);
+      border-radius: 44px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Embed Mode */
+    html.is-embed,
+    html.is-embed body {
+      background: var(--bg-grouped);
+      overflow: hidden;
+    }
+    .is-embed .stage {
+      min-height: 100vh;
+      height: 100vh;
+      padding: 0;
+      background: var(--bg-grouped);
+    }
+    .is-embed .showcase-meta { display: none; }
+    .is-embed .phone-bezel {
+      padding: 0;
+      border-radius: 0;
+      background: none;
+      box-shadow: none;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .is-embed .phone-screen {
+      width: 100%;
+      height: 100%;
+      max-width: 390px;
+      max-height: 844px;
+      border-radius: 0;
+    }
+
+    @media (max-width: 430px), (max-height: 880px) {
+      html:not(.is-embed) .phone-bezel {
+        transform: scale(0.92);
+        transform-origin: center center;
+      }
+    }
+
+    /* Status Bar */
+    .status-bar {
+      position: relative;
+      height: 52px;
+      padding: 12px 24px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .status-time {
+      font-size: 14px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+    }
+
+    .dynamic-island {
+      position: absolute;
+      left: 50%;
+      top: 12px;
+      transform: translateX(-50%);
+      width: 120px;
+      height: 32px;
+      border-radius: 16px;
+      background: #09090B;
+    }
+
+    .status-icons {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--ink);
+    }
+
+    /* Body */
+    .screen-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px 16px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      scrollbar-width: none;
+    }
+    .screen-body::-webkit-scrollbar { display: none; }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 2px;
+    }
+
+    .company-name {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .triage-meta {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .reset-btn {
+      border: none;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      padding: 5px 11px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-sec);
+      cursor: pointer;
+    }
+
+    /* OutputView.swift-inspired Scan Card */
+    .output-card {
+      background: var(--bg-card);
+      border-radius: 16px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+      border: 1px solid rgba(0, 0, 0, 0.04);
+      overflow: hidden;
+    }
+
+    .output-main {
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .gauge-box {
+      position: relative;
+      width: 86px;
+      height: 86px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .gauge-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .gauge-pct {
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.05;
+    }
+
+    .gauge-lbl {
+      font-size: 9px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .verdict-col {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .verdict-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .verdict-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 12px;
+      border-radius: 8px;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      transition: background 200ms var(--ease), color 200ms var(--ease);
+    }
+
+    .verdict-badge.wait {
+      background: var(--red-soft);
+      color: var(--red);
+    }
+    .verdict-badge.caution {
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+    .verdict-badge.go {
+      background: var(--green-soft);
+      color: var(--green);
+    }
+
+    .po-headline {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+
+    .po-subline {
+      font-size: 12px;
+      color: var(--ink-sec);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .card-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 0 16px;
+    }
+
+    /* NutritionItem-inspired 3-column HStack */
+    .metric-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 12px 16px;
+    }
+
+    .metric-cell {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .metric-val {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .metric-lbl {
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    /* 3 Large 48px Pill Action Buttons */
+    .action-section-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-sec);
+      padding: 2px 2px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .pill-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .action-pill {
+      height: 48px;
+      width: 100%;
+      padding: 0 14px;
+      border-radius: 24px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: transform 120ms var(--ease), border-color 160ms var(--ease), background 160ms var(--ease);
+    }
+
+    .action-pill:active {
+      transform: scale(0.98);
+    }
+
+    .action-pill.selected {
+      border-color: var(--ink);
+      background: var(--ink);
+      color: #FFFFFF;
+    }
+
+    .pill-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pill-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--bg-grouped);
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .action-pill.selected .pill-icon {
+      background: rgba(255, 255, 255, 0.16);
+      color: #FFFFFF;
+    }
+
+    .pill-text {
+      text-align: left;
+    }
+
+    .pill-name {
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.15;
+    }
+
+    .pill-hint {
+      font-size: 11px;
+      color: var(--ink-muted);
+      line-height: 1.2;
+    }
+
+    .action-pill.selected .pill-hint {
+      color: #D4D4D8;
+    }
+
+    .pill-delta {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      padding: 4px 9px;
+      border-radius: 100px;
+      background: var(--green-soft);
+      color: var(--green);
+    }
+
+    .action-pill.selected .pill-delta {
+      background: rgba(34, 197, 94, 0.22);
+      color: #86EFAC;
+    }
+
+    /* Compact Facts Card */
+    .facts-card {
+      background: var(--bg-card);
+      border-radius: 16px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .fact-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+    }
+
+    .fact-name {
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .fact-note {
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .fact-amt {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hold-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    .home-indicator {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 134px;
+      height: 5px;
+      border-radius: 100px;
+      background: rgba(17, 24, 39, 0.24);
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div class="showcase-meta">05 · Instant Verdict Triage (dosAi / Cal Ai) · ArthaMind</div>
+
+    <div class="phone-bezel">
+      <div class="phone-screen" role="application" aria-label="Instant Verdict Triage">
+        <div class="status-bar">
+          <div class="status-time">9:41</div>
+          <div class="dynamic-island" aria-hidden="true"></div>
+          <div class="status-icons" aria-hidden="true">
+            <svg width="16" height="11" viewBox="0 0 16 11" fill="currentColor">
+              <rect x="0" y="7" width="2.5" height="4" rx="0.8"/>
+              <rect x="4" y="5" width="2.5" height="6" rx="0.8"/>
+              <rect x="8" y="3" width="2.5" height="8" rx="0.8"/>
+              <rect x="12" y="0" width="2.5" height="11" rx="0.8"/>
+            </svg>
+            <svg width="24" height="11" viewBox="0 0 24 11" fill="none">
+              <rect x="0.75" y="0.75" width="20" height="9.5" rx="2.5" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.2"/>
+              <rect x="2.2" y="2.2" width="16.5" height="6.6" rx="1.3" fill="currentColor"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="screen-body">
+          <div class="top-bar">
+            <div>
+              <div class="company-name">Vardhan Precision</div>
+              <div class="triage-meta">Triage Scan · 30d Reserve Check</div>
+            </div>
+            <button class="reset-btn" id="resetBtn" type="button">Reset</button>
+          </div>
+
+          <!-- OutputView.swift Hero Card -->
+          <section class="output-card" aria-live="polite">
+            <div class="output-main">
+              <!-- Circular SVG Reserve Buffer Gauge -->
+              <div class="gauge-box">
+                <svg width="86" height="86" viewBox="0 0 86 86">
+                  <circle cx="43" cy="43" r="35" fill="none" stroke="#F4F4F5" stroke-width="8"/>
+                  <circle id="gaugeRing" cx="43" cy="43" r="35" fill="none" stroke="#DC2626" stroke-width="8" stroke-linecap="round"
+                    stroke-dasharray="219.9" stroke-dashoffset="198" transform="rotate(-90 43 43)"
+                    style="transition: stroke-dashoffset 320ms cubic-bezier(0.22,1,0.36,1), stroke 220ms ease;"/>
+                </svg>
+                <div class="gauge-center">
+                  <span class="gauge-pct" id="gaugeText" style="color:var(--red);">0%</span>
+                  <span class="gauge-lbl">₹1.50L Target</span>
+                </div>
+              </div>
+
+              <div class="verdict-col">
+                <div class="verdict-row">
+                  <span class="verdict-badge wait" id="verdictBadge">WAIT</span>
+                </div>
+                <div class="po-headline">₹4.00L Inventory Purchase</div>
+                <div class="po-subline" id="verdictReason">Day 20 hits -₹1.00L (short ₹2.50L of reserve)</div>
+              </div>
+            </div>
+
+            <div class="card-divider"></div>
+
+            <!-- 3-Column NutritionItem-inspired Metric Strip -->
+            <div class="metric-strip">
+              <div class="metric-cell">
+                <span class="metric-val" style="color:var(--ink);">₹6.50L</span>
+                <span class="metric-lbl">Opening</span>
+              </div>
+              <div class="metric-cell">
+                <span class="metric-val" style="color:var(--amber);">₹1.50L</span>
+                <span class="metric-lbl">Reserve</span>
+              </div>
+              <div class="metric-cell">
+                <span class="metric-val" id="minCashVal" style="color:var(--red);">-₹1.00L</span>
+                <span class="metric-lbl">Min Cash</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- 3 Large 48px Pill Action Buttons -->
+          <div class="action-section-title">
+            <span>Tap levers to recalculate</span>
+            <span id="leverCount" style="font-family:var(--font-mono);font-size:11px;color:var(--ink-muted);">0 active</span>
+          </div>
+
+          <div class="pill-stack">
+            <button class="action-pill" type="button" data-lever="voip" data-boost="2.00">
+              <div class="pill-left">
+                <div class="pill-icon">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+                  </svg>
+                </div>
+                <div class="pill-text">
+                  <div class="pill-name">VoIP P2P Call</div>
+                  <div class="pill-hint">Recover Apex POD for partial Day 14 release</div>
+                </div>
+              </div>
+              <span class="pill-delta">+₹2.00L</span>
+            </button>
+
+            <button class="action-pill" type="button" data-lever="early" data-boost="3.94">
+              <div class="pill-left">
+                <div class="pill-icon">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/>
+                    <polyline points="17 6 23 6 23 12"/>
+                  </svg>
+                </div>
+                <div class="pill-text">
+                  <div class="pill-name">1.5% Early-Pay</div>
+                  <div class="pill-hint">Settle Apex ₹4.00L by Day 12 (₹6k fee)</div>
+                </div>
+              </div>
+              <span class="pill-delta">+₹3.94L</span>
+            </button>
+
+            <button class="action-pill" type="button" data-lever="split" data-boost="2.00">
+              <div class="pill-left">
+                <div class="pill-icon">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="8" y1="6" x2="21" y2="6"/>
+                    <line x1="8" y1="12" x2="21" y2="12"/>
+                    <line x1="8" y1="18" x2="21" y2="18"/>
+                    <line x1="3" y1="6" x2="3.01" y2="6"/>
+                    <line x1="3" y1="12" x2="3.01" y2="12"/>
+                    <line x1="3" y1="18" x2="3.01" y2="18"/>
+                  </svg>
+                </div>
+                <div class="pill-text">
+                  <div class="pill-name">Split Supplier</div>
+                  <div class="pill-hint">Pay ₹2.00L Day 8 + ₹2.00L Day 32</div>
+                </div>
+              </div>
+              <span class="pill-delta">+₹2.00L</span>
+            </button>
+          </div>
+
+          <!-- Ground-truth Ledger Signals -->
+          <div class="facts-card">
+            <div class="fact-row">
+              <div>
+                <div class="fact-name">Apex Retail Invoice</div>
+                <div class="fact-note">Contract Day 10 vs Day 30 (+18d, missing Delivery Ack)</div>
+              </div>
+              <div class="fact-amt" style="color:var(--green);">+₹4.00L</div>
+            </div>
+            <div class="fact-row">
+              <div>
+                <div class="fact-name">Zenith Logistics</div>
+                <div class="fact-note">Quality Hold · <span class="hold-tag">DO NOT CHASE</span></div>
+              </div>
+              <div class="fact-amt" style="color:var(--ink-muted);">₹85,000</div>
+            </div>
+            <div class="fact-row">
+              <div>
+                <div class="fact-name">Payroll (D15) + Cloud GPU (D20)</div>
+                <div class="fact-note">Mandatory fixed commitments</div>
+              </div>
+              <div class="fact-amt" style="color:var(--ink);">-₹5.00L</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="home-indicator" aria-hidden="true"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var pills = document.querySelectorAll('.action-pill');
+      var resetBtn = document.getElementById('resetBtn');
+      var gaugeRing = document.getElementById('gaugeRing');
+      var gaugeText = document.getElementById('gaugeText');
+      var verdictBadge = document.getElementById('verdictBadge');
+      var verdictReason = document.getElementById('verdictReason');
+      var minCashVal = document.getElementById('minCashVal');
+      var leverCount = document.getElementById('leverCount');
+
+      var baseMinCash = -1.00; // in Lakhs
+      var reserveTarget = 1.50;
+      var circumference = 219.9;
+      var activeLevers = {};
+
+      function formatLakhs(val) {
+        var abs = Math.abs(val).toFixed(2);
+        return (val < 0 ? '-₹' : '+₹') + abs + 'L';
+      }
+
+      function recalculate() {
+        var boost = 0;
+        var count = 0;
+        Object.keys(activeLevers).forEach(function (k) {
+          if (activeLevers[k]) {
+            boost += activeLevers[k];
+            count += 1;
+          }
+        });
+
+        var minCash = baseMinCash + boost;
+        var pct = Math.max(0, Math.min(100, Math.round((minCash / reserveTarget) * 100)));
+        var visualFill = Math.max(8, pct);
+        var offset = circumference - (circumference * visualFill) / 100;
+
+        gaugeRing.style.strokeDashoffset = offset.toFixed(1);
+        minCashVal.textContent = formatLakhs(minCash);
+        leverCount.textContent = count + ' active';
+
+        if (minCash >= reserveTarget) {
+          gaugeRing.setAttribute('stroke', '#16A34A');
+          gaugeText.style.color = '#16A34A';
+          gaugeText.textContent = '100%';
+          verdictBadge.className = 'verdict-badge go';
+          verdictBadge.textContent = 'PROCEED';
+          verdictReason.textContent = 'Buffer cleared: ' + formatLakhs(minCash - reserveTarget) + ' above ₹1.50L reserve';
+          minCashVal.style.color = '#16A34A';
+        } else if (minCash >= 0) {
+          gaugeRing.setAttribute('stroke', '#D97706');
+          gaugeText.style.color = '#D97706';
+          gaugeText.textContent = pct + '%';
+          verdictBadge.className = 'verdict-badge caution';
+          verdictBadge.textContent = 'CAUTION';
+          verdictReason.textContent = 'Positive cash, but ₹' + (reserveTarget - minCash).toFixed(2) + 'L shy of reserve';
+          minCashVal.style.color = '#D97706';
+        } else {
+          gaugeRing.setAttribute('stroke', '#DC2626');
+          gaugeText.style.color = '#DC2626';
+          gaugeText.textContent = '0%';
+          verdictBadge.className = 'verdict-badge wait';
+          verdictBadge.textContent = 'WAIT';
+          verdictReason.textContent = 'Day 20 hits ' + formatLakhs(minCash) + ' (short ₹' + (reserveTarget - minCash).toFixed(2) + 'L of reserve)';
+          minCashVal.style.color = '#DC2626';
+        }
+      }
+
+      pills.forEach(function (pill) {
+        pill.addEventListener('click', function () {
+          var key = pill.getAttribute('data-lever');
+          var boost = parseFloat(pill.getAttribute('data-boost'));
+          if (activeLevers[key]) {
+            delete activeLevers[key];
+            pill.classList.remove('selected');
+          } else {
+            // VoIP P2P Call and 1.5% Early-Pay both accelerate Apex invoice, so selecting one replaces the other if needed
+            if (key === 'voip' && activeLevers.early) {
+              delete activeLevers.early;
+              document.querySelector('[data-lever="early"]').classList.remove('selected');
+            } else if (key === 'early' && activeLevers.voip) {
+              delete activeLevers.voip;
+              document.querySelector('[data-lever="voip"]').classList.remove('selected');
+            }
+            activeLevers[key] = boost;
+            pill.classList.add('selected');
+          }
+          recalculate();
+        });
+      });
+
+      resetBtn.addEventListener('click', function () {
+        activeLevers = {};
+        pills.forEach(function (p) { p.classList.remove('selected'); });
+        recalculate();
+      });
+
+      recalculate();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ArthaMind · 10 iPhone App UI Directions (Design Shotgun)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #09090b;
+      --surface: #121215;
+      --raised: #1a1a1f;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #f4f4f5;
+      --secondary: #a1a1aa;
+      --muted: #71717a;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(9, 9, 11, 0.88);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 16px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+    .brand p {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--secondary);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .pill {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--secondary);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 150ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms, border-color 150ms;
+    }
+    .pill:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+    .pill.active {
+      background: #f4f4f5;
+      color: #09090b;
+      border-color: #f4f4f5;
+    }
+    .pill.export-btn {
+      background: rgba(16, 185, 129, 0.14);
+      color: #34d399;
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+    .pill.export-btn:hover {
+      background: rgba(16, 185, 129, 0.24);
+    }
+
+    .main {
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 24px;
+    }
+    .grid.large {
+      grid-template-columns: repeat(auto-fill, minmax(430px, 1fr));
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: border-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .card.starred {
+      border-color: rgba(16, 185, 129, 0.65);
+    }
+    .card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .num {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .title {
+      margin: 2px 0 4px;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+    .source {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      color: var(--emerald);
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.22);
+      border-radius: 6px;
+      padding: 3px 7px;
+      white-space: nowrap;
+    }
+    .desc {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--secondary);
+      min-height: 38px;
+    }
+
+    .phone-stage {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      background: #0a0a0c;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 8px;
+      overflow: hidden;
+    }
+    .frame-scale {
+      width: 296px;
+      height: 622px;
+      position: relative;
+    }
+    .grid.large .frame-scale {
+      width: 374px;
+      height: 786px;
+    }
+    .frame-scale iframe {
+      width: 416px;
+      height: 874px;
+      border: 0;
+      transform: scale(0.7115);
+      transform-origin: top left;
+      border-radius: 52px;
+      background: transparent;
+    }
+    .grid.large .frame-scale iframe {
+      transform: scale(0.899);
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .btn-sm {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--raised);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-sm:hover {
+      border-color: var(--border-strong);
+      background: #232329;
+    }
+    .btn-sm.is-star {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(16, 185, 129, 0.5);
+      color: #34d399;
+    }
+    .note-input {
+      width: 100%;
+      background: #0d0d10;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      outline: none;
+    }
+    .note-input:focus {
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #18181b;
+      border: 1px solid rgba(16, 185, 129, 0.5);
+      color: #f4f4f5;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      display: none;
+      z-index: 60;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <h1>ArthaMind · 10 iPhone UI Mockups</h1>
+        <p>Vardhan Precision Components · Working-Capital Copilot · Built from local skills &amp; iOS project patterns</p>
+      </div>
+      <div class="controls">
+        <button class="pill active" data-filter="all">All (10)</button>
+        <button class="pill" data-filter="dark">Dark-First</button>
+        <button class="pill" data-filter="light">Light &amp; Editorial</button>
+        <button class="pill" data-filter="craft">Instrument &amp; Glass</button>
+        <button class="pill" data-filter="voice">Voice &amp; Memory</button>
+        <button class="pill" id="sizeToggle">Size: Grid</button>
+        <button class="pill export-btn" id="copySummary">Copy Shortlist (<span id="starCount">0</span>)</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="grid" id="gallery"></div>
+  </main>
+
+  <div class="toast" id="toast">Shortlist &amp; review notes copied</div>
+
+  <script>
+    const MOCKUPS = [
+      {
+        id: "01",
+        file: "01-kushvinth-dark-terminal.html",
+        title: "K Studio Obsidian Cockpit",
+        source: "kushvinth-design-rules",
+        category: "dark",
+        desc: "DM Sans + JetBrains Mono dark-first terminal with live Hindsight ON/OFF toggle and 13-week SVG trough shift."
+      },
+      {
+        id: "02",
+        file: "02-unslop-graphite-calm.html",
+        title: "Unslop Graphite Instrument",
+        source: "unslop / graphite",
+        category: "dark",
+        desc: "Quiet graphite ramp (#141415), 8% hairlines, single dual-series SVG cash curve, zero glow, Outlook/Disputes/Journal tabs."
+      },
+      {
+        id: "03",
+        file: "03-ios26-liquid-glass.html",
+        title: "iOS 26 Liquid Glass CFO",
+        source: "personal/ios/IOS26",
+        category: "craft",
+        desc: "Frosted translucent glass layers, Dynamic Island alert pill, floating glass tab dock, and Buy/Split/Defer segmented control."
+      },
+      {
+        id: "04",
+        file: "04-warm-ledger-editorial.html",
+        title: "Warm Bahi-Khata Editorial",
+        source: "unslop / warm paper",
+        category: "light",
+        desc: "Archival cream (#F7F4EE), Newsreader serif headlines, terracotta breach alerts, and CA-reviewed Decision Journal rationale."
+      },
+      {
+        id: "05",
+        file: "05-dosai-instant-triage.html",
+        title: "Scan-and-Decide Triage",
+        source: "personal/ios/dosAi",
+        category: "light",
+        desc: "Cal Ai / dosAi instant verdict hierarchy: giant WAIT badge, Reserve Buffer dial, and 48px working-capital lever buttons."
+      },
+      {
+        id: "06",
+        file: "06-xiaohei-cognitive-canvas.html",
+        title: "Xiaohei Sketch & Red Margin",
+        source: "xiaohei-illustrations",
+        category: "light",
+        desc: "Stark white editorial wireframe with Xiaohei observer doodle and red/cobalt margin arrows highlighting repeat cash mistakes."
+      },
+      {
+        id: "07",
+        file: "07-ink-swiss-grid.html",
+        title: "Ink Midnight Swiss Treasury",
+        source: "unslop / ink dark",
+        category: "dark",
+        desc: "Deep midnight ink (#07080d) day-by-day B(t) ledger grid proving exact Day 20 reserve breach vs Split/Defer math."
+      },
+      {
+        id: "08",
+        file: "08-voip-bilingual-companion.html",
+        title: "VoIP Morning Brief & Call Gate",
+        source: "ArthaMind VoIP + GPay",
+        category: "voice",
+        desc: "Owner floor-mode audio brief player (EN/Hinglish) plus one-tap Ringg.ai/Sarvam P2P call approval capturing Day 28 recovery."
+      },
+      {
+        id: "09",
+        file: "09-anatomy-gauge-workbench.html",
+        title: "Anatomy Mechanical Cash Dial",
+        source: "anatomy SVG instrument",
+        category: "craft",
+        desc: "Tactile isometric/rotary reserve pressure dial driven live by inventory spend and split-ratio sliders."
+      },
+      {
+        id: "10",
+        file: "10-hindsight-memory-graph.html",
+        title: "Hindsight Belief Revision Feed",
+        source: "Hindsight retain/reflect",
+        category: "voice",
+        desc: "Connected chronological memory graph showing September mistake -> GRN rule -> November 5 timely clears superseding stale delay."
+      }
+    ];
+
+    const gallery = document.getElementById("gallery");
+    const starCountEl = document.getElementById("starCount");
+    const STORAGE_KEY = "arthamind_iphone_review_v1";
+
+    function loadState() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"stars":{},"notes":{}}');
+      } catch {
+        return { stars: {}, notes: {} };
+      }
+    }
+    function saveState(st) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(st));
+    }
+
+    let state = loadState();
+    let currentFilter = "all";
+
+    function render() {
+      const items = MOCKUPS.filter((m) => currentFilter === "all" || m.category === currentFilter);
+      const starTotal = Object.values(state.stars).filter(Boolean).length;
+      starCountEl.textContent = String(starTotal);
+
+      gallery.innerHTML = items.map((m) => {
+        const isStar = !!state.stars[m.id];
+        const note = (state.notes[m.id] || "").replace(/"/g, "&quot;");
+        return `
+          <article class="card ${isStar ? "starred" : ""}" data-id="${m.id}">
+            <div class="card-head">
+              <div>
+                <div class="num">CONCEPT ${m.id}</div>
+                <h2 class="title">${m.title}</h2>
+              </div>
+              <span class="source">${m.source}</span>
+            </div>
+            <p class="desc">${m.desc}</p>
+            <div class="phone-stage">
+              <div class="frame-scale">
+                <iframe src="./${m.file}?embed=1" loading="lazy" title="${m.title}"></iframe>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn-sm star-btn ${isStar ? "is-star" : ""}" data-id="${m.id}">
+                ${isStar ? "★ Shortlisted" : "☆ Shortlist"}
+              </button>
+              <a class="btn-sm" href="./${m.file}" target="_blank" rel="noopener">Open Full ↗</a>
+            </div>
+            <input class="note-input" data-id="${m.id}" value="${note}" placeholder="Add design feedback note for #${m.id}..." />
+          </article>
+        `;
+      }).join("");
+
+      gallery.querySelectorAll(".star-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.dataset.id;
+          state.stars[id] = !state.stars[id];
+          saveState(state);
+          render();
+        });
+      });
+
+      gallery.querySelectorAll(".note-input").forEach((inp) => {
+        inp.addEventListener("input", () => {
+          state.notes[inp.dataset.id] = inp.value;
+          saveState(state);
+        });
+      });
+    }
+
+    document.querySelectorAll("[data-filter]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-filter]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentFilter = btn.dataset.filter;
+        render();
+      });
+    });
+
+    const sizeToggle = document.getElementById("sizeToggle");
+    sizeToggle.addEventListener("click", () => {
+      const isLarge = gallery.classList.toggle("large");
+      sizeToggle.textContent = isLarge ? "Size: Inspect" : "Size: Grid";
+    });
+
+    document.getElementById("copySummary").addEventListener("click", async () => {
+      const lines = ["ArthaMind iPhone Mockup Review:"];
+      MOCKUPS.forEach((m) => {
+        const star = state.stars[m.id] ? "[SHORTLISTED] " : "";
+        const note = state.notes[m.id] ? ` — Note: ${state.notes[m.id]}` : "";
+        if (state.stars[m.id] || state.notes[m.id]) {
+          lines.push(`${star}#${m.id} ${m.title} (${m.file})${note}`);
+        }
+      });
+      if (lines.length === 1) lines.push("No concepts shortlisted yet.");
+      try {
+        await navigator.clipboard.writeText(lines.join("\n"));
+      } catch {}
+      const toast = document.getElementById("toast");
+      toast.style.display = "block";
+      setTimeout(() => { toast.style.display = "none"; }, 2200);
+    });
+
+    render();
+  </script>
+</body>
+</html>

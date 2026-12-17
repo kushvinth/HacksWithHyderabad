@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ArthaMind — Xiaohei White Annotated Margin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet" />
+  <script>
+    if (new URLSearchParams(window.location.search).get('embed') === '1') {
+      document.documentElement.classList.add('is-embed');
+    }
+  </script>
+  <style>
+    :root {
+      --bg-page: #f3f3f2;
+      --screen-bg: #ffffff;
+      --ink: #18181b;
+      --ink-secondary: #52525b;
+      --ink-muted: #71717a;
+      --hairline: rgba(24, 24, 27, 0.12);
+      --red: #dc2626;
+      --red-soft: rgba(220, 38, 38, 0.08);
+      --cobalt: #2563eb;
+      --cobalt-soft: rgba(37, 99, 235, 0.08);
+      --emerald: #16a34a;
+      --emerald-soft: rgba(22, 163, 74, 0.08);
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      min-height: 100%;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-page);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stage {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 16px;
+      gap: 16px;
+    }
+
+    .backdrop-meta {
+      text-align: center;
+      max-width: 420px;
+    }
+    .backdrop-meta .eyebrow {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      color: var(--ink-muted);
+      letter-spacing: 0.04em;
+    }
+    .backdrop-meta h1 {
+      font-family: 'Newsreader', Georgia, serif;
+      font-weight: 500;
+      font-size: 20px;
+      margin-top: 4px;
+      color: var(--ink);
+    }
+
+    html.is-embed,
+    html.is-embed body {
+      background: transparent;
+      overflow: hidden;
+      height: 100%;
+    }
+    html.is-embed .stage {
+      padding: 0;
+      min-height: 100%;
+      height: 100%;
+    }
+    html.is-embed .backdrop-meta,
+    html.is-embed .backdrop-caption {
+      display: none;
+    }
+    @media (max-width: 440px) {
+      html:not(.is-embed) .phone-frame {
+        transform: scale(0.9);
+        transform-origin: top center;
+      }
+    }
+
+    /* iPhone 16 Pro Bezel */
+    .phone-frame {
+      width: 414px;
+      height: 868px;
+      padding: 12px;
+      border-radius: 54px;
+      background: #141416;
+      box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.16),
+        inset 0 0 0 1.5px rgba(255, 255, 255, 0.14),
+        inset 0 0 0 3px #27272a;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .phone-screen {
+      width: 390px;
+      height: 844px;
+      border-radius: 44px;
+      background: var(--screen-bg);
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Status bar & Dynamic Island */
+    .ios-statusbar {
+      height: 52px;
+      padding: 14px 26px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      flex-shrink: 0;
+      background: var(--screen-bg);
+      z-index: 10;
+    }
+
+    .ios-time {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+    }
+
+    .dynamic-island {
+      position: absolute;
+      left: 50%;
+      top: 11px;
+      transform: translateX(-50%);
+      width: 122px;
+      height: 34px;
+      border-radius: 20px;
+      background: #09090b;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 10px;
+    }
+    .dynamic-island::after {
+      content: '';
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #2e3b5c 0%, #0d111d 70%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .ios-icons {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--ink);
+    }
+
+    /* Scrollable App Content */
+    .app-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px 20px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      scrollbar-width: none;
+    }
+    .app-scroll::-webkit-scrollbar { display: none; }
+
+    /* Top editorial bar */
+    .doc-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      border-bottom: 1.5px solid var(--ink);
+    }
+    .brand-tag {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      color: var(--ink-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+    .doc-title {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 23px;
+      line-height: 1.12;
+      font-weight: 500;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+    }
+    .doc-sub {
+      font-size: 12px;
+      color: var(--ink-secondary);
+      margin-top: 4px;
+    }
+    .case-pill {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 4px 8px;
+      border: 1.5px solid var(--ink);
+      border-radius: 6px;
+      background: #fff;
+      white-space: nowrap;
+    }
+
+    /* Alternative Switcher */
+    .switcher-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .switcher-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--ink-secondary);
+      font-weight: 500;
+    }
+    .switcher-label span.mono {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding: 4px;
+      border: 1.5px solid var(--ink);
+      border-radius: 10px;
+      background: #fff;
+    }
+    .seg-btn {
+      appearance: none;
+      border: 1.5px solid transparent;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      height: 36px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 150ms var(--ease), color 150ms var(--ease), border-color 150ms var(--ease);
+    }
+    .seg-btn:hover {
+      color: var(--ink);
+      background: #f4f4f5;
+    }
+    .seg-btn[aria-pressed="true"] {
+      background: var(--ink);
+      color: #ffffff;
+    }
+
+    /* Xiaohei Cognitive Canvas */
+    .canvas-box {
+      border: 1.5px solid var(--ink);
+      border-radius: 12px;
+      background: #ffffff;
+      padding: 12px;
+      position: relative;
+    }
+    .canvas-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+    .canvas-caption {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+    .status-tag {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 4px;
+      border: 1.5px solid currentColor;
+      transition: color 220ms var(--ease), background-color 220ms var(--ease);
+    }
+    .status-tag.breach { color: var(--red); background: var(--red-soft); }
+    .status-tag.watch { color: var(--cobalt); background: var(--cobalt-soft); }
+    .status-tag.safe { color: var(--emerald); background: var(--emerald-soft); }
+
+    .xiaohei-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .xiaohei-svg path, .xiaohei-svg line, .xiaohei-svg circle, .xiaohei-svg rect {
+      transition: all 360ms var(--ease);
+    }
+
+    /* Margin callout strip */
+    .margin-note {
+      display: grid;
+      grid-template-columns: 20px 1fr;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1.5px dashed var(--red);
+      background: #ffffff;
+      align-items: start;
+      transition: border-color 220ms var(--ease);
+    }
+    .margin-note.is-safe {
+      border-color: var(--cobalt);
+    }
+    .margin-note-title {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--red);
+      line-height: 1.2;
+      margin-bottom: 3px;
+    }
+    .margin-note.is-safe .margin-note-title {
+      color: var(--cobalt);
+    }
+    .margin-note-body {
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--ink-secondary);
+    }
+
+    /* Wireframe Metric Strip */
+    .metrics-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .metric-cell {
+      border: 1.5px solid var(--ink);
+      border-radius: 10px;
+      padding: 10px;
+      background: #ffffff;
+    }
+    .metric-cell .k {
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+    .metric-cell .v {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .metric-cell .v.is-red { color: var(--red); }
+    .metric-cell .v.is-cobalt { color: var(--cobalt); }
+    .metric-cell .v.is-emerald { color: var(--emerald); }
+    .metric-cell .sub {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    /* Compact Wireframe Facts List */
+    .facts-box {
+      border: 1.5px solid var(--ink);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .facts-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--hairline);
+    }
+    .fact-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      min-height: 24px;
+    }
+    .fact-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--ink);
+    }
+    .fact-day {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      color: var(--ink-muted);
+      width: 30px;
+      flex-shrink: 0;
+    }
+    .fact-amt {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .fact-amt.out { color: var(--ink); }
+    .fact-amt.delay { color: var(--cobalt); }
+    .fact-amt.held { color: var(--ink-muted); text-decoration: line-through; }
+
+    .dispute-line {
+      margin-top: 2px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--ink-secondary);
+    }
+    .dispute-badge {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      padding: 2px 6px;
+      border: 1px solid var(--ink-muted);
+      border-radius: 4px;
+      color: var(--ink-muted);
+    }
+
+    /* Home Bar */
+    .home-bar-wrap {
+      height: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--screen-bg);
+      flex-shrink: 0;
+    }
+    .home-bar {
+      width: 134px;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--ink);
+      opacity: 0.85;
+    }
+
+    .backdrop-caption {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      color: var(--ink-muted);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <main class="stage">
+    <header class="backdrop-meta">
+      <div class="eyebrow">06 / XIAOHEI WHITE ANNOTATED MARGIN</div>
+      <h1>ArthaMind — Vardhan Precision Components</h1>
+    </header>
+
+    <section class="phone-frame" aria-label="iPhone 16 Pro Mockup">
+      <div class="phone-screen">
+        <div class="ios-statusbar">
+          <span class="ios-time">9:41</span>
+          <div class="dynamic-island" aria-hidden="true"></div>
+          <div class="ios-icons" aria-hidden="true">
+            <svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+              <path d="M1.5 10.5V8.5M5 10.5V6.5M8.5 10.5V4.5M12 10.5V2" />
+            </svg>
+            <svg width="15" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+              <path d="M1.5 4.2C5.2 1 10.8 1 14.5 4.2" />
+              <path d="M4 6.8C6.3 4.8 9.7 4.8 12 6.8" />
+              <circle cx="8" cy="10" r="1" fill="currentColor" stroke="none" />
+            </svg>
+            <svg width="24" height="12" viewBox="0 0 24 12" fill="none" stroke="currentColor" stroke-width="1.4">
+              <rect x="1" y="1.5" width="19" height="9" rx="2.5" />
+              <rect x="3" y="3.5" width="15" height="5" rx="1" fill="currentColor" stroke="none" />
+              <path d="M21.5 4.5V7.5" stroke-linecap="round" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="app-scroll">
+          <div class="doc-header">
+            <div>
+              <div class="brand-tag">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 3v18h18" />
+                  <path d="M7 14l4-4 4 3 5-6" />
+                </svg>
+                <span>Vardhan Precision · Margin Note</span>
+              </div>
+              <h2 class="doc-title">Financial Déjà Vu</h2>
+              <p class="doc-sub">Day 8 ₹4.00L stock order vs Hindsight memory</p>
+            </div>
+            <span class="case-pill">Open ₹6.50L</span>
+          </div>
+
+          <div class="switcher-wrap">
+            <div class="switcher-label">
+              <span>Test Alternative</span>
+              <span class="mono">Min reserve ₹1.50L</span>
+            </div>
+            <div class="segmented" role="group" aria-label="Test Alternative">
+              <button class="seg-btn" data-mode="buy" aria-pressed="true">Buy Now</button>
+              <button class="seg-btn" data-mode="split" aria-pressed="false">Split 50/50</button>
+              <button class="seg-btn" data-mode="defer" aria-pressed="false">Defer D30</button>
+            </div>
+          </div>
+
+          <!-- Editorial Xiaohei White Cognitive Canvas -->
+          <div class="canvas-box">
+            <div class="canvas-top">
+              <span class="canvas-caption" id="canvas-caption">30-day cash path · Hindsight adjusted</span>
+              <span class="status-tag breach" id="status-tag">Breach D20</span>
+            </div>
+            <svg class="xiaohei-svg" viewBox="0 0 326 218" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Xiaohei hand-drawn liquidity diagram">
+              <!-- Subtle hand-drawn wireframe grid axes -->
+              <path d="M26 24 L26 176 L310 176" stroke="#18181B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+              <!-- Y-axis ticks -->
+              <text x="4" y="34" fill="#71717A" font-family="IBM Plex Mono, monospace" font-size="9">9L</text>
+              <text x="4" y="88" fill="#71717A" font-family="IBM Plex Mono, monospace" font-size="9">5L</text>
+              <text x="4" y="138" fill="#DC2626" font-family="IBM Plex Mono, monospace" font-size="9" font-weight="600">1.5L</text>
+              <text x="4" y="175" fill="#71717A" font-family="IBM Plex Mono, monospace" font-size="9">0L</text>
+
+              <!-- Reserve 1.50L dashed datum -->
+              <path d="M26 135 Q168 134 308 135" stroke="#DC2626" stroke-width="1.3" stroke-dasharray="4 4" />
+              <text x="232" y="129" fill="#DC2626" font-family="IBM Plex Mono, monospace" font-size="8.5">Reserve ₹1.50L</text>
+
+              <!-- Naive contractual Day 10 ghost path (always dashed cobalt) -->
+              <path d="M34 62 L76 30 L114 84 L152 30 L204 70 L254 96 L298 110"
+                    stroke="#2563EB" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.55" />
+              <text x="148" y="21" fill="#2563EB" font-family="IBM Plex Mono, monospace" font-size="8.5">Naive D10 receipt</text>
+
+              <!-- Dynamic Active Cash Path -->
+              <path id="active-curve"
+                    d="M34 62 L76 30 L114 84 L152 84 L204 124 L254 156 L298 110"
+                    stroke="#18181B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+
+              <!-- Breach or Safe marker circle on Day 20 -->
+              <circle id="d20-ring" cx="254" cy="156" r="14" stroke="#DC2626" stroke-width="1.6" stroke-dasharray="3 2" fill="rgba(220,38,38,0.08)" />
+              <circle id="d20-dot" cx="254" cy="156" r="3.5" fill="#DC2626" />
+
+              <!-- Red margin callout arrow -->
+              <path id="callout-arrow" d="M206 164 Q228 172 243 163" stroke="#DC2626" stroke-width="1.4" stroke-linecap="round" />
+              <path id="callout-head" d="M238 161 L244 163 L240 169" stroke="#DC2626" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+              <text id="callout-text" x="116" y="166" fill="#DC2626" font-family="Newsreader, Georgia, serif" font-size="11.5" font-weight="500">Sept mistake repeated!</text>
+
+              <!-- Cobalt margin note pointing to Day 10 -> Day 30 Apex lag -->
+              <path d="M152 34 C156 54, 240 54, 294 98" stroke="#2563EB" stroke-width="1.2" stroke-linecap="round" />
+              <path d="M289 98 L295 99 L294 93" stroke="#2563EB" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
+              <text x="176" y="51" fill="#2563EB" font-family="IBM Plex Mono, monospace" font-size="8.5">Apex +18d (No Ack)</text>
+
+              <!-- X-axis day markers -->
+              <text x="30" y="191" fill="#71717A" font-family="IBM Plex Mono, monospace" font-size="8.5">D0</text>
+              <text x="72" y="191" fill="#71717A" font-family="IBM Plex Mono, monospace" font-size="8.5">D5</text>
+              <text x="108" y="191" fill="#18181B" font-family="IBM Plex Mono, monospace" font-size="8.5" font-weight="600">D8</text>
+              <text x="146" y="191" fill="#2563EB" font-family="IBM Plex Mono, monospace" font-size="8.5">D10</text>
+              <text x="196" y="191" fill="#71717A" font-family="IBM Plex Mono, monospace" font-size="8.5">D15</text>
+              <text x="244" y="191" fill="#DC2626" font-family="IBM Plex Mono, monospace" font-size="8.5" font-weight="600" id="d20-label">D20</text>
+              <text x="288" y="191" fill="#71717A" font-family="IBM Plex Mono, monospace" font-size="8.5">D30</text>
+
+              <!-- Xiaohei character actively interacting with the Day-8 crate / bottleneck -->
+              <g id="xiaohei-actor" transform="translate(88, 92)">
+                <!-- Heavy inventory crate being pushed/held -->
+                <rect id="crate-box" x="18" y="12" width="24" height="20" rx="2" fill="#FFFFFF" stroke="#18181B" stroke-width="1.5" />
+                <path id="crate-cross" d="M18 12 L42 32 M42 12 L18 32" stroke="#18181B" stroke-width="1" opacity="0.45" />
+                <text id="crate-label" x="30" y="9" text-anchor="middle" fill="#18181B" font-family="IBM Plex Mono, monospace" font-size="8">₹4L</text>
+
+                <!-- Xiaohei solid black body, white dot eyes, thin limbs -->
+                <circle cx="8" cy="10" r="6.5" fill="#18181B" />
+                <!-- White dot eyes -->
+                <circle cx="6" cy="9.5" r="1.1" fill="#FFFFFF" />
+                <circle cx="10.2" cy="9.5" r="1.1" fill="#FFFFFF" />
+                <!-- Solid black oval torso -->
+                <ellipse cx="8" cy="23" rx="5.5" ry="7.5" fill="#18181B" />
+                <!-- Arms reaching to hold/push crate or point -->
+                <path id="xh-arm-l" d="M4 19 L-3 24" stroke="#18181B" stroke-width="1.5" stroke-linecap="round" />
+                <path id="xh-arm-r" d="M12 19 L18 21" stroke="#18181B" stroke-width="1.5" stroke-linecap="round" />
+                <!-- Thin legs bracing on ground -->
+                <path d="M5.5 30 L3 39" stroke="#18181B" stroke-width="1.5" stroke-linecap="round" />
+                <path d="M10.5 30 L14 39" stroke="#18181B" stroke-width="1.5" stroke-linecap="round" />
+                <!-- Pointer stick to bottleneck -->
+                <path id="xh-stick" d="M-3 24 L-12 31" stroke="#DC2626" stroke-width="1.3" stroke-linecap="round" />
+              </g>
+            </svg>
+          </div>
+
+          <!-- Margin Callout Card -->
+          <div class="margin-note" id="margin-note">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" id="margin-icon">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 8v5" />
+              <circle cx="12" cy="16.5" r="0.6" fill="#dc2626" />
+            </svg>
+            <div>
+              <div class="margin-note-title" id="margin-title">Sept mistake repeated!</div>
+              <p class="margin-note-body" id="margin-body">
+                In Sept 2026, paying ₹3.80L upfront before signed Delivery Ack caused a Day 20 reserve breach. Apex Retail (₹4.00L) settles Day 30 (+18d delay), leaving ₹0.00L after Payroll and Supplier GPU.
+              </p>
+            </div>
+          </div>
+
+          <!-- Deterministic Metric Strip -->
+          <div class="metrics-row">
+            <div class="metric-cell">
+              <div class="k">Day 20 Cash</div>
+              <div class="v is-red" id="m-d20">₹0.00L</div>
+              <div class="sub" id="m-d20-sub">-₹1.50L vs res</div>
+            </div>
+            <div class="metric-cell">
+              <div class="k">Day 8 Outflow</div>
+              <div class="v" id="m-d8">₹4.00L</div>
+              <div class="sub" id="m-d8-sub">100% upfront</div>
+            </div>
+            <div class="metric-cell">
+              <div class="k">30d Min Cash</div>
+              <div class="v is-red" id="m-min">₹0.00L</div>
+              <div class="sub" id="m-min-sub">Breaches D20</div>
+            </div>
+          </div>
+
+          <!-- Crisp Wireframe Commitments & Dispute Guard -->
+          <div class="facts-box">
+            <div class="facts-head">
+              <span>Committed Cash Items</span>
+              <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--ink-muted);">Ledger Truth</span>
+            </div>
+            <div class="fact-row">
+              <div class="fact-left"><span class="fact-day">D05</span><span>Scheduled Buyer Receipt</span></div>
+              <span class="fact-amt" style="color: var(--emerald);">+₹2.50L</span>
+            </div>
+            <div class="fact-row">
+              <div class="fact-left"><span class="fact-day">D10</span><span>Apex Retail (Missing Delivery Ack)</span></div>
+              <span class="fact-amt delay">→ D30 (+₹4.00L)</span>
+            </div>
+            <div class="fact-row">
+              <div class="fact-left"><span class="fact-day">D15</span><span>Factory & Staff Payroll</span></div>
+              <span class="fact-amt out">-₹3.00L</span>
+            </div>
+            <div class="fact-row">
+              <div class="fact-left"><span class="fact-day">D20</span><span>Cloud GPU & Supplier Bill</span></div>
+              <span class="fact-amt out">-₹2.00L</span>
+            </div>
+            <div class="dispute-line">
+              <span>Zenith Logistics · ₹85,000</span>
+              <span class="dispute-badge">Quality Hold · Do not chase</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="home-bar-wrap" aria-hidden="true">
+          <div class="home-bar"></div>
+        </div>
+      </div>
+    </section>
+
+    <p class="backdrop-caption">Pure #FFFFFF editorial canvas · 1.5px charcoal wireframes · Interactive counterfactual</p>
+  </main>
+
+  <script>
+    (function () {
+      const SCENARIOS = {
+        buy: {
+          tag: 'Breach D20',
+          tagClass: 'status-tag breach',
+          curve: 'M34 62 L76 30 L114 84 L152 84 L204 124 L254 156 L298 110',
+          ringCx: '254',
+          ringCy: '156',
+          ringColor: '#DC2626',
+          ringFill: 'rgba(220,38,38,0.08)',
+          arrowD: 'M206 164 Q228 172 243 163',
+          headD: 'M238 161 L244 163 L240 169',
+          calloutText: 'Sept mistake repeated!',
+          calloutX: '116',
+          calloutColor: '#DC2626',
+          actorX: '88',
+          actorY: '92',
+          crateW: '24',
+          crateLabel: '₹4L',
+          stickColor: '#DC2626',
+          marginSafe: false,
+          marginTitle: 'Sept mistake repeated!',
+          marginBody: 'In Sept 2026, paying ₹3.80L upfront before signed Delivery Ack caused a Day 20 reserve breach. Apex Retail (₹4.00L) settles Day 30 (+18d delay), leaving ₹0.00L after Payroll and Supplier GPU.',
+          d20: '₹0.00L',
+          d20Class: 'v is-red',
+          d20Sub: '-₹1.50L vs res',
+          d8: '₹4.00L',
+          d8Sub: '100% upfront',
+          min: '₹0.00L',
+          minClass: 'v is-red',
+          minSub: 'Breaches D20'
+        },
+        split: {
+          tag: 'Reserve Safe',
+          tagClass: 'status-tag watch',
+          curve: 'M34 62 L76 30 L114 56 L152 56 L204 98 L254 124 L298 110',
+          ringCx: '254',
+          ringCy: '124',
+          ringColor: '#2563EB',
+          ringFill: 'rgba(37,99,235,0.08)',
+          arrowD: 'M208 114 Q228 110 242 120',
+          headD: 'M239 114 L243 121 L236 121',
+          calloutText: 'Stays above ₹1.50L floor',
+          calloutX: '112',
+          calloutColor: '#2563EB',
+          actorX: '112',
+          actorY: '72',
+          crateW: '16',
+          crateLabel: '₹2L+₹2L',
+          stickColor: '#2563EB',
+          marginSafe: true,
+          marginTitle: 'Split absorbs +18d Apex delay',
+          marginBody: 'Paying ₹2.00L on Day 8 and deferring ₹2.00L until Day 30 Delivery Ack clears keeps Day 20 cash at ₹2.00L—₹0.50L above the ₹1.50L minimum reserve through Payroll and Cloud GPU.',
+          d20: '₹2.00L',
+          d20Class: 'v is-cobalt',
+          d20Sub: '+₹0.50L buffer',
+          d8: '₹2.00L',
+          d8Sub: '50% D8 · 50% D30',
+          min: '₹2.00L',
+          minClass: 'v is-cobalt',
+          minSub: 'Reserve intact'
+        },
+        defer: {
+          tag: 'Optimal Safety',
+          tagClass: 'status-tag safe',
+          curve: 'M34 62 L76 30 L114 30 L152 30 L204 70 L254 96 L298 110',
+          ringCx: '254',
+          ringCy: '96',
+          ringColor: '#16A34A',
+          ringFill: 'rgba(22,163,74,0.08)',
+          arrowD: 'M206 84 Q226 82 242 92',
+          headD: 'M239 86 L243 93 L236 93',
+          calloutText: '₹2.50L headroom at D20',
+          calloutX: '112',
+          calloutColor: '#16A34A',
+          actorX: '246',
+          actorY: '54',
+          crateW: '24',
+          crateLabel: 'Held D30',
+          stickColor: '#16A34A',
+          marginSafe: true,
+          marginTitle: 'Deferral eliminates trough risk',
+          marginBody: 'Holding the ₹4.00L inventory purchase until Apex Retail clears on Day 30 keeps Day 20 cash at ₹4.00L (+₹2.50L above reserve) while Zenith ₹85,000 remains quarantined.',
+          d20: '₹4.00L',
+          d20Class: 'v is-emerald',
+          d20Sub: '+₹2.50L buffer',
+          d8: '₹0.00L',
+          d8Sub: 'Deferred to D30',
+          min: '₹4.00L',
+          minClass: 'v is-emerald',
+          minSub: 'No breach'
+        }
+      };
+
+      const buttons = document.querySelectorAll('.seg-btn');
+      const el = {
+        statusTag: document.getElementById('status-tag'),
+        curve: document.getElementById('active-curve'),
+        ring: document.getElementById('d20-ring'),
+        dot: document.getElementById('d20-dot'),
+        arrow: document.getElementById('callout-arrow'),
+        head: document.getElementById('callout-head'),
+        calloutText: document.getElementById('callout-text'),
+        actor: document.getElementById('xiaohei-actor'),
+        crateBox: document.getElementById('crate-box'),
+        crateLabel: document.getElementById('crate-label'),
+        stick: document.getElementById('xh-stick'),
+        marginNote: document.getElementById('margin-note'),
+        marginIcon: document.getElementById('margin-icon'),
+        marginTitle: document.getElementById('margin-title'),
+        marginBody: document.getElementById('margin-body'),
+        d20: document.getElementById('m-d20'),
+        d20Sub: document.getElementById('m-d20-sub'),
+        d8: document.getElementById('m-d8'),
+        d8Sub: document.getElementById('m-d8-sub'),
+        min: document.getElementById('m-min'),
+        minSub: document.getElementById('m-min-sub')
+      };
+
+      function applyScenario(mode) {
+        const s = SCENARIOS[mode];
+        if (!s) return;
+
+        buttons.forEach(function (btn) {
+          btn.setAttribute('aria-pressed', btn.dataset.mode === mode ? 'true' : 'false');
+        });
+
+        el.statusTag.textContent = s.tag;
+        el.statusTag.className = s.tagClass;
+        el.curve.setAttribute('d', s.curve);
+        el.ring.setAttribute('cx', s.ringCx);
+        el.ring.setAttribute('cy', s.ringCy);
+        el.ring.setAttribute('stroke', s.ringColor);
+        el.ring.setAttribute('fill', s.ringFill);
+        el.dot.setAttribute('cx', s.ringCx);
+        el.dot.setAttribute('cy', s.ringCy);
+        el.dot.setAttribute('fill', s.ringColor);
+
+        el.arrow.setAttribute('d', s.arrowD);
+        el.arrow.setAttribute('stroke', s.calloutColor);
+        el.head.setAttribute('d', s.headD);
+        el.head.setAttribute('stroke', s.calloutColor);
+        el.calloutText.textContent = s.calloutText;
+        el.calloutText.setAttribute('x', s.calloutX);
+        el.calloutText.setAttribute('fill', s.calloutColor);
+
+        el.actor.setAttribute('transform', 'translate(' + s.actorX + ', ' + s.actorY + ')');
+        el.crateBox.setAttribute('width', s.crateW);
+        el.crateLabel.textContent = s.crateLabel;
+        el.stick.setAttribute('stroke', s.stickColor);
+
+        el.marginNote.classList.toggle('is-safe', s.marginSafe);
+        el.marginIcon.setAttribute('stroke', s.marginSafe ? '#2563EB' : '#DC2626');
+        el.marginTitle.textContent = s.marginTitle;
+        el.marginBody.textContent = s.marginBody;
+
+        el.d20.textContent = s.d20;
+        el.d20.className = s.d20Class;
+        el.d20Sub.textContent = s.d20Sub;
+        el.d8.textContent = s.d8;
+        el.d8Sub.textContent = s.d8Sub;
+        el.min.textContent = s.min;
+        el.min.className = s.minClass;
+        el.minSub.textContent = s.minSub;
+      }
+
+      buttons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          applyScenario(btn.dataset.mode);
+        });
+      });
+
+      applyScenario('buy');
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ArthaMind — Hindsight Experiential Memory &amp; Belief Revision</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    if (new URLSearchParams(window.location.search).get('embed') === '1') {
+      document.documentElement.classList.add('is-embed');
+    }
+  </script>
+  <style>
+    :root {
+      --bg-outer: #05060a;
+      --ink-deep: #07080d;
+      --ink-page: #0b0d14;
+      --ink-card: #11141c;
+      --ink-raised: #1a1e28;
+      --hairline: rgba(238, 240, 245, 0.08);
+      --hairline-strong: rgba(238, 240, 245, 0.15);
+      --text-primary: #eef0f5;
+      --text-secondary: #a3a9b8;
+      --text-muted: #7a8296;
+      --cobalt: #3b82f6;
+      --cobalt-soft: rgba(59, 130, 246, 0.14);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --emerald: #4cc38a;
+      --emerald-soft: rgba(76, 195, 138, 0.14);
+      --red: #e5484d;
+      --red-soft: rgba(229, 72, 77, 0.14);
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      min-height: 100%;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-outer);
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stage {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 16px;
+      gap: 16px;
+    }
+
+    .backdrop-meta {
+      text-align: center;
+      max-width: 420px;
+    }
+    .backdrop-meta .eyebrow {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+    }
+    .backdrop-meta h1 {
+      font-size: 18px;
+      font-weight: 500;
+      margin-top: 4px;
+    }
+
+    html.is-embed,
+    html.is-embed body { background: transparent; overflow: hidden; height: 100%; }
+    html.is-embed .stage { padding: 0; min-height: 100%; height: 100%; }
+    html.is-embed .backdrop-meta,
+    html.is-embed .backdrop-caption { display: none; }
+    @media (max-width: 440px) {
+      html:not(.is-embed) .phone-frame {
+        transform: scale(0.9);
+        transform-origin: top center;
+      }
+    }
+
+    /* iPhone 16 Pro Bezel */
+    .phone-frame {
+      width: 414px;
+      height: 868px;
+      padding: 12px;
+      border-radius: 54px;
+      background: #171923;
+      box-shadow:
+        0 28px 70px rgba(0, 0, 0, 0.6),
+        inset 0 0 0 1.5px rgba(255, 255, 255, 0.12),
+        inset 0 0 0 3px #090b10;
+      flex-shrink: 0;
+    }
+
+    .phone-screen {
+      width: 390px;
+      height: 844px;
+      border-radius: 44px;
+      background: var(--ink-page);
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--hairline);
+    }
+
+    /* Status bar */
+    .ios-statusbar {
+      height: 52px;
+      padding: 14px 26px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      flex-shrink: 0;
+      background: var(--ink-deep);
+    }
+    .ios-time {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    .dynamic-island {
+      position: absolute;
+      left: 50%;
+      top: 11px;
+      transform: translateX(-50%);
+      width: 122px;
+      height: 34px;
+      border-radius: 20px;
+      background: #000000;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 10px;
+    }
+    .dynamic-island::after {
+      content: '';
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #2b3c6b 0%, #090b14 75%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .ios-icons {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-primary);
+    }
+
+    /* Header */
+    .mem-header {
+      background: var(--ink-deep);
+      padding: 10px 16px 12px;
+      border-bottom: 1px solid var(--hairline-strong);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .mem-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .mem-title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .mem-bank {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      color: var(--cobalt);
+    }
+    .mem-title {
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    .mem-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      color: var(--text-secondary);
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: var(--ink-card);
+      border: 1px solid var(--hairline-strong);
+    }
+
+    /* Filter Switcher */
+    .filter-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 3px;
+      background: var(--ink-card);
+      border: 1px solid var(--hairline-strong);
+      border-radius: 10px;
+    }
+    .filter-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: 'Inter', sans-serif;
+      font-size: 11.5px;
+      font-weight: 500;
+      height: 32px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background-color 140ms var(--ease), color 140ms var(--ease);
+    }
+    .filter-btn[aria-pressed="true"] {
+      background: var(--ink-raised);
+      color: var(--text-primary);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+
+    /* Scroll Area */
+    .app-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 16px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      scrollbar-width: none;
+    }
+    .app-scroll::-webkit-scrollbar { display: none; }
+
+    /* Context Strip */
+    .context-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      background: var(--ink-card);
+      border: 1px solid var(--hairline);
+      border-radius: 10px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+    .context-strip strong {
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+    .context-strip .mono {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      color: var(--amber);
+    }
+
+    /* Timeline Graph Container */
+    .graph-feed {
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      gap: 0;
+    }
+
+    .graph-node {
+      display: grid;
+      grid-template-columns: 26px 1fr;
+      gap: 10px;
+      position: relative;
+      padding-bottom: 14px;
+      transition: opacity 200ms var(--ease);
+    }
+    .graph-node:last-child {
+      padding-bottom: 4px;
+    }
+    .graph-node.is-hidden {
+      display: none;
+    }
+
+    /* Left SVG Spine & Node Dot */
+    .node-rail {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+    .node-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      margin-top: 14px;
+      flex-shrink: 0;
+      border: 2px solid var(--ink-page);
+      z-index: 2;
+    }
+    .node-dot.red { background: var(--red); box-shadow: 0 0 0 1px var(--red); }
+    .node-dot.amber { background: var(--amber); box-shadow: 0 0 0 1px var(--amber); }
+    .node-dot.emerald { background: var(--emerald); box-shadow: 0 0 0 1px var(--emerald); }
+
+    .node-line {
+      width: 1.5px;
+      flex: 1;
+      background: linear-gradient(to bottom, var(--hairline-strong), var(--cobalt));
+      margin-top: 4px;
+      margin-bottom: -14px;
+    }
+    .graph-node:last-child .node-line,
+    .graph-node.is-last-visible .node-line {
+      display: none;
+    }
+
+    /* Node Card */
+    .node-card {
+      background: var(--ink-card);
+      border: 1px solid var(--hairline-strong);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      cursor: pointer;
+      transition: background-color 140ms var(--ease), border-color 140ms var(--ease);
+    }
+    .node-card:hover {
+      background: var(--ink-raised);
+      border-color: rgba(59, 130, 246, 0.45);
+    }
+    .graph-node.is-superseded .node-card {
+      border-style: dashed;
+      opacity: 0.72;
+    }
+    .graph-node.is-superseded .node-card:hover {
+      opacity: 1;
+    }
+
+    .node-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .node-date {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .node-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 5px;
+    }
+    .pill-red { background: var(--red-soft); color: var(--red); }
+    .pill-amber { background: var(--amber-soft); color: var(--amber); }
+    .pill-emerald { background: var(--emerald-soft); color: var(--emerald); }
+
+    .node-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.25;
+    }
+    .graph-node.is-superseded .node-title {
+      text-decoration: line-through;
+      text-decoration-color: rgba(229, 72, 77, 0.65);
+    }
+
+    .node-body {
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--text-secondary);
+    }
+
+    .node-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .inv-chip {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      padding: 3px 7px;
+      border-radius: 5px;
+      background: var(--ink-deep);
+      border: 1px solid var(--hairline-strong);
+      color: var(--cobalt);
+    }
+    .op-chip {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Current Decision Impact Card */
+    .decision-box {
+      background: var(--ink-deep);
+      border: 1px solid var(--hairline-strong);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .d-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .d-top .tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      color: var(--amber);
+    }
+    .d-text {
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--text-secondary);
+    }
+
+    /* Expandable Provenance Drawer inside Phone */
+    .drawer-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(5, 6, 10, 0.72);
+      display: flex;
+      align-items: flex-end;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 200ms var(--ease);
+      z-index: 30;
+    }
+    .drawer-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .drawer-sheet {
+      width: 100%;
+      max-height: 78%;
+      overflow-y: auto;
+      background: var(--ink-card);
+      border-top: 1px solid var(--hairline-strong);
+      border-radius: 22px 22px 0 0;
+      padding: 14px 18px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transform: translateY(24px);
+      transition: transform 240ms var(--ease);
+    }
+    .drawer-backdrop.is-open .drawer-sheet {
+      transform: translateY(0);
+    }
+    .drawer-handle {
+      width: 36px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(238, 240, 245, 0.2);
+      margin: 0 auto;
+    }
+    .drawer-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .drawer-eyebrow {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      color: var(--cobalt);
+    }
+    .drawer-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+    .drawer-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--hairline-strong);
+      background: var(--ink-raised);
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .meta-kv {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--ink-deep);
+      border: 1px solid var(--hairline);
+      border-radius: 10px;
+      padding: 10px;
+    }
+    .kv-item .k {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+    .kv-item .v {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      color: var(--text-primary);
+      margin-top: 2px;
+    }
+
+    .prov-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .prov-label {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+    .prov-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 10px;
+      background: var(--ink-deep);
+      border: 1px solid var(--hairline);
+      border-radius: 8px;
+      font-size: 11.5px;
+    }
+    .prov-id {
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--cobalt);
+      font-weight: 500;
+    }
+    .prov-desc {
+      color: var(--text-secondary);
+      flex: 1;
+      padding: 0 8px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .prov-amt {
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    /* Home Bar */
+    .home-bar-wrap {
+      height: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--ink-page);
+      flex-shrink: 0;
+    }
+    .home-bar {
+      width: 134px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(238, 240, 245, 0.35);
+    }
+
+    .backdrop-caption {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--text-muted);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <main class="stage">
+    <header class="backdrop-meta">
+      <div class="eyebrow">10 / HINDSIGHT EXPERIENTIAL MEMORY &amp; BELIEF REVISION</div>
+      <h1>Belief Graph &amp; Provenance — Vardhan Precision</h1>
+    </header>
+
+    <section class="phone-frame" aria-label="iPhone 16 Pro Mockup">
+      <div class="phone-screen">
+        <div class="ios-statusbar">
+          <span class="ios-time">9:41</span>
+          <div class="dynamic-island" aria-hidden="true"></div>
+          <div class="ios-icons" aria-hidden="true">
+            <svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+              <path d="M1.5 10.5V8.5M5 10.5V6.5M8.5 10.5V4.5M12 10.5V2" />
+            </svg>
+            <svg width="15" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+              <path d="M1.5 4.2C5.2 1 10.8 1 14.5 4.2" />
+              <path d="M4 6.8C6.3 4.8 9.7 4.8 12 6.8" />
+              <circle cx="8" cy="10" r="1" fill="currentColor" stroke="none" />
+            </svg>
+            <svg width="24" height="12" viewBox="0 0 24 12" fill="none" stroke="currentColor" stroke-width="1.4">
+              <rect x="1" y="1.5" width="19" height="9" rx="2.5" />
+              <rect x="3" y="3.5" width="15" height="5" rx="1" fill="currentColor" stroke="none" />
+              <path d="M21.5 4.5V7.5" stroke-linecap="round" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="mem-header">
+          <div class="mem-top">
+            <div class="mem-title-wrap">
+              <span class="mem-bank">bank: cfo-memory-vardhan-01</span>
+              <h2 class="mem-title">Hindsight Belief Revision</h2>
+            </div>
+            <span class="mem-badge" id="node-count-badge">3 Nodes</span>
+          </div>
+
+          <div class="filter-bar" role="group" aria-label="Memory Filter">
+            <button class="filter-btn" data-filter="all" aria-pressed="true">All incl. Superseded</button>
+            <button class="filter-btn" data-filter="active" aria-pressed="false">Active Mental Models</button>
+          </div>
+        </div>
+
+        <div class="app-scroll">
+          <div class="context-strip">
+            <span><strong>Apex Retail</strong> · fact_key: settlement_lag</span>
+            <span class="mono" id="filter-hint">Showing belief history</span>
+          </div>
+
+          <!-- Connected Timeline Graph -->
+          <div class="graph-feed" id="graph-feed">
+            <!-- Node 1: Sept 2026 [Costly Mistake] (Superseded) -->
+            <article class="graph-node is-superseded" data-status="superseded" data-node="sept">
+              <div class="node-rail">
+                <span class="node-dot red"></span>
+                <span class="node-line"></span>
+              </div>
+              <div class="node-card" tabindex="0" role="button" aria-label="Inspect Sept 2026 memory provenance">
+                <div class="node-head">
+                  <span class="node-date">Sept 2026 · Episode</span>
+                  <span class="node-pill pill-red">Costly Mistake · Superseded</span>
+                </div>
+                <h3 class="node-title">Blanket +18d delay assumption after reserve breach</h3>
+                <p class="node-body">
+                  Upfront ₹3.80L stock purchase assumed Net-10 clear; missing Delivery Ack pushed Apex settlement +18d, breaching ₹1.50L reserve before Payroll.
+                </p>
+                <div class="node-tags">
+                  <span class="inv-chip">INV-2026-061</span>
+                  <span class="inv-chip">PO-2026-034</span>
+                  <span class="op-chip">
+                    <span>Provenance</span>
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6" /></svg>
+                  </span>
+                </div>
+              </div>
+            </article>
+
+            <!-- Node 2: Oct 2026 [GRN Rule Learned] (Active) -->
+            <article class="graph-node" data-status="active" data-node="oct">
+              <div class="node-rail">
+                <span class="node-dot amber"></span>
+                <span class="node-line"></span>
+              </div>
+              <div class="node-card" tabindex="0" role="button" aria-label="Inspect Oct 2026 memory provenance">
+                <div class="node-head">
+                  <span class="node-date">Oct 2026 · Consolidate</span>
+                  <span class="node-pill pill-amber">GRN Rule Learned</span>
+                </div>
+                <h3 class="node-title">Signed Delivery Ack gates Apex AP batch (+18d if missing)</h3>
+                <p class="node-body">
+                  Root cause isolated: Apex Retail pays Net-10 only after signed GRN/Ack upload; otherwise shifts to Day 30. Quarantined Zenith ₹85,000 (Quality Hold).
+                </p>
+                <div class="node-tags">
+                  <span class="inv-chip">INV-2026-068</span>
+                  <span class="inv-chip">INV-2026-074</span>
+                  <span class="op-chip">
+                    <span>Provenance</span>
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6" /></svg>
+                  </span>
+                </div>
+              </div>
+            </article>
+
+            <!-- Node 3: Nov 2026 [5 Timely Clears — SUPERSEDES +18d delay] (Active) -->
+            <article class="graph-node is-last-visible" data-status="active" data-node="nov">
+              <div class="node-rail">
+                <span class="node-dot emerald"></span>
+                <span class="node-line"></span>
+              </div>
+              <div class="node-card" tabindex="0" role="button" aria-label="Inspect Nov 2026 memory provenance">
+                <div class="node-head">
+                  <span class="node-date">Nov 2026 · Reflect</span>
+                  <span class="node-pill pill-emerald">5 Timely Clears · SUPERSEDES +18d delay</span>
+                </div>
+                <h3 class="node-title">Conditional Net-10 restored when GRN Ack is verified</h3>
+                <p class="node-body">
+                  5 consecutive GRN-backed invoices cleared on Day 10, superseding Sept blanket +18d penalty. Unacknowledged INV-2026-089 (₹4.00L) still flagged Day 30 until Ack arrives.
+                </p>
+                <div class="node-tags">
+                  <span class="inv-chip">INV-2026-081..085</span>
+                  <span class="inv-chip">INV-2026-089</span>
+                  <span class="op-chip">
+                    <span>Provenance</span>
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6" /></svg>
+                  </span>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <!-- Current Decision Synthesis -->
+          <div class="decision-box">
+            <div class="d-top">
+              <span>Current Session Impact (Dec 2026)</span>
+              <span class="tag">Open ₹6.50L · Min ₹1.50L</span>
+            </div>
+            <p class="d-text">
+              Because INV-2026-089 (₹4.00L) lacks Delivery Ack, Hindsight holds Day 30 settlement—flagging Day 20 breach (₹0.00L) after Payroll (₹3.00L) and GPU (₹2.00L) unless Day 8 PO (₹4.00L) splits or Ack clears.
+            </p>
+          </div>
+        </div>
+
+        <!-- Expandable Provenance Drawer -->
+        <div class="drawer-backdrop" id="prov-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+          <div class="drawer-sheet">
+            <div class="drawer-handle" aria-hidden="true"></div>
+            <div class="drawer-head">
+              <div>
+                <div class="drawer-eyebrow" id="drawer-eyebrow">CONSOLIDATE · mem_vardhan_nov_12</div>
+                <h3 class="drawer-title" id="drawer-title">Provenance Trail</h3>
+              </div>
+              <button class="drawer-close" id="drawer-close" aria-label="Close provenance drawer">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+                  <path d="M18 6L6 18M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+
+            <div class="meta-kv">
+              <div class="kv-item">
+                <div class="k">Hindsight Op</div>
+                <div class="v" id="kv-op">REFLECT + CONSOLIDATE</div>
+              </div>
+              <div class="kv-item">
+                <div class="k">Confidence</div>
+                <div class="v" id="kv-conf">0.94 (5/5 verified)</div>
+              </div>
+              <div class="kv-item">
+                <div class="k">fact_key</div>
+                <div class="v" id="kv-key">apex_settlement_lag</div>
+              </div>
+              <div class="kv-item">
+                <div class="k">Belief Status</div>
+                <div class="v" id="kv-status">Active (Supersedes Sept)</div>
+              </div>
+            </div>
+
+            <div class="prov-list">
+              <div class="prov-label">Linked Ledger &amp; Invoice Evidence</div>
+              <div id="prov-rows"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="home-bar-wrap" aria-hidden="true">
+          <div class="home-bar"></div>
+        </div>
+      </div>
+    </section>
+
+    <p class="backdrop-caption">Connected belief revision graph · Tap any node for INV-* provenance drawer</p>
+  </main>
+
+  <script>
+    (function () {
+      const PROVENANCE = {
+        sept: {
+          eyebrow: 'RETAIN · mem_vardhan_sep_01',
+          title: 'Sept 2026 Costly Mistake',
+          op: 'RETAIN (Verified Loss)',
+          conf: '0.88 (Superseded)',
+          key: 'apex_settlement_lag',
+          status: 'Superseded by Nov 2026',
+          rows: [
+            { id: 'INV-2026-061', desc: 'Apex Retail · Settled +18d (D28)', amt: '₹3.60L' },
+            { id: 'PO-2026-034', desc: 'Upfront Brass Stock · Caused Breach', amt: '-₹3.80L' },
+            { id: 'LED-2026-0920', desc: 'Reserve Dipped Below ₹1.50L Floor', amt: '₹0.45L' }
+          ]
+        },
+        oct: {
+          eyebrow: 'CONSOLIDATE · mem_vardhan_oct_04',
+          title: 'Oct 2026 GRN & Dispute Rules',
+          op: 'CONSOLIDATE (Mental Model)',
+          conf: '0.92 (Active)',
+          key: 'apex_grn_gate + dispute_guard',
+          status: 'Active Mental Model',
+          rows: [
+            { id: 'INV-2026-068', desc: 'Apex Retail · Held pending Ack (+18d)', amt: '₹3.90L' },
+            { id: 'INV-2026-074', desc: 'Zenith Logistics · Quality Hold', amt: '₹85,000' },
+            { id: 'RULE-GRN-01', desc: 'Require signed GRN before Day 8 PO', amt: 'Active' }
+          ]
+        },
+        nov: {
+          eyebrow: 'REFLECT · mem_vardhan_nov_12',
+          title: 'Nov 2026 Belief Revision (5 Clears)',
+          op: 'REFLECT + SUPERSEDE',
+          conf: '0.96 (5/5 Timely)',
+          key: 'apex_settlement_lag',
+          status: 'Active · Supersedes +18d',
+          rows: [
+            { id: 'INV-2026-081', desc: 'Apex w/ GRN · Cleared Net-10', amt: '₹2.80L' },
+            { id: 'INV-2026-083', desc: 'Apex w/ GRN · Cleared Net-9', amt: '₹3.10L' },
+            { id: 'INV-2026-085', desc: 'Apex w/ GRN · Cleared Net-10', amt: '₹3.40L' },
+            { id: 'INV-2026-089', desc: 'Current · Missing Ack (D30 Risk)', amt: '₹4.00L' }
+          ]
+        }
+      };
+
+      const filterBtns = document.querySelectorAll('.filter-btn');
+      const nodes = document.querySelectorAll('.graph-node');
+      const badge = document.getElementById('node-count-badge');
+      const hint = document.getElementById('filter-hint');
+
+      const drawer = document.getElementById('prov-drawer');
+      const drawerClose = document.getElementById('drawer-close');
+      const dEyebrow = document.getElementById('drawer-eyebrow');
+      const dTitle = document.getElementById('drawer-title');
+      const kvOp = document.getElementById('kv-op');
+      const kvConf = document.getElementById('kv-conf');
+      const kvKey = document.getElementById('kv-key');
+      const kvStatus = document.getElementById('kv-status');
+      const provRows = document.getElementById('prov-rows');
+
+      function applyFilter(mode) {
+        filterBtns.forEach(function (b) {
+          b.setAttribute('aria-pressed', b.dataset.filter === mode ? 'true' : 'false');
+        });
+
+        let visibleCount = 0;
+        let lastVisible = null;
+
+        nodes.forEach(function (node) {
+          node.classList.remove('is-last-visible');
+          const hide = mode === 'active' && node.dataset.status === 'superseded';
+          node.classList.toggle('is-hidden', hide);
+          if (!hide) {
+            visibleCount += 1;
+            lastVisible = node;
+          }
+        });
+
+        if (lastVisible) lastVisible.classList.add('is-last-visible');
+
+        if (mode === 'active') {
+          badge.textContent = visibleCount + ' Active';
+          hint.textContent = '1 superseded belief hidden';
+        } else {
+          badge.textContent = visibleCount + ' Nodes';
+          hint.textContent = 'Showing belief history';
+        }
+      }
+
+      function openProvenance(nodeKey) {
+        const p = PROVENANCE[nodeKey];
+        if (!p) return;
+        dEyebrow.textContent = p.eyebrow;
+        dTitle.textContent = p.title;
+        kvOp.textContent = p.op;
+        kvConf.textContent = p.conf;
+        kvKey.textContent = p.key;
+        kvStatus.textContent = p.status;
+
+        provRows.innerHTML = p.rows.map(function (r) {
+          return (
+            '<div class="prov-row">' +
+              '<span class="prov-id">' + r.id + '</span>' +
+              '<span class="prov-desc">' + r.desc + '</span>' +
+              '<span class="prov-amt">' + r.amt + '</span>' +
+            '</div>'
+          );
+        }).join('');
+
+        drawer.classList.add('is-open');
+      }
+
+      filterBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          applyFilter(btn.dataset.filter);
+        });
+      });
+
+      nodes.forEach(function (node) {
+        const card = node.querySelector('.node-card');
+        card.addEventListener('click', function () {
+          openProvenance(node.dataset.node);
+        });
+        card.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            openProvenance(node.dataset.node);
+          }
+        });
+      });
+
+      drawerClose.addEventListener('click', function () {
+        drawer.classList.remove('is-open');
+      });
+
+      drawer.addEventListener('click', function (e) {
+        if (e.target === drawer) drawer.classList.remove('is-open');
+      });
+
+      applyFilter('all');
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ArthaMind — Ink Midnight Swiss Treasury</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    if (new URLSearchParams(window.location.search).get('embed') === '1') {
+      document.documentElement.classList.add('is-embed');
+    }
+  </script>
+  <style>
+    :root {
+      --bg-outer: #05060a;
+      --ink-deep: #07080d;
+      --ink-page: #0b0d14;
+      --ink-card: #11141c;
+      --ink-raised: #1a1e28;
+      --hairline: rgba(238, 240, 245, 0.08);
+      --hairline-strong: rgba(238, 240, 245, 0.14);
+      --text-primary: #eef0f5;
+      --text-secondary: #a3a9b8;
+      --text-muted: #7a8296;
+      --cobalt: #3b82f6;
+      --cobalt-soft: rgba(59, 130, 246, 0.14);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.12);
+      --positive: #4cc38a;
+      --positive-soft: rgba(76, 195, 138, 0.12);
+      --negative: #e5484d;
+      --negative-soft: rgba(229, 72, 77, 0.14);
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      min-height: 100%;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-outer);
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stage {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 16px;
+      gap: 16px;
+    }
+
+    .backdrop-meta {
+      text-align: center;
+      max-width: 420px;
+    }
+    .backdrop-meta .eyebrow {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+    }
+    .backdrop-meta h1 {
+      font-size: 18px;
+      font-weight: 500;
+      margin-top: 4px;
+      color: var(--text-primary);
+    }
+
+    html.is-embed,
+    html.is-embed body { background: transparent; overflow: hidden; height: 100%; }
+    html.is-embed .stage { padding: 0; min-height: 100%; height: 100%; }
+    html.is-embed .backdrop-meta,
+    html.is-embed .backdrop-caption { display: none; }
+    @media (max-width: 440px) {
+      html:not(.is-embed) .phone-frame {
+        transform: scale(0.9);
+        transform-origin: top center;
+      }
+    }
+
+    /* iPhone 16 Pro Frame */
+    .phone-frame {
+      width: 414px;
+      height: 868px;
+      padding: 12px;
+      border-radius: 54px;
+      background: #171923;
+      box-shadow:
+        0 28px 70px rgba(0, 0, 0, 0.55),
+        inset 0 0 0 1.5px rgba(255, 255, 255, 0.12),
+        inset 0 0 0 3px #090b10;
+      flex-shrink: 0;
+    }
+
+    .phone-screen {
+      width: 390px;
+      height: 844px;
+      border-radius: 44px;
+      background: var(--ink-page);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--hairline);
+    }
+
+    /* Status bar */
+    .ios-statusbar {
+      height: 52px;
+      padding: 14px 26px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      flex-shrink: 0;
+      background: var(--ink-deep);
+    }
+    .ios-time {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    .dynamic-island {
+      position: absolute;
+      left: 50%;
+      top: 11px;
+      transform: translateX(-50%);
+      width: 122px;
+      height: 34px;
+      border-radius: 20px;
+      background: #000000;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 10px;
+    }
+    .dynamic-island::after {
+      content: '';
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #2b3c6b 0%, #090b14 75%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .ios-icons {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-primary);
+    }
+
+    /* Swiss Header Strip */
+    .swiss-header {
+      background: var(--ink-deep);
+      padding: 10px 16px 12px;
+      border-bottom: 1px solid var(--hairline-strong);
+    }
+    .swiss-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+    .entity-name {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    .entity-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--cobalt);
+    }
+    .model-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .formula-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 10px;
+      background: var(--ink-card);
+      border: 1px solid var(--hairline);
+      border-radius: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+    .formula-bar .accent { color: var(--cobalt); font-weight: 500; }
+
+    /* Scrollable Main */
+    .app-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      scrollbar-width: none;
+    }
+    .app-scroll::-webkit-scrollbar { display: none; }
+
+    /* KPI Swiss Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border: 1px solid var(--hairline-strong);
+      border-radius: 10px;
+      background: var(--ink-card);
+      overflow: hidden;
+    }
+    .kpi-cell {
+      padding: 10px;
+      border-right: 1px solid var(--hairline);
+    }
+    .kpi-cell:last-child { border-right: none; }
+    .kpi-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .kpi-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.1;
+    }
+    .kpi-val.bad { color: var(--negative); }
+    .kpi-val.warn { color: var(--amber); }
+    .kpi-val.ok { color: var(--positive); }
+    .kpi-meta {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Day-8 Action Toggle */
+    .control-panel {
+      background: var(--ink-card);
+      border: 1px solid var(--hairline-strong);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .control-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .control-head .mono {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--amber);
+    }
+    .toggle-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .toggle-btn {
+      appearance: none;
+      border: 1px solid var(--hairline-strong);
+      background: var(--ink-deep);
+      color: var(--text-secondary);
+      border-radius: 8px;
+      height: 40px;
+      padding: 0 8px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      transition: background-color 140ms var(--ease), border-color 140ms var(--ease), color 140ms var(--ease);
+    }
+    .toggle-btn .t-name {
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .toggle-btn .t-amt {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+    .toggle-btn:hover {
+      background: var(--ink-raised);
+      color: var(--text-primary);
+    }
+    .toggle-btn[aria-pressed="true"] {
+      background: var(--ink-raised);
+      border-color: var(--cobalt);
+      color: var(--text-primary);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+    .toggle-btn[aria-pressed="true"] .t-amt {
+      color: var(--cobalt);
+    }
+
+    /* Swiss Balance Bar Chart */
+    .chart-card {
+      background: var(--ink-card);
+      border: 1px solid var(--hairline-strong);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .chart-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .chart-title {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+    .chart-legend {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--amber);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .chart-legend::before {
+      content: '';
+      width: 10px;
+      height: 1.5px;
+      background: var(--amber);
+    }
+    .swiss-svg {
+      width: 100%;
+      height: 92px;
+      display: block;
+    }
+    .swiss-svg rect, .swiss-svg line {
+      transition: all 320ms var(--ease);
+    }
+
+    /* Rigid Swiss Ledger Table */
+    .ledger-card {
+      background: var(--ink-card);
+      border: 1px solid var(--hairline-strong);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .ledger-cols {
+      display: grid;
+      grid-template-columns: 38px 1fr 66px 68px;
+      padding: 7px 10px;
+      background: var(--ink-deep);
+      border-bottom: 1px solid var(--hairline-strong);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+    .ledger-cols span:nth-child(3),
+    .ledger-cols span:nth-child(4) {
+      text-align: right;
+    }
+
+    .ledger-row {
+      display: grid;
+      grid-template-columns: 38px 1fr 66px 68px;
+      align-items: center;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--hairline);
+      font-size: 12px;
+      transition: background-color 150ms var(--ease);
+    }
+    .ledger-row:last-child { border-bottom: none; }
+    .ledger-row.is-breach {
+      background: var(--negative-soft);
+    }
+    .ledger-row.is-active-d8 {
+      background: rgba(59, 130, 246, 0.08);
+    }
+    .ledger-row.is-shift {
+      background: rgba(245, 158, 11, 0.06);
+    }
+    .r-day {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+    .r-desc {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      padding-right: 6px;
+      min-width: 0;
+    }
+    .r-title {
+      font-size: 12px;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .r-sub {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .r-sub.warn { color: var(--amber); }
+    .r-sub.bad { color: var(--negative); }
+    .r-flow {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      text-align: right;
+      color: var(--text-secondary);
+    }
+    .r-flow.in { color: var(--positive); }
+    .r-flow.out { color: var(--text-primary); }
+    .r-flow.zero { color: var(--text-muted); }
+
+    .r-bal {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 600;
+      text-align: right;
+      color: var(--text-primary);
+    }
+    .r-bal.bad { color: var(--negative); }
+    .r-bal.ok { color: var(--positive); }
+
+    /* Dispute Quarantine Strip */
+    .quarantine-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 12px;
+      background: var(--ink-deep);
+      border: 1px solid var(--hairline);
+      border-radius: 8px;
+      font-size: 11px;
+    }
+    .q-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-secondary);
+    }
+    .q-right {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      color: var(--amber);
+    }
+
+    /* Home Bar */
+    .home-bar-wrap {
+      height: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--ink-page);
+      flex-shrink: 0;
+    }
+    .home-bar {
+      width: 134px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(238, 240, 245, 0.35);
+    }
+
+    .backdrop-caption {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--text-muted);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <main class="stage">
+    <header class="backdrop-meta">
+      <div class="eyebrow">07 / INK MIDNIGHT SWISS TREASURY</div>
+      <h1>Deterministic Cash Ledger — Vardhan Precision</h1>
+    </header>
+
+    <section class="phone-frame" aria-label="iPhone 16 Pro Mockup">
+      <div class="phone-screen">
+        <div class="ios-statusbar">
+          <span class="ios-time">9:41</span>
+          <div class="dynamic-island" aria-hidden="true"></div>
+          <div class="ios-icons" aria-hidden="true">
+            <svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+              <path d="M1.5 10.5V8.5M5 10.5V6.5M8.5 10.5V4.5M12 10.5V2" />
+            </svg>
+            <svg width="15" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+              <path d="M1.5 4.2C5.2 1 10.8 1 14.5 4.2" />
+              <path d="M4 6.8C6.3 4.8 9.7 4.8 12 6.8" />
+              <circle cx="8" cy="10" r="1" fill="currentColor" stroke="none" />
+            </svg>
+            <svg width="24" height="12" viewBox="0 0 24 12" fill="none" stroke="currentColor" stroke-width="1.4">
+              <rect x="1" y="1.5" width="19" height="9" rx="2.5" />
+              <rect x="3" y="3.5" width="15" height="5" rx="1" fill="currentColor" stroke="none" />
+              <path d="M21.5 4.5V7.5" stroke-linecap="round" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="swiss-header">
+          <div class="swiss-top">
+            <div class="entity-name">
+              <span class="entity-dot"></span>
+              <span>Vardhan Precision</span>
+            </div>
+            <span class="model-tag">Reserve ₹1.50L</span>
+          </div>
+          <div class="formula-bar">
+            <span>B(t) = B(t-1) + I(t) - O(t)</span>
+            <span class="accent">Decimal · Hindsight ON</span>
+          </div>
+        </div>
+
+        <div class="app-scroll">
+          <!-- KPI Swiss Grid -->
+          <div class="kpi-grid">
+            <div class="kpi-cell">
+              <div class="kpi-label">Opening D0</div>
+              <div class="kpi-val">₹6.50L</div>
+              <div class="kpi-meta">Verified bank</div>
+            </div>
+            <div class="kpi-cell">
+              <div class="kpi-label">Day 20 Bal</div>
+              <div class="kpi-val bad" id="kpi-d20">₹0.00L</div>
+              <div class="kpi-meta" id="kpi-d20-meta">Breach -₹1.50L</div>
+            </div>
+            <div class="kpi-cell">
+              <div class="kpi-label">Apex Receipt</div>
+              <div class="kpi-val warn">Day 30</div>
+              <div class="kpi-meta">Was D10 (+18d)</div>
+            </div>
+          </div>
+
+          <!-- Day 8 Toggle -->
+          <div class="control-panel">
+            <div class="control-head">
+              <span>Day 8 Inventory Purchase (₹4.00L)</span>
+              <span class="mono" id="mode-summary">100% Day 8</span>
+            </div>
+            <div class="toggle-grid" role="group" aria-label="Day 8 Purchase Strategy">
+              <button class="toggle-btn" data-mode="buy" aria-pressed="true">
+                <span class="t-name">Buy Now</span>
+                <span class="t-amt">-₹4.00L D8</span>
+              </button>
+              <button class="toggle-btn" data-mode="split" aria-pressed="false">
+                <span class="t-name">Split</span>
+                <span class="t-amt">-₹2.00L × 2</span>
+              </button>
+              <button class="toggle-btn" data-mode="defer" aria-pressed="false">
+                <span class="t-name">Defer</span>
+                <span class="t-amt">-₹4.00L D30</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Swiss Bar Chart -->
+          <div class="chart-card">
+            <div class="chart-head">
+              <span class="chart-title">Daily Ending Balance B(t)</span>
+              <span class="chart-legend">₹1.50L Floor</span>
+            </div>
+            <svg class="swiss-svg" viewBox="0 0 334 92" xmlns="http://www.w3.org/2000/svg" aria-label="Swiss bar timeline">
+              <!-- Gridlines -->
+              <line x1="0" y1="12" x2="334" y2="12" stroke="rgba(238,240,245,0.06)" stroke-width="1" />
+              <line x1="0" y1="42" x2="334" y2="42" stroke="rgba(238,240,245,0.06)" stroke-width="1" />
+              <!-- Reserve floor at y=60 (1.5L out of 9L: 72 - (1.5/9)*64 = 61.3) -->
+              <line x1="0" y1="61" x2="334" y2="61" stroke="#F59E0B" stroke-width="1" stroke-dasharray="3 3" />
+              <line x1="0" y1="72" x2="334" y2="72" stroke="rgba(238,240,245,0.16)" stroke-width="1" />
+
+              <!-- Bars for D0, D5, D8, D10, D15, D20, D30 -->
+              <g id="swiss-bars"></g>
+            </svg>
+          </div>
+
+          <!-- Rigid Swiss Ledger Table -->
+          <div class="ledger-card">
+            <div class="ledger-cols">
+              <span>Day</span>
+              <span>Event / Provenance</span>
+              <span>I(t)/O(t)</span>
+              <span>B(t)</span>
+            </div>
+            <div id="ledger-body"></div>
+          </div>
+
+          <!-- Dispute Queue Guard -->
+          <div class="quarantine-bar">
+            <div class="q-left">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3l8 4v5c0 5-3.5 8.5-8 9-4.5-.5-8-4-8-9V7l8-4z" />
+                <path d="M9.5 12.5h5" />
+              </svg>
+              <span>Zenith Logistics · ₹85,000</span>
+            </div>
+            <span class="q-right">Quality Hold · Do not chase</span>
+          </div>
+        </div>
+
+        <div class="home-bar-wrap" aria-hidden="true">
+          <div class="home-bar"></div>
+        </div>
+      </div>
+    </section>
+
+    <p class="backdrop-caption">Ink dark ramp #07080d / #0b0d14 / #11141c · Deterministic ledger arithmetic</p>
+  </main>
+
+  <script>
+    (function () {
+      const MODES = {
+        buy: {
+          summary: '100% Day 8',
+          d20Bal: '₹0.00L',
+          d20Class: 'kpi-val bad',
+          d20Meta: 'Breach -₹1.50L',
+          rows: [
+            { day: 'D00', title: 'Opening Cash Balance', sub: 'Axis Bank Verified', flow: '—', flowCls: 'zero', bal: 6.5, cls: '' },
+            { day: 'D05', title: 'Scheduled Buyer Settlement', sub: 'Cleared on schedule', flow: '+2.50L', flowCls: 'in', bal: 9.0, cls: '' },
+            { day: 'D08', title: 'Inventory Raw Stock PO', sub: 'Paid 100% upfront', flow: '-4.00L', flowCls: 'out', bal: 5.0, cls: 'is-active-d8' },
+            { day: 'D10', title: 'Apex Retail (Contractual)', sub: 'Deferred → D30 (No Delivery Ack)', flow: '₹0.00L', flowCls: 'zero', bal: 5.0, cls: 'is-shift', subCls: 'warn' },
+            { day: 'D15', title: 'Factory & Staff Payroll', sub: 'Fixed commitment', flow: '-3.00L', flowCls: 'out', bal: 2.0, cls: '' },
+            { day: 'D20', title: 'Cloud GPU & Supplier Bill', sub: 'Reserve breach (< ₹1.50L)', flow: '-2.00L', flowCls: 'out', bal: 0.0, cls: 'is-breach', subCls: 'bad' },
+            { day: 'D30', title: 'Apex Retail (Hindsight D30)', sub: 'Settled +18d post-Ack', flow: '+4.00L', flowCls: 'in', bal: 4.0, cls: '' }
+          ]
+        },
+        split: {
+          summary: '50% D8 · 50% D30',
+          d20Bal: '₹2.00L',
+          d20Class: 'kpi-val ok',
+          d20Meta: '+₹0.50L buffer',
+          rows: [
+            { day: 'D00', title: 'Opening Cash Balance', sub: 'Axis Bank Verified', flow: '—', flowCls: 'zero', bal: 6.5, cls: '' },
+            { day: 'D05', title: 'Scheduled Buyer Settlement', sub: 'Cleared on schedule', flow: '+2.50L', flowCls: 'in', bal: 9.0, cls: '' },
+            { day: 'D08', title: 'Inventory Tranche 1 (50%)', sub: 'Supplier split agreed', flow: '-2.00L', flowCls: 'out', bal: 7.0, cls: 'is-active-d8' },
+            { day: 'D10', title: 'Apex Retail (Contractual)', sub: 'Deferred → D30 (No Delivery Ack)', flow: '₹0.00L', flowCls: 'zero', bal: 7.0, cls: 'is-shift', subCls: 'warn' },
+            { day: 'D15', title: 'Factory & Staff Payroll', sub: 'Fixed commitment', flow: '-3.00L', flowCls: 'out', bal: 4.0, cls: '' },
+            { day: 'D20', title: 'Cloud GPU & Supplier Bill', sub: 'Above ₹1.50L floor', flow: '-2.00L', flowCls: 'out', bal: 2.0, cls: '' },
+            { day: 'D30', title: 'Apex + Inventory Tranche 2', sub: '+4.00L in · -2.00L out', flow: '+2.00L', flowCls: 'in', bal: 4.0, cls: '' }
+          ]
+        },
+        defer: {
+          summary: 'Deferred to D30',
+          d20Bal: '₹4.00L',
+          d20Class: 'kpi-val ok',
+          d20Meta: '+₹2.50L buffer',
+          rows: [
+            { day: 'D00', title: 'Opening Cash Balance', sub: 'Axis Bank Verified', flow: '—', flowCls: 'zero', bal: 6.5, cls: '' },
+            { day: 'D05', title: 'Scheduled Buyer Settlement', sub: 'Cleared on schedule', flow: '+2.50L', flowCls: 'in', bal: 9.0, cls: '' },
+            { day: 'D08', title: 'Inventory Order Held', sub: 'Deferred until Apex clears', flow: '₹0.00L', flowCls: 'zero', bal: 9.0, cls: 'is-active-d8' },
+            { day: 'D10', title: 'Apex Retail (Contractual)', sub: 'Deferred → D30 (No Delivery Ack)', flow: '₹0.00L', flowCls: 'zero', bal: 9.0, cls: 'is-shift', subCls: 'warn' },
+            { day: 'D15', title: 'Factory & Staff Payroll', sub: 'Fixed commitment', flow: '-3.00L', flowCls: 'out', bal: 6.0, cls: '' },
+            { day: 'D20', title: 'Cloud GPU & Supplier Bill', sub: 'Reserve protected', flow: '-2.00L', flowCls: 'out', bal: 4.0, cls: '' },
+            { day: 'D30', title: 'Apex + Deferred Inventory', sub: '+4.00L in · -4.00L out', flow: '₹0.00L', flowCls: 'zero', bal: 4.0, cls: '' }
+          ]
+        }
+      };
+
+      const ledgerBody = document.getElementById('ledger-body');
+      const swissBars = document.getElementById('swiss-bars');
+      const kpiD20 = document.getElementById('kpi-d20');
+      const kpiD20Meta = document.getElementById('kpi-d20-meta');
+      const modeSummary = document.getElementById('mode-summary');
+      const buttons = document.querySelectorAll('.toggle-btn');
+
+      function render(mode) {
+        const data = MODES[mode];
+        if (!data) return;
+
+        buttons.forEach(function (b) {
+          b.setAttribute('aria-pressed', b.dataset.mode === mode ? 'true' : 'false');
+        });
+
+        modeSummary.textContent = data.summary;
+        kpiD20.textContent = data.d20Bal;
+        kpiD20.className = data.d20Class;
+        kpiD20Meta.textContent = data.d20Meta;
+
+        // Render Ledger Rows
+        ledgerBody.innerHTML = data.rows.map(function (r) {
+          const balCls = r.bal < 1.5 ? 'r-bal bad' : (r.day === 'D20' ? 'r-bal ok' : 'r-bal');
+          const subCls = r.subCls ? 'r-sub ' + r.subCls : 'r-sub';
+          return (
+            '<div class="ledger-row ' + r.cls + '">' +
+              '<span class="r-day">' + r.day + '</span>' +
+              '<div class="r-desc">' +
+                '<span class="r-title">' + r.title + '</span>' +
+                '<span class="' + subCls + '">' + r.sub + '</span>' +
+              '</div>' +
+              '<span class="r-flow ' + r.flowCls + '">' + r.flow + '</span>' +
+              '<span class="' + balCls + '">₹' + r.bal.toFixed(2) + 'L</span>' +
+            '</div>'
+          );
+        }).join('');
+
+        // Render Swiss Bar Chart
+        const barW = 28;
+        const gap = 19;
+        const startX = 12;
+        const baseY = 72;
+        const maxH = 62; // for 9.0L
+
+        swissBars.innerHTML = data.rows.map(function (r, idx) {
+          const x = startX + idx * (barW + gap);
+          const h = Math.max(3, Math.round((r.bal / 9.0) * maxH));
+          const y = baseY - h;
+          let fill = '#3B82F6';
+          if (r.bal < 1.5) fill = '#E5484D';
+          else if (r.day === 'D20') fill = '#4CC38A';
+          else if (r.day === 'D10') fill = '#F59E0B';
+
+          return (
+            '<g>' +
+              '<rect x="' + x + '" y="' + y + '" width="' + barW + '" height="' + h + '" rx="3" fill="' + fill + '" opacity="' + (r.bal < 1.5 ? '1' : '0.88') + '" />' +
+              '<text x="' + (x + barW / 2) + '" y="' + (y - 3) + '" text-anchor="middle" fill="#A3A9B8" font-family="JetBrains Mono, monospace" font-size="8.5">' + r.bal.toFixed(1) + 'L</text>' +
+              '<text x="' + (x + barW / 2) + '" y="86" text-anchor="middle" fill="#7A8296" font-family="JetBrains Mono, monospace" font-size="9">' + r.day + '</text>' +
+            '</g>'
+          );
+        }).join('');
+      }
+
+      buttons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          render(btn.dataset.mode);
+        });
+      });
+
+      render('buy');
+    })();
+  </script>
+</body>
+</html>

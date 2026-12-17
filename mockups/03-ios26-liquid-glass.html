@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>ArthaMind — iOS 26 Liquid Glass CFO</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <script>
+    if (window.location.search.includes('embed=1')) {
+      document.documentElement.classList.add('is-embed');
+    }
+  </script>
+  <style>
+    :root {
+      --ink: #0F172A;
+      --ink-sec: #475569;
+      --ink-muted: #64748B;
+      --glass-bg: rgba(255, 255, 255, 0.56);
+      --glass-strong: rgba(255, 255, 255, 0.76);
+      --glass-border: rgba(255, 255, 255, 0.65);
+      --blue: #0A84FF;
+      --red: #DC2626;
+      --amber: #D97706;
+      --green: #059669;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      background: #0F131A;
+      font-family: var(--font-sans);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .stage {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      background: radial-gradient(circle at 50% 10%, #1E293B 0%, #0B0F17 75%);
+    }
+
+    .showcase-meta {
+      margin-bottom: 14px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: #94A3B8;
+    }
+
+    .phone-bezel {
+      position: relative;
+      padding: 12px;
+      border-radius: 54px;
+      background: linear-gradient(155deg, #E2E8F0 0%, #94A3B8 48%, #CBD5E1 100%);
+      box-shadow:
+        0 32px 80px rgba(0, 0, 0, 0.55),
+        inset 0 0 0 2px rgba(255, 255, 255, 0.7),
+        inset 0 0 0 4px #1E293B;
+    }
+
+    .phone-screen {
+      position: relative;
+      width: 390px;
+      height: 844px;
+      border-radius: 44px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      background:
+        radial-gradient(circle at 14% 12%, rgba(186, 230, 253, 0.95) 0%, transparent 52%),
+        radial-gradient(circle at 86% 24%, rgba(199, 210, 254, 0.85) 0%, transparent 48%),
+        radial-gradient(circle at 72% 84%, rgba(167, 243, 208, 0.7) 0%, transparent 50%),
+        linear-gradient(180deg, #EAF2FA 0%, #F1F5F9 55%, #E6EEF8 100%);
+    }
+
+    /* Embed Mode */
+    html.is-embed,
+    html.is-embed body {
+      background: #EAF2FA;
+      overflow: hidden;
+    }
+    .is-embed .stage {
+      min-height: 100vh;
+      height: 100vh;
+      padding: 0;
+      background: transparent;
+    }
+    .is-embed .showcase-meta { display: none; }
+    .is-embed .phone-bezel {
+      padding: 0;
+      border-radius: 0;
+      background: none;
+      box-shadow: none;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .is-embed .phone-screen {
+      width: 100%;
+      height: 100%;
+      max-width: 390px;
+      max-height: 844px;
+      border-radius: 0;
+    }
+
+    @media (max-width: 430px), (max-height: 880px) {
+      html:not(.is-embed) .phone-bezel {
+        transform: scale(0.92);
+        transform-origin: center center;
+      }
+    }
+
+    /* Status Bar & Live-Alert Dynamic Island */
+    .status-bar {
+      position: relative;
+      height: 58px;
+      padding: 15px 22px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      z-index: 30;
+    }
+
+    .status-time {
+      font-size: 14px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+    }
+
+    .di-pill {
+      position: absolute;
+      left: 50%;
+      top: 10px;
+      transform: translateX(-50%);
+      height: 36px;
+      min-width: 214px;
+      padding: 0 12px;
+      border-radius: 22px;
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      color: #FFFFFF;
+      transition: transform 180ms var(--ease);
+    }
+
+    .di-pill:active { transform: translateX(-50%) scale(0.97); }
+
+    .di-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .di-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #EF4444;
+      flex-shrink: 0;
+      transition: background 200ms var(--ease);
+    }
+
+    .di-val {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: #FCA5A5;
+      transition: color 200ms var(--ease);
+    }
+
+    .status-icons {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--ink);
+    }
+
+    /* Expanded Live Activity Popover */
+    .di-popover {
+      margin: 4px 16px 0;
+      padding: 12px 14px;
+      border-radius: 20px;
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      color: #F8FAFC;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12px;
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.24);
+    }
+    .di-popover.open { display: flex; }
+
+    /* Scroll Body */
+    .screen-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 16px 96px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      scrollbar-width: none;
+    }
+    .screen-body::-webkit-scrollbar { display: none; }
+
+    .glass-header {
+      padding: 4px 4px 2px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+
+    .app-kicker {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-sec);
+    }
+
+    .app-title {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+      line-height: 1.15;
+    }
+
+    .cash-pill {
+      padding: 6px 11px;
+      border-radius: 100px;
+      background: var(--glass-strong);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Liquid Glass Cards */
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(24px) saturate(160%);
+      -webkit-backdrop-filter: blur(24px) saturate(160%);
+      border-radius: 24px;
+      border: 1px solid var(--glass-border);
+      box-shadow:
+        0 10px 30px rgba(15, 23, 42, 0.07),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.3);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+    }
+
+    .hero-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-sec);
+    }
+
+    .hero-balance {
+      font-family: var(--font-mono);
+      font-size: 34px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+      margin-top: 4px;
+      transition: color 220ms var(--ease);
+    }
+
+    .hero-balance.breach { color: var(--red); }
+    .hero-balance.tight { color: var(--amber); }
+    .hero-balance.safe { color: var(--green); }
+
+    .reserve-badge {
+      padding: 5px 10px;
+      border-radius: 100px;
+      font-size: 11px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hero-sub {
+      font-size: 12px;
+      color: var(--ink-sec);
+      line-height: 1.35;
+    }
+
+    /* Segmented Liquid Glass Picker */
+    .glass-segment {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 4px;
+      border-radius: 16px;
+      background: rgba(15, 23, 42, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.06);
+    }
+
+    .seg-thumb {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      width: calc((100% - 8px) / 3);
+      height: calc(100% - 8px);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.9);
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.1), inset 0 1px 0 #FFFFFF;
+      transition: transform 240ms var(--ease);
+      z-index: 1;
+    }
+
+    .seg-option {
+      position: relative;
+      z-index: 2;
+      height: 36px;
+      border: none;
+      background: transparent;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-sec);
+      cursor: pointer;
+      transition: color 180ms var(--ease);
+    }
+
+    .seg-option.active {
+      color: var(--ink);
+    }
+
+    /* Mini Glass Rows */
+    .row-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .glass-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.48);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+    }
+
+    .row-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .row-desc {
+      font-size: 11px;
+      color: var(--ink-sec);
+      margin-top: 2px;
+    }
+
+    .row-fig {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    .tag-hold {
+      display: inline-block;
+      margin-top: 3px;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 100px;
+      background: rgba(217, 119, 6, 0.14);
+      color: #92400E;
+    }
+
+    /* Floating Glass Tab Bar Pill */
+    .floating-tab-wrap {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: 22px;
+      z-index: 25;
+      display: flex;
+      justify-content: center;
+    }
+
+    .floating-tab-pill {
+      width: 100%;
+      height: 58px;
+      padding: 5px;
+      border-radius: 30px;
+      background: rgba(255, 255, 255, 0.68);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow:
+        0 14px 34px rgba(15, 23, 42, 0.14),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+
+    .nav-pill-btn {
+      border: none;
+      background: transparent;
+      border-radius: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-family: var(--font-sans);
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--ink-sec);
+      cursor: pointer;
+      transition: background 180ms var(--ease), color 180ms var(--ease);
+    }
+
+    .nav-pill-btn.active {
+      background: rgba(255, 255, 255, 0.88);
+      color: var(--blue);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08), inset 0 1px 0 #FFFFFF;
+    }
+
+    .home-indicator {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 134px;
+      height: 5px;
+      border-radius: 100px;
+      background: rgba(15, 23, 42, 0.25);
+      pointer-events: none;
+      z-index: 30;
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div class="showcase-meta">03 · iOS 26 Liquid Glass CFO · ArthaMind</div>
+
+    <div class="phone-bezel">
+      <div class="phone-screen" role="application" aria-label="iOS 26 Liquid Glass CFO">
+        <div class="status-bar">
+          <div class="status-time">9:41</div>
+
+          <button class="di-pill" id="diPill" type="button" aria-expanded="false">
+            <span class="di-left">
+              <span class="di-dot" id="diDot"></span>
+              <span id="diLabel">Day 20 Breach Alert</span>
+            </span>
+            <span class="di-val" id="diVal">-₹1.00L</span>
+          </button>
+
+          <div class="status-icons" aria-hidden="true">
+            <svg width="15" height="10" viewBox="0 0 16 11" fill="currentColor">
+              <rect x="0" y="7" width="2.5" height="4" rx="0.8"/>
+              <rect x="4" y="5" width="2.5" height="6" rx="0.8"/>
+              <rect x="8" y="3" width="2.5" height="8" rx="0.8"/>
+              <rect x="12" y="0" width="2.5" height="11" rx="0.8"/>
+            </svg>
+            <svg width="22" height="10" viewBox="0 0 24 11" fill="none">
+              <rect x="0.75" y="0.75" width="20" height="9.5" rx="2.5" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.2"/>
+              <rect x="2.2" y="2.2" width="16.5" height="6.6" rx="1.3" fill="currentColor"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="di-popover" id="diPopover">
+          <div style="display:flex;justify-content:space-between;font-weight:600;">
+            <span>Live Liquidity Monitor</span>
+            <span style="font-family:var(--font-mono);" id="diPopVal">-₹1.00L</span>
+          </div>
+          <div style="color:#CBD5E1;line-height:1.35;" id="diPopCopy">
+            Payroll ₹3.00L (Day 15) and Cloud GPU / Supplier ₹2.00L (Day 20) collide with Day 8 ₹4.00L Inventory PO before Apex settles on Day 30.
+          </div>
+        </div>
+
+        <div class="screen-body">
+          <div class="glass-header">
+            <div>
+              <div class="app-kicker">Vardhan Precision Components</div>
+              <h1 class="app-title">Liquidity Copilot</h1>
+            </div>
+            <div class="cash-pill">Open ₹6.50L</div>
+          </div>
+
+          <!-- Hero Interactive Strategy Glass Card -->
+          <div class="glass-card">
+            <div class="hero-top">
+              <div>
+                <div class="hero-label" id="strategyLabel">Projected Minimum Balance (Day 20)</div>
+                <div class="hero-balance breach" id="minBalance">-₹1.00L</div>
+              </div>
+              <div class="reserve-badge" id="reserveStatus" style="color:var(--red);">Floor ₹1.50L</div>
+            </div>
+
+            <div class="hero-sub" id="strategyDesc">
+              Buying full ₹4.00L inventory on Day 8 causes a -₹1.00L overdraft after Day 15 Payroll & Day 20 Cloud GPU.
+            </div>
+
+            <!-- Live Spark Curve -->
+            <svg viewBox="0 0 320 90" width="100%" height="90" aria-label="Projected liquidity curve">
+              <line x1="8" y1="50" x2="312" y2="50" stroke="rgba(15,23,42,0.18)" stroke-width="1" stroke-dasharray="4 4"/>
+              <text x="10" y="45" fill="#475569" font-family="JetBrains Mono" font-size="9">₹1.50L Reserve</text>
+              <line x1="8" y1="68" x2="312" y2="68" stroke="rgba(15,23,42,0.12)" stroke-width="1"/>
+              <path id="glassCurve" d="M12,16 L88,48 L156,74 L218,82 L274,78 L308,34" fill="none" stroke="#DC2626" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle id="glassDot" cx="218" cy="82" r="4.5" fill="#FFFFFF" stroke="#DC2626" stroke-width="2.2"/>
+            </svg>
+
+            <!-- Segmented Picker -->
+            <div class="glass-segment" role="tablist" aria-label="Purchase strategy">
+              <div class="seg-thumb" id="segThumb"></div>
+              <button class="seg-option active" type="button" data-idx="0" data-mode="buy">Buy Now</button>
+              <button class="seg-option" type="button" data-idx="1" data-mode="split">Split 2L+2L</button>
+              <button class="seg-option" type="button" data-idx="2" data-mode="defer">Defer</button>
+            </div>
+          </div>
+
+          <!-- Hindsight Memory Signals -->
+          <div class="glass-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-size:14px;font-weight:600;">CFO Memory & Commitments</span>
+              <span style="font-family:var(--font-mono);font-size:11px;color:var(--ink-sec);">5 signals</span>
+            </div>
+
+            <div class="row-stack">
+              <div class="glass-row">
+                <div>
+                  <div class="row-title">Apex Retail Invoice</div>
+                  <div class="row-desc">Contract Day 10 vs recalled Day 30 (+18d lag, missing Delivery Ack)</div>
+                </div>
+                <div class="row-fig" style="color:var(--green);">+₹4.00L</div>
+              </div>
+
+              <div class="glass-row">
+                <div>
+                  <div class="row-title">Zenith Logistics</div>
+                  <div class="row-desc">Batch inspection hold</div>
+                  <span class="tag-hold">Disputed · DO NOT CHASE</span>
+                </div>
+                <div class="row-fig" style="color:var(--ink-muted);">₹85,000</div>
+              </div>
+
+              <div class="glass-row">
+                <div>
+                  <div class="row-title">Inventory Purchase PO</div>
+                  <div class="row-desc" id="poTimingDesc">Day 8 full settlement</div>
+                </div>
+                <div class="row-fig" id="poAmountVal" style="color:var(--red);">-₹4.00L</div>
+              </div>
+
+              <div class="glass-row">
+                <div>
+                  <div class="row-title">Payroll & Cloud GPU / Supplier</div>
+                  <div class="row-desc">Day 15 (₹3.00L) + Day 20 (₹2.00L)</div>
+                </div>
+                <div class="row-fig">-₹5.00L</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Floating Glass Tab Bar Pill -->
+        <div class="floating-tab-wrap">
+          <nav class="floating-tab-pill" aria-label="Primary navigation">
+            <button class="nav-pill-btn active" type="button" data-nav="Briefing">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                <path d="M2 17l10 5 10-5"/>
+                <path d="M2 12l10 5 10-5"/>
+              </svg>
+              <span>Briefing</span>
+            </button>
+            <button class="nav-pill-btn" type="button" data-nav="Cashflow">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 3v18h18"/>
+                <path d="m19 9-5 5-4-4-3 3"/>
+              </svg>
+            <span>Cashflow</span>
+            </button>
+            <button class="nav-pill-btn" type="button" data-nav="Memory">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"/>
+                <polyline points="12 7 12 12 15 14"/>
+              </svg>
+              <span>Memory</span>
+            </button>
+            <button class="nav-pill-btn" type="button" data-nav="Actions">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 11 12 14 22 4"/>
+                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+              </svg>
+              <span>Actions</span>
+            </button>
+          </nav>
+        </div>
+
+        <div class="home-indicator" aria-hidden="true"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var diPill = document.getElementById('diPill');
+      var diPopover = document.getElementById('diPopover');
+      var diDot = document.getElementById('diDot');
+      var diLabel = document.getElementById('diLabel');
+      var diVal = document.getElementById('diVal');
+      var diPopVal = document.getElementById('diPopVal');
+      var diPopCopy = document.getElementById('diPopCopy');
+
+      var segThumb = document.getElementById('segThumb');
+      var segOptions = document.querySelectorAll('.seg-option');
+      var minBalance = document.getElementById('minBalance');
+      var reserveStatus = document.getElementById('reserveStatus');
+      var strategyDesc = document.getElementById('strategyDesc');
+      var glassCurve = document.getElementById('glassCurve');
+      var glassDot = document.getElementById('glassDot');
+      var poTimingDesc = document.getElementById('poTimingDesc');
+      var poAmountVal = document.getElementById('poAmountVal');
+      var navBtns = document.querySelectorAll('.nav-pill-btn');
+
+      var scenarios = {
+        buy: {
+          balance: '-₹1.00L',
+          cls: 'breach',
+          color: '#DC2626',
+          diLabel: 'Day 20 Breach Alert',
+          diColor: '#EF4444',
+          diValColor: '#FCA5A5',
+          reserveText: 'Breach -₹2.50L',
+          desc: 'Buying full ₹4.00L inventory on Day 8 causes a -₹1.00L overdraft after Day 15 Payroll & Day 20 Cloud GPU.',
+          popCopy: 'Payroll ₹3.00L (Day 15) and Cloud GPU / Supplier ₹2.00L (Day 20) collide with Day 8 ₹4.00L Inventory PO before Apex settles on Day 30.',
+          path: 'M12,16 L88,48 L156,74 L218,82 L274,78 L308,34',
+          dotY: 82,
+          poTiming: 'Day 8 full settlement',
+          poAmt: '-₹4.00L'
+        },
+        split: {
+          balance: '+₹1.00L',
+          cls: 'tight',
+          color: '#D97706',
+          diLabel: 'Day 20 Buffer Thin',
+          diColor: '#F59E0B',
+          diValColor: '#FDE68A',
+          reserveText: '₹0.50L below floor',
+          desc: 'Splitting ₹2.00L on Day 8 and ₹2.00L after Day 30 Apex settlement avoids negative cash, dipping ₹0.50L below ₹1.50L reserve.',
+          popCopy: 'Day 8 tranche reduced to ₹2.00L. Minimum balance stays positive at +₹1.00L on Day 20 ahead of Apex Retail settlement.',
+          path: 'M12,16 L88,36 L156,52 L218,58 L274,56 L308,22',
+          dotY: 58,
+          poTiming: '₹2.00L Day 8 + ₹2.00L Day 32',
+          poAmt: '-₹2.00L now'
+        },
+        defer: {
+          balance: '+₹3.00L',
+          cls: 'safe',
+          color: '#059669',
+          diLabel: 'Reserve Protected',
+          diColor: '#10B981',
+          diValColor: '#A7F3D0',
+          reserveText: '+₹1.50L cushion',
+          desc: 'Deferring the ₹4.00L inventory purchase until Apex Retail settles on Day 30 protects ₹1.50L minimum reserve through Day 20.',
+          popCopy: 'Zero Day 8 inventory outflow. Payroll ₹3.00L and Cloud GPU ₹2.00L remain covered with +₹3.00L minimum balance.',
+          path: 'M12,16 L88,16 L156,30 L218,36 L274,34 L308,14',
+          dotY: 36,
+          poTiming: 'Deferred to Day 31 post-Apex',
+          poAmt: '₹0 Day 8'
+        }
+      };
+
+      diPill.addEventListener('click', function () {
+        var open = diPopover.classList.toggle('open');
+        diPill.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+
+      segOptions.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var idx = Number(btn.getAttribute('data-idx'));
+          var mode = btn.getAttribute('data-mode');
+          var s = scenarios[mode];
+
+          segOptions.forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          segThumb.style.transform = 'translateX(' + (idx * 100) + '%)';
+
+          minBalance.textContent = s.balance;
+          minBalance.className = 'hero-balance ' + s.cls;
+          reserveStatus.textContent = s.reserveText;
+          reserveStatus.style.color = s.color;
+          strategyDesc.textContent = s.desc;
+
+          diDot.style.background = s.diColor;
+          diLabel.textContent = s.diLabel;
+          diVal.textContent = s.balance;
+          diVal.style.color = s.diValColor;
+          diPopVal.textContent = s.balance;
+          diPopCopy.textContent = s.popCopy;
+
+          glassCurve.setAttribute('d', s.path);
+          glassCurve.setAttribute('stroke', s.color);
+          glassDot.setAttribute('cy', String(s.dotY));
+          glassDot.setAttribute('stroke', s.color);
+
+          poTimingDesc.textContent = s.poTiming;
+          poAmountVal.textContent = s.poAmt;
+          poAmountVal.style.color = mode === 'defer' ? '#059669' : '#DC2626';
+        });
+      });
+
+      navBtns.forEach(function (nav) {
+        nav.addEventListener('click', function () {
+          navBtns.forEach(function (n) { n.classList.remove('active'); });
+          nav.classList.add('active');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

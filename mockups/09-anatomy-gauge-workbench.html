@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ArthaMind — Anatomy Mechanical Working-Capital Gauge</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    if (new URLSearchParams(window.location.search).get('embed') === '1') {
+      document.documentElement.classList.add('is-embed');
+    }
+  </script>
+  <style>
+    :root {
+      --bg-outer: #e5e7eb;
+      --bench: #f4f5f7;
+      --card: #ffffff;
+      --dial-housing: #18181b;
+      --dial-face: #111114;
+      --dial-rim: #27272a;
+      --ink: #18181b;
+      --ink-sec: #52525b;
+      --ink-muted: #71717a;
+      --hairline: rgba(24, 24, 27, 0.1);
+      --red: #dc2626;
+      --emerald: #16a34a;
+      --amber: #d97706;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      min-height: 100%;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-outer);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stage {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 16px;
+      gap: 16px;
+    }
+
+    .backdrop-meta {
+      text-align: center;
+      max-width: 420px;
+    }
+    .backdrop-meta .eyebrow {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      color: var(--ink-muted);
+      letter-spacing: 0.04em;
+    }
+    .backdrop-meta h1 {
+      font-size: 18px;
+      font-weight: 500;
+      margin-top: 4px;
+    }
+
+    html.is-embed,
+    html.is-embed body { background: transparent; overflow: hidden; height: 100%; }
+    html.is-embed .stage { padding: 0; min-height: 100%; height: 100%; }
+    html.is-embed .backdrop-meta,
+    html.is-embed .backdrop-caption { display: none; }
+    @media (max-width: 440px) {
+      html:not(.is-embed) .phone-frame {
+        transform: scale(0.9);
+        transform-origin: top center;
+      }
+    }
+
+    /* iPhone 16 Pro Bezel */
+    .phone-frame {
+      width: 414px;
+      height: 868px;
+      padding: 12px;
+      border-radius: 54px;
+      background: #18181b;
+      box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.18),
+        inset 0 0 0 1.5px rgba(255, 255, 255, 0.14),
+        inset 0 0 0 3px #27272a;
+      flex-shrink: 0;
+    }
+
+    .phone-screen {
+      width: 390px;
+      height: 844px;
+      border-radius: 44px;
+      background: var(--bench);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Status bar */
+    .ios-statusbar {
+      height: 52px;
+      padding: 14px 26px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      flex-shrink: 0;
+      background: var(--bench);
+    }
+    .ios-time {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .dynamic-island {
+      position: absolute;
+      left: 50%;
+      top: 11px;
+      transform: translateX(-50%);
+      width: 122px;
+      height: 34px;
+      border-radius: 20px;
+      background: #09090b;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 10px;
+    }
+    .dynamic-island::after {
+      content: '';
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #2e3b5c 0%, #0d111d 70%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .ios-icons {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--ink);
+    }
+
+    .app-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 6px 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      scrollbar-width: none;
+    }
+    .app-scroll::-webkit-scrollbar { display: none; }
+
+    /* Instrument Frame Header */
+    .bench-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 2px;
+    }
+    .bench-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .bench-sub {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    /* Anatomy Framed Instrument Card */
+    .instrument-card {
+      background: var(--card);
+      border: 1px solid rgba(24, 24, 27, 0.14);
+      border-radius: 16px;
+      padding: 12px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .plate-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+    .plate-bar .fig { font-weight: 600; color: var(--ink); }
+
+    /* Precision Dark Machined Dial Housing */
+    .dial-well {
+      background: var(--dial-housing);
+      border-radius: 14px;
+      padding: 12px 10px 10px;
+      position: relative;
+      border: 1px solid #09090b;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    .dial-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    #gauge-needle {
+      transition: transform 280ms var(--ease);
+      transform-origin: 160px 136px;
+    }
+
+    /* Mechanical Breach Status Lamp Row */
+    .lamp-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 8px;
+      border-top: 1px solid var(--hairline);
+    }
+    .lamp-indicator {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .lamp-bezel {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #27272a;
+      padding: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(0, 0, 0, 0.25);
+    }
+    .lamp-core {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--red);
+      transition: background-color 200ms var(--ease);
+    }
+    .lamp-core.is-safe { background: var(--emerald); }
+    .lamp-label {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--red);
+    }
+    .lamp-label.is-safe { color: var(--emerald); }
+    .readout-chip {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    /* Tactile Workbench Sliders */
+    .controls-card {
+      background: var(--card);
+      border: 1px solid rgba(24, 24, 27, 0.14);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .slider-block {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .slider-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .slider-name {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink);
+    }
+    .slider-val {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      background: var(--bench);
+      border: 1px solid var(--hairline);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      background: #e4e4e7;
+      border-radius: 4px;
+      outline: none;
+      border: 1px solid rgba(24, 24, 27, 0.12);
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--dial-housing);
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+      cursor: pointer;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--dial-housing);
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+      cursor: pointer;
+    }
+    .slider-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      color: var(--ink-muted);
+    }
+
+    .preset-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding-top: 2px;
+    }
+    .preset-btn {
+      appearance: none;
+      border: 1px solid rgba(24, 24, 27, 0.15);
+      background: var(--bench);
+      color: var(--ink-sec);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      height: 32px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 140ms var(--ease), color 140ms var(--ease);
+    }
+    .preset-btn:hover {
+      background: #e4e4e7;
+      color: var(--ink);
+    }
+
+    /* Mechanical Ledger Counter Strip */
+    .counter-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .counter-cell {
+      background: var(--card);
+      border: 1px solid rgba(24, 24, 27, 0.12);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .counter-k {
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+    .counter-v {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .counter-s {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      color: var(--ink-muted);
+    }
+
+    .bench-footer {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10.5px;
+      color: var(--ink-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 4px;
+    }
+
+    /* Home Bar */
+    .home-bar-wrap {
+      height: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bench);
+      flex-shrink: 0;
+    }
+    .home-bar {
+      width: 134px;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--ink);
+      opacity: 0.85;
+    }
+
+    .backdrop-caption {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      color: var(--ink-muted);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <main class="stage">
+    <header class="backdrop-meta">
+      <div class="eyebrow">09 / ANATOMY MECHANICAL WORKING-CAPITAL GAUGE</div>
+      <h1>Precision Reserve Dial — Vardhan Precision</h1>
+    </header>
+
+    <section class="phone-frame" aria-label="iPhone 16 Pro Mockup">
+      <div class="phone-screen">
+        <div class="ios-statusbar">
+          <span class="ios-time">9:41</span>
+          <div class="dynamic-island" aria-hidden="true"></div>
+          <div class="ios-icons" aria-hidden="true">
+            <svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+              <path d="M1.5 10.5V8.5M5 10.5V6.5M8.5 10.5V4.5M12 10.5V2" />
+            </svg>
+            <svg width="15" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+              <path d="M1.5 4.2C5.2 1 10.8 1 14.5 4.2" />
+              <path d="M4 6.8C6.3 4.8 9.7 4.8 12 6.8" />
+              <circle cx="8" cy="10" r="1" fill="currentColor" stroke="none" />
+            </svg>
+            <svg width="24" height="12" viewBox="0 0 24 12" fill="none" stroke="currentColor" stroke-width="1.4">
+              <rect x="1" y="1.5" width="19" height="9" rx="2.5" />
+              <rect x="3" y="3.5" width="15" height="5" rx="1" fill="currentColor" stroke="none" />
+              <path d="M21.5 4.5V7.5" stroke-linecap="round" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="app-scroll">
+          <div class="bench-head">
+            <div>
+              <div class="bench-title">Working-Capital Instrument</div>
+              <div class="bench-sub">Vardhan Precision · Open ₹6.50L</div>
+            </div>
+            <span class="bench-sub">Apex +18d Lag</span>
+          </div>
+
+          <!-- Anatomy Framed Dial Card -->
+          <div class="instrument-card">
+            <div class="plate-bar">
+              <span class="fig">Fig 09</span>
+              <span>Cash Reserve Margin (D20)</span>
+            </div>
+
+            <div class="dial-well">
+              <svg class="dial-svg" viewBox="0 0 320 218" xmlns="http://www.w3.org/2000/svg" aria-label="Rotary reserve margin pressure gauge">
+                <!-- Corner mounting screws with slotted heads -->
+                <g stroke="#52525B" stroke-width="1">
+                  <circle cx="16" cy="16" r="4" fill="#27272A" /><line x1="13.5" y1="13.5" x2="18.5" y2="18.5" />
+                  <circle cx="304" cy="16" r="4" fill="#27272A" /><line x1="301.5" y1="18.5" x2="306.5" y2="13.5" />
+                  <circle cx="16" cy="202" r="4" fill="#27272A" /><line x1="13.5" y1="18.5" x2="18.5" y2="23.5" opacity="0" />
+                  <line x1="13.5" y1="200" x2="18.5" y2="204" />
+                  <circle cx="304" cy="202" r="4" fill="#27272A" /><line x1="301.5" y1="204" x2="306.5" y2="200" />
+                </g>
+
+                <!-- Machined outer bezel ring -->
+                <circle cx="160" cy="136" r="102" fill="#111114" stroke="#3F3F46" stroke-width="2" />
+                <circle cx="160" cy="136" r="94" fill="#09090B" stroke="#27272A" stroke-width="1" />
+
+                <!-- Danger arc (-120 deg to 0 deg) & Safe arc (0 deg to +120 deg) -->
+                <path d="M 76.8 184 A 96 96 0 0 1 160 40" fill="none" stroke="#DC2626" stroke-width="4" stroke-linecap="butt" opacity="0.85" />
+                <path d="M 160 40 A 96 96 0 0 1 243.2 184" fill="none" stroke="#16A34A" stroke-width="4" stroke-linecap="butt" opacity="0.85" />
+
+                <!-- Engraved radial ticks generated in JS -->
+                <g id="dial-ticks"></g>
+
+                <!-- Scale labels -->
+                <text x="69" y="182" fill="#EF4444" font-family="IBM Plex Mono, monospace" font-size="9" text-anchor="end">-2.5L</text>
+                <text x="66" y="106" fill="#A1A1AA" font-family="IBM Plex Mono, monospace" font-size="9" text-anchor="end">-1.25L</text>
+                <text x="160" y="29" fill="#F4F4F5" font-family="IBM Plex Mono, monospace" font-size="9.5" font-weight="600" text-anchor="middle">0.00L (₹1.5L Floor)</text>
+                <text x="254" y="106" fill="#A1A1AA" font-family="IBM Plex Mono, monospace" font-size="9" text-anchor="start">+1.25L</text>
+                <text x="251" y="182" fill="#4ADE80" font-family="IBM Plex Mono, monospace" font-size="9" text-anchor="start">+2.5L</text>
+
+                <!-- Engraved name plate with three rule lines -->
+                <rect x="112" y="158" width="96" height="32" rx="3" fill="#18181B" stroke="#3F3F46" stroke-width="1" />
+                <line x1="120" y1="165" x2="200" y2="165" stroke="#3F3F46" stroke-width="0.8" />
+                <text id="dial-digital" x="160" y="177" fill="#F4F4F5" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" text-anchor="middle">-₹1.50L</text>
+                <line x1="126" y1="183" x2="194" y2="183" stroke="#3F3F46" stroke-width="0.8" />
+
+                <!-- Needle assembly rotating around (160, 136) -->
+                <g id="gauge-needle">
+                  <!-- Counterbalance tail -->
+                  <polygon points="157,136 163,136 161.5,156 158.5,156" fill="#71717A" />
+                  <!-- Main precision pointer -->
+                  <polygon points="157.5,136 162.5,136 160.6,50 159.4,50" fill="#F4F4F5" />
+                  <circle cx="160" cy="136" r="9" fill="#27272A" stroke="#71717A" stroke-width="1.5" />
+                  <circle cx="160" cy="136" r="3.5" fill="#F4F4F5" />
+                </g>
+              </svg>
+            </div>
+
+            <div class="lamp-row">
+              <div class="lamp-indicator">
+                <span class="lamp-bezel"><span class="lamp-core" id="lamp-core"></span></span>
+                <span class="lamp-label" id="lamp-label">RESERVE BREACH</span>
+              </div>
+              <span class="readout-chip" id="live-readout">D20 Bal: ₹0.00L</span>
+            </div>
+          </div>
+
+          <!-- Interactive Levers -->
+          <div class="controls-card">
+            <div class="slider-block">
+              <div class="slider-head">
+                <label class="slider-name" for="spend-slider">Inventory Spend (Day 8 PO)</label>
+                <span class="slider-val" id="spend-val">₹4.00L</span>
+              </div>
+              <input id="spend-slider" type="range" min="1.0" max="5.0" step="0.25" value="4.0" />
+              <div class="slider-ticks">
+                <span>₹1.0L</span>
+                <span>₹2.5L</span>
+                <span>₹4.0L</span>
+                <span>₹5.0L</span>
+              </div>
+            </div>
+
+            <div class="slider-block">
+              <div class="slider-head">
+                <label class="slider-name" for="defer-slider">Split Deferral to Day 30</label>
+                <span class="slider-val" id="defer-val">0%</span>
+              </div>
+              <input id="defer-slider" type="range" min="0" max="100" step="5" value="0" />
+              <div class="slider-ticks">
+                <span>0% (Now)</span>
+                <span>50% (Split)</span>
+                <span>100% (Defer)</span>
+              </div>
+            </div>
+
+            <div class="preset-row">
+              <button class="preset-btn" data-spend="4.0" data-defer="0">Buy Now 0%</button>
+              <button class="preset-btn" data-spend="4.0" data-defer="50">Split 50%</button>
+              <button class="preset-btn" data-spend="4.0" data-defer="100">Defer 100%</button>
+            </div>
+          </div>
+
+          <!-- Mechanical Readout Counters -->
+          <div class="counter-grid">
+            <div class="counter-cell">
+              <span class="counter-k">Day 8 Cash Paid</span>
+              <span class="counter-v" id="c-d8">₹4.00L</span>
+              <span class="counter-s" id="c-d30">Deferred D30: ₹0.00L</span>
+            </div>
+            <div class="counter-cell">
+              <span class="counter-k">Fixed D15 + D20 Out</span>
+              <span class="counter-v">₹5.00L</span>
+              <span class="counter-s">Payroll ₹3L + GPU ₹2L</span>
+            </div>
+          </div>
+
+          <div class="bench-footer">
+            <span>Zenith ₹85k: Disputed Hold</span>
+            <span>Min Floor: ₹1.50L</span>
+          </div>
+        </div>
+
+        <div class="home-bar-wrap" aria-hidden="true">
+          <div class="home-bar"></div>
+        </div>
+      </div>
+    </section>
+
+    <p class="backdrop-caption">Rotary pressure gauge · Real-time Day 20 reserve margin · Eased needle physics</p>
+  </main>
+
+  <script>
+    (function () {
+      const ticksGroup = document.getElementById('dial-ticks');
+      const cx = 160;
+      const cy = 136;
+
+      // Build 25 radial tick marks from -120deg to +120deg
+      for (let i = 0; i <= 24; i++) {
+        const deg = -120 + i * 10;
+        const rad = (deg - 90) * (Math.PI / 180);
+        const isMajor = i % 6 === 0;
+        const isZero = i === 12;
+        const rOuter = 88;
+        const rInner = isMajor ? 76 : 82;
+
+        const x1 = cx + Math.cos(rad) * rInner;
+        const y1 = cy + Math.sin(rad) * rInner;
+        const x2 = cx + Math.cos(rad) * rOuter;
+        const y2 = cy + Math.sin(rad) * rOuter;
+
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', x1.toFixed(1));
+        line.setAttribute('y1', y1.toFixed(1));
+        line.setAttribute('x2', x2.toFixed(1));
+        line.setAttribute('y2', y2.toFixed(1));
+        line.setAttribute('stroke', isZero ? '#F4F4F5' : (isMajor ? '#A1A1AA' : '#52525B'));
+        line.setAttribute('stroke-width', isZero ? '2' : (isMajor ? '1.5' : '1'));
+        ticksGroup.appendChild(line);
+      }
+
+      const spendSlider = document.getElementById('spend-slider');
+      const deferSlider = document.getElementById('defer-slider');
+      const spendVal = document.getElementById('spend-val');
+      const deferVal = document.getElementById('defer-val');
+      const needle = document.getElementById('gauge-needle');
+      const dialDigital = document.getElementById('dial-digital');
+      const lampCore = document.getElementById('lamp-core');
+      const lampLabel = document.getElementById('lamp-label');
+      const liveReadout = document.getElementById('live-readout');
+      const cD8 = document.getElementById('c-d8');
+      const cD30 = document.getElementById('c-d30');
+      const presetBtns = document.querySelectorAll('.preset-btn');
+
+      function updateGauge() {
+        const spend = parseFloat(spendSlider.value);
+        const deferPct = parseInt(deferSlider.value, 10);
+
+        const paidD8 = spend * (1 - deferPct / 100);
+        const deferredD30 = spend - paidD8;
+
+        // Deterministic balance at Day 20:
+        // Opening (6.50) + Day 5 Receipt (2.50) - Paid D8 - Payroll (3.00) - Cloud GPU/Supplier (2.00)
+        // Apex Retail (4.00) arrives Day 30 due to Hindsight +18d Delivery Ack delay
+        const d20Cash = 6.5 + 2.5 - paidD8 - 3.0 - 2.0;
+        const margin = d20Cash - 1.5; // Reserve floor is 1.50L
+
+        // Map margin [-2.50L, +2.50L] to angle [-120deg, +120deg]
+        const clamped = Math.max(-2.5, Math.min(2.5, margin));
+        const angle = (clamped / 2.5) * 120;
+
+        needle.style.transform = 'rotate(' + angle.toFixed(1) + 'deg)';
+
+        spendVal.textContent = '₹' + spend.toFixed(2) + 'L';
+        deferVal.textContent = deferPct + '%';
+
+        const marginSign = margin >= 0 ? '+' : '-';
+        const marginAbs = Math.abs(margin).toFixed(2);
+        dialDigital.textContent = marginSign + '₹' + marginAbs + 'L';
+        dialDigital.setAttribute('fill', margin < 0 ? '#EF4444' : '#4ADE80');
+
+        const isSafe = margin >= 0;
+        lampCore.classList.toggle('is-safe', isSafe);
+        lampLabel.classList.toggle('is-safe', isSafe);
+        lampLabel.textContent = isSafe ? 'RESERVE SAFE' : 'RESERVE BREACH';
+
+        const balSign = d20Cash < 0 ? '-' : '';
+        liveReadout.textContent = 'D20 Bal: ' + balSign + '₹' + Math.abs(d20Cash).toFixed(2) + 'L';
+
+        cD8.textContent = '₹' + paidD8.toFixed(2) + 'L';
+        cD30.textContent = 'Deferred D30: ₹' + deferredD30.toFixed(2) + 'L';
+      }
+
+      spendSlider.addEventListener('input', updateGauge);
+      deferSlider.addEventListener('input', updateGauge);
+
+      presetBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          spendSlider.value = btn.dataset.spend;
+          deferSlider.value = btn.dataset.defer;
+          updateGauge();
+        });
+      });
+
+      updateGauge();
+    })();
+  </script>
+</body>
+</html>
