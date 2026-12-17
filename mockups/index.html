@@ -120,21 +120,6 @@
   #s-welcome .tamil { margin: 8px 0 0; font-size: 15px; color: var(--text-3); }
   #s-welcome .pitch { margin: 24px 0 0; max-width: 260px; font-size: 17px; line-height: 24px; color: var(--text-2); }
 
-  /* 2 agents */
-  #s-agents .head { padding: 4px 24px 0; }
-  #s-agents .hero { flex: 1; position: relative; display: grid; place-items: center; }
-  #s-agents .bigwire { position: absolute; left: 0; right: 0; top: 58%; height: 2px; background: var(--wire); }
-  #s-agents #bigBot { position: relative; width: 140px; height: 140px; margin-top: -48px; transition: opacity 200ms var(--ease), transform 200ms var(--ease); }
-  #s-agents #bigBot.out { opacity: 0; transform: translateY(-8px); }
-  #s-agents .who { padding: 0 24px; min-height: 88px; transition: opacity 200ms var(--ease); }
-  #s-agents .who.out { opacity: 0; }
-  #s-agents .who b { display: block; font-size: 18px; font-weight: 500; }
-  #s-agents .who p { margin: 4px 0 0; }
-  .pager { display: flex; gap: 8px; padding: 8px 20px 0; }
-  .pager button { flex: 1; height: 48px; border-radius: 12px; border: 1px solid var(--hair); background: var(--card); display: grid; place-items: center; padding: 0; transition: background-color 160ms var(--ease), border-color 160ms var(--ease); }
-  .pager button svg { width: 24px; height: 24px; }
-  .pager button[aria-selected="true"] { background: var(--raised); border-color: var(--hair-2); }
-
   /* 3 today */
   #s-today .nav .title { margin-right: auto; }
   #s-today .date { font-family: var(--mono); font-size: 12px; color: var(--text-3); }
@@ -235,6 +220,135 @@
   .feed li > button:hover { background: var(--card); box-shadow: 0 6px 18px rgba(0,0,0,0.45); }
   .feed .chev { flex: 0 0 16px; width: 16px; height: 16px; stroke: var(--text-3); stroke-width: 1.5; fill: none; }
 
+
+  /* ---------- mascot moods ---------- */
+  .mz { display: block; overflow: visible; }
+  .mz .bd { transform-box: fill-box; transform-origin: 50% 100%; }
+  .mz .ey, .mz .eh { transition: opacity 200ms var(--ease); }
+  .mz .eh { opacity: 0; }
+  .mz .eh path { fill: none; stroke: #fff; stroke-width: 7; stroke-linecap: round; }
+  .mz.happy .eh { opacity: 1; } .mz.happy .ey { opacity: 0; }
+  .mz.happy .bd { animation: hop 1100ms var(--ease) infinite; }
+  .mz.sad .eye { transform: rotate(22deg) scaleY(0.55) translateY(6px); }
+  .mz.sad .bd { animation: droop 2600ms ease-in-out infinite; }
+  .mz.load .bd { animation: squish 760ms ease-in-out infinite; }
+  .mz.load .ey { animation: look 1500ms ease-in-out infinite; }
+  @keyframes hop { 0%, 100% { transform: translateY(0) scale(1, 1); } 25% { transform: translateY(-12%) scale(0.95, 1.05); } 50% { transform: translateY(0) scale(1.07, 0.93); } 65% { transform: translateY(0) scale(1, 1); } }
+  @keyframes droop { 0%, 100% { transform: translateY(4%) rotate(-3deg); } 50% { transform: translateY(6%) rotate(3deg); } }
+  @keyframes squish { 0%, 100% { transform: scale(1.05, 0.95); } 50% { transform: scale(0.96, 1.04) translateY(-4%); } }
+  @keyframes look { 0%, 100% { transform: translateX(-7px); } 50% { transform: translateX(7px); } }
+
+  /* loading overlay */
+  .loader { position: absolute; inset: 0; z-index: 30; display: grid; place-content: center; justify-items: center; gap: 24px; background: var(--page); opacity: 0; visibility: hidden; transition: opacity 240ms var(--ease), visibility 0s 240ms; }
+  .loader.on { opacity: 1; visibility: visible; transition: opacity 240ms var(--ease), visibility 0s; }
+  .loader .crew2 { display: flex; gap: 8px; align-items: flex-end; }
+  .loader .crew2 .mz:nth-child(2) .bd { animation-delay: -150ms; } .loader .crew2 .mz:nth-child(3) .bd { animation-delay: -300ms; }
+  .loader .crew2 .mz:nth-child(4) .bd { animation-delay: -450ms; } .loader .crew2 .mz:nth-child(5) .bd { animation-delay: -600ms; }
+  .loader p { margin: 0; font-size: 15px; color: var(--text-2); }
+
+  /* ---------- onboarding ---------- */
+  .prog { flex: 1; display: flex; gap: 4px; }
+  .prog i { flex: 1; height: 4px; border-radius: 2px; background: var(--raised); transition: background-color 240ms var(--ease); }
+  .prog i.on { background: var(--text); }
+  .count { font-size: 13px; color: var(--text-3); min-width: 36px; text-align: right; }
+  .buddy { display: flex; align-items: center; gap: 12px; padding: 8px 24px 0; min-height: 88px; }
+  .buddy .mz { flex: 0 0 64px; width: 64px; height: 64px; }
+  .say { position: relative; padding: 10px 12px; border-radius: 12px 12px 12px 4px; background: var(--card); border: 1px solid var(--hair); font-size: 14px; line-height: 20px; color: var(--text); }
+  .say:empty { visibility: hidden; }
+  .q { padding: 24px 0 0; transition: opacity 220ms var(--ease), transform 220ms var(--ease); }
+  .q.out { opacity: 0; transform: translateX(-12px); }
+  .q.in { opacity: 0; transform: translateX(12px); }
+  .q h2 { margin: 0 24px; font-size: 24px; line-height: 30px; font-weight: 500; }
+  .q .help { margin: 8px 24px 0; font-size: 14px; line-height: 20px; color: var(--text-2); }
+  .q .area { margin-top: 24px; }
+  .field { margin: 0 16px; }
+  .field input, .search input, .inline-inv input { width: 100%; height: 52px; padding: 0 16px; border-radius: 12px; background: var(--card); border: 1px solid var(--hair-2); color: var(--text); font: inherit; font-size: 18px; outline: none; transition: border-color 160ms var(--ease); }
+  .field input:focus, .search input:focus, .inline-inv input:focus { border-color: var(--text-3); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px; }
+  .chip { height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--hair-2); background: none; font-size: 15px; color: var(--text); transition: background-color 160ms var(--ease), border-color 160ms var(--ease), box-shadow 180ms var(--ease); }
+  .chip:hover { background: var(--card); box-shadow: 0 6px 18px rgba(0,0,0,0.45); }
+  .chip[aria-pressed="true"] { background: var(--raised); border-color: var(--text-2); }
+  .wheel { position: relative; height: 200px; margin: 0 16px; isolation: isolate; }
+  .wheel-band { position: absolute; left: 0; right: 0; top: 80px; height: 40px; border-radius: 10px; background: var(--card); border: 1px solid var(--hair-2); z-index: 0; pointer-events: none; }
+  .wheel-list { position: relative; z-index: 1; height: 100%; overflow-y: auto; scroll-snap-type: y mandatory; padding: 80px 0; outline: none; overscroll-behavior: contain; -webkit-mask-image: linear-gradient(transparent, #000 32%, #000 68%, transparent); mask-image: linear-gradient(transparent, #000 32%, #000 68%, transparent); perspective: 400px; }
+  .wheel-list:focus-visible { outline: none; }
+  .wheel:focus-within .wheel-band { border-color: var(--text-3); }
+  .wheel-item { height: 40px; display: flex; align-items: center; justify-content: center; scroll-snap-align: center; font-size: 22px; color: var(--text-3); cursor: pointer; user-select: none; will-change: transform; }
+  .wheel-item.on { color: var(--text); font-weight: 500; }
+  .wheel-hint { margin: 12px 24px 0; font-size: 13px; color: var(--text-3); text-align: center; }
+
+  /* ---------- connect ---------- */
+  .search { margin: 12px 16px 0; }
+  .search input { height: 44px; font-size: 15px; }
+  .cats { display: flex; gap: 8px; overflow-x: auto; padding: 12px 16px 4px; scroll-padding: 16px; }
+  .cats .chip { flex: 0 0 auto; height: 36px; padding: 0 12px; font-size: 13px; }
+  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 8px 16px 16px; }
+  .tile { position: relative; height: 96px; border-radius: 12px; border: 1px solid var(--hair); background: var(--card); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 8px 4px; transition: background-color 160ms var(--ease), border-color 160ms var(--ease), box-shadow 180ms var(--ease); }
+  .tile:hover { border-color: var(--hair-2); box-shadow: 0 6px 18px rgba(0,0,0,0.45); }
+  .tile .mono { width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; font-size: 13px; font-weight: 600; color: #fff; }
+  .tile .nm { font-size: 12px; line-height: 14px; text-align: center; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 4px; }
+  .tile .st { font-size: 11px; color: var(--text-3); }
+  .tile.busy .mono { background: transparent !important; border: 2px solid var(--hair-2); border-top-color: var(--text); color: transparent; animation: spin 800ms linear infinite; border-radius: 50%; width: 24px; height: 24px; margin: 4px; }
+  .tile.done { border-color: rgba(76,195,138,0.35); }
+  .tile.done .st { color: var(--pos); }
+  .tile.done::after { content: ""; position: absolute; top: 8px; right: 8px; width: 8px; height: 8px; border-radius: 50%; background: var(--pos); }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .empty { padding: 24px; text-align: center; font-size: 14px; color: var(--text-3); }
+  .conn-count { text-align: center; font-size: 13px; color: var(--text-3); }
+
+  /* ---------- org ---------- */
+  .lbl2 { margin: 16px 24px 8px; font-size: 13px; color: var(--text-3); }
+  .invite { margin: 0 16px; padding: 12px 12px 12px 16px; border-radius: 12px; background: var(--card); border: 1px solid var(--hair); display: flex; align-items: center; gap: 12px; }
+  .invite code { flex: 1; min-width: 0; font-family: inherit; font-size: 14px; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .inline-inv { margin: 0 16px; display: flex; gap: 8px; }
+  .inline-inv input { height: 44px; font-size: 15px; }
+  .inline-inv .primary { height: 44px; flex: 0 0 auto; padding: 0 16px; font-size: 14px; }
+  .people { list-style: none; margin: 0 16px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .person { padding: 12px; border-radius: 12px; background: var(--card); border: 1px solid var(--hair); }
+  .person .top { display: flex; align-items: center; gap: 12px; }
+  .ini { flex: 0 0 36px; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 500; background: var(--raised); color: var(--text); }
+  .person .who2 { min-width: 0; flex: 1; font-size: 14px; line-height: 18px; }
+  .person .who2 small { display: block; font-size: 12px; color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .role { height: 36px; padding: 0 28px 0 10px; border-radius: 8px; border: 1px solid var(--hair-2); background: var(--raised) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23a1a1a6' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 10px center; color: var(--text); font: inherit; font-size: 13px; appearance: none; cursor: pointer; }
+  .role:disabled { opacity: 0.7; cursor: default; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; padding-left: 48px; }
+  .tag { height: 28px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--hair-2); background: none; font-size: 12px; color: var(--text-3); transition: background-color 140ms var(--ease), color 140ms var(--ease), border-color 140ms var(--ease); }
+  .tag[aria-pressed="true"] { background: var(--raised); color: var(--text); border-color: var(--text-3); }
+  .tag:disabled { cursor: default; }
+  .tag-note { margin: 8px 24px 16px; font-size: 12px; line-height: 16px; color: var(--text-3); }
+  .person .inv { font-size: 11px; color: var(--warn); }
+
+  /* ---------- home ---------- */
+  #s-home .nav .title { margin-right: auto; }
+  #s-home .orgname { font-size: 12px; color: var(--text-3); }
+  .agents { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 8px 16px 4px; scroll-padding: 16px; }
+  .ag { flex: 0 0 256px; scroll-snap-align: start; border-radius: 16px; border: 1px solid var(--hair); background: var(--card); padding: 16px; text-align: left; display: flex; flex-direction: column; gap: 12px; transition: border-color 160ms var(--ease), box-shadow 180ms var(--ease); }
+  .ag:hover { border-color: var(--hair-2); box-shadow: 0 10px 24px rgba(0,0,0,0.5); }
+  .ag .hd { display: flex; align-items: center; gap: 12px; }
+  .ag .hd .mz { width: 48px; height: 48px; flex: 0 0 48px; }
+  .ag .hd b { display: block; font-size: 16px; font-weight: 500; }
+  .st-pill { display: inline-block; margin-top: 4px; font-size: 12px; padding: 2px 8px; border-radius: 6px; background: var(--raised); color: var(--text-2); }
+  .st-pill.need { color: var(--warn); } .st-pill.ok { color: var(--pos); }
+  .ag .k { font-size: 12px; color: var(--text-3); }
+  .ag .v { font-size: 14px; line-height: 20px; margin-top: 2px; }
+  .ag ul { list-style: none; margin: 4px 0 0; padding: 0; font-size: 13px; line-height: 18px; color: var(--text-2); }
+  .ag li { position: relative; padding-left: 16px; margin-top: 4px; }
+  .ag li::before { content: ""; position: absolute; left: 2px; top: 5px; width: 6px; height: 4px; border-left: 1.5px solid var(--pos); border-bottom: 1.5px solid var(--pos); transform: rotate(-45deg); }
+  .ag .open { margin-top: auto; font-size: 13px; color: var(--text-2); }
+  .dots { display: flex; justify-content: center; gap: 6px; padding: 8px 0 0; }
+  .dots i { width: 6px; height: 6px; border-radius: 3px; background: var(--raised); transition: width 200ms var(--ease), background-color 200ms var(--ease); }
+  .dots i.on { width: 16px; background: var(--text-2); }
+  .need-list { list-style: none; margin: 0 16px; padding: 0; border-radius: 16px; border: 1px solid var(--hair); background: var(--card); }
+  .need-list li + li { border-top: 1px solid var(--hair); }
+  .need-list button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 16px; border: 0; background: none; text-align: left; font-size: 14px; line-height: 20px; border-radius: 16px; transition: background-color 160ms var(--ease); }
+  .need-list button:hover { background: var(--raised); }
+  .need-list .mz { width: 28px; height: 28px; flex: 0 0 28px; }
+  .need-list small { display: block; font-size: 12px; color: var(--text-3); }
+  .need-list .chev { margin-left: auto; flex: 0 0 16px; width: 16px; height: 16px; stroke: var(--text-3); stroke-width: 1.5; fill: none; }
+  .cashmini { margin: 0 16px 24px; width: calc(100% - 32px); display: flex; justify-content: space-between; align-items: center; padding: 16px; border-radius: 16px; border: 1px solid var(--hair); background: var(--card); text-align: left; transition: border-color 160ms var(--ease), box-shadow 180ms var(--ease); }
+  .cashmini:hover { border-color: var(--hair-2); box-shadow: 0 10px 24px rgba(0,0,0,0.5); }
+  .cashmini .k { font-size: 13px; color: var(--text-3); } .cashmini .v { font-size: 22px; font-weight: 500; margin-top: 2px; }
+
   /* ---------- responsive ---------- */
   .side, .note { display: none; }
   .stage { grid-template-columns: auto; }
@@ -253,7 +367,7 @@
 <main class="stage">
   <aside class="side" aria-label="Demo flow">
     <div class="name">MANI</div>
-    <p class="line">A cash forecast for Indian B2B owners that remembers how buyers really pay</p>
+    <p class="line">A CFO for founders who cannot hire one yet</p>
     <ol class="flow" id="flow"></ol>
     <div class="side-foot">
       <button type="button" id="restart">Restart</button>
@@ -265,6 +379,7 @@
   <div class="device" id="device">
     <div class="phone" id="phone">
       <div class="island" aria-hidden="true"></div>
+      <div class="loader" id="loader" aria-live="polite"><div class="crew2" id="loaderCrew" aria-hidden="true"></div><p id="loaderText">Setting up</p></div>
       <div class="status" aria-hidden="true"><span>9:41</span><span class="ic"><i style="width:16px"></i><i style="width:24px"></i></span></div>
 
       <!-- 1 welcome -->
@@ -276,24 +391,62 @@
           <p class="pitch">Tells you when cash will run short, and remembers why</p>
         </div>
         <div class="actions">
-          <button class="primary" type="button" data-go="agents">Sign in</button>
-          <button class="secondary" type="button" data-go="agents">Use sample books</button>
+          <button class="primary" type="button" data-go="onb">Get started</button>
+          <button class="secondary" type="button" id="skipToHome">Use sample books</button>
         </div>
       </section>
 
-      <!-- 2 agents -->
-      <section class="screen" id="s-agents" aria-label="Your agents">
-        <div class="nav"><button class="icon-btn" type="button" data-back aria-label="Back"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button></div>
-        <div class="head"><div class="title">Meet your team</div><div class="sub">Each one watches one thing</div></div>
-        <div class="hero"><div class="bigwire" aria-hidden="true"></div><div id="bigBot" aria-hidden="true"></div></div>
-        <div class="who" id="who" aria-live="polite"><b id="whoName"></b><p class="sub" id="whoDesc"></p></div>
-        <div class="pager" id="pager" role="tablist" aria-label="Agents"></div>
-        <div class="actions"><button class="primary" type="button" data-go="today">Continue</button></div>
+      <!-- onboarding: 11 questions -->
+      <section class="screen" id="s-onb" aria-label="Set up MANI">
+        <div class="nav"><button class="icon-btn" type="button" id="onbBack" aria-label="Back"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><div class="prog" id="prog" aria-hidden="true"></div><span class="count" id="onbCount"></span></div>
+        <div class="buddy"><svg class="mz" id="buddy" viewBox="-10 -10 120 120" aria-hidden="true"></svg><div class="say" id="say" aria-live="polite"></div></div>
+        <div class="scroll"><div class="q" id="q"></div></div>
+        <div class="actions"><button class="primary" type="button" id="onbNext">Continue</button></div>
+      </section>
+
+      <!-- connect tools -->
+      <section class="screen" id="s-connect" aria-label="Connect your tools">
+        <div class="nav"><button class="icon-btn" type="button" data-back aria-label="Back"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><div class="title">Connect your tools</div></div>
+        <div class="sub pad-x">One tap each. Read-only, and you can disconnect any time</div>
+        <div class="search"><input id="connSearch" type="search" placeholder="Search 56 tools" aria-label="Search tools" autocomplete="off"></div>
+        <div class="cats" id="cats" role="group" aria-label="Categories"></div>
+        <div class="scroll"><div class="tiles" id="tiles"></div></div>
+        <div class="actions"><div class="conn-count" id="connCount" aria-live="polite"></div><button class="primary" type="button" data-go="org" id="connNext">Continue</button></div>
+      </section>
+
+      <!-- org and roles -->
+      <section class="screen" id="s-org" aria-label="Your organisation">
+        <div class="nav"><button class="icon-btn" type="button" data-back aria-label="Back"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><div class="title">Your organisation</div></div>
+        <div class="scroll">
+          <div class="lbl2" style="margin-top:4px">Organisation name</div>
+          <div class="field"><input id="orgName" type="text" aria-label="Organisation name" style="font-size:16px;height:48px"></div>
+          <div class="lbl2">Invite link</div>
+          <div class="invite"><code id="invLink"></code><button class="ghost-btn" type="button" id="copyInv" style="height:36px">Copy</button></div>
+          <div class="lbl2">Invite by email</div>
+          <form class="inline-inv" id="invForm"><input id="invEmail" type="email" placeholder="name@company.com" aria-label="Email to invite" autocomplete="off"><button class="primary" type="submit">Invite</button></form>
+          <div class="lbl2">People and what they can see</div>
+          <ul class="people" id="people"></ul>
+          <p class="tag-note">Roles set the defaults. Tap a tag to give or take away access to that part of your books</p>
+        </div>
+        <div class="actions"><button class="primary" type="button" id="finishSetup">Finish setup</button></div>
+      </section>
+
+      <!-- home: all agents -->
+      <section class="screen" id="s-home" aria-label="Home">
+        <div class="nav"><div class="ini" id="homeIni"></div><div><div class="title" style="font-size:20px;line-height:24px">Your team</div><div class="orgname" id="homeOrg"></div></div><span class="date" style="margin-left:auto;font-size:12px;color:var(--text-3)">17 Dec</span></div>
+        <div class="scroll">
+          <div class="agents" id="agents"></div>
+          <div class="dots" id="agDots" aria-hidden="true"></div>
+          <div class="lbl2" style="margin-top:24px">Needs you</div>
+          <ul class="need-list" id="needList"></ul>
+          <div class="lbl2" style="margin-top:24px">Cash</div>
+          <button class="cashmini" type="button" data-go="today"><span><span class="k">Lowest in the next 30 days</span><span class="v neg" style="display:block">-₹1.0L on Day 25</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;stroke:var(--text-3);stroke-width:1.5;fill:none"><path d="m9 5 7 7-7 7"/></svg></button>
+        </div>
       </section>
 
       <!-- 3 today -->
       <section class="screen" id="s-today" aria-label="Today">
-        <div class="nav"><div class="title">Today</div><span class="date">17 Dec</span></div>
+        <div class="nav"><button class="icon-btn" type="button" data-back aria-label="Back"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><div class="title">Today</div><span class="date">17 Dec</span></div>
         <div class="scroll">
           <div class="seg tap" role="group" aria-label="Forecast source">
             <button type="button" aria-pressed="false" data-mem="0">Books only</button>
@@ -424,7 +577,7 @@
             <li class="keep"><b>Nov 2026</b>Five Apex invoices with a GRN cleared on Day 10. <s>Apex is always 18 days late</s> replaced, history kept</li>
           </ul>
         </div>
-        <div class="actions"><button class="primary" type="button" data-go="today">Back to today</button></div>
+        <div class="actions"><button class="primary" type="button" data-go="home">Back to home</button></div>
       </section>
     </div>
   </div>
@@ -511,24 +664,6 @@
   document.getElementById('crew').innerHTML = [['collect', 44], ['cash', 56], ['decide', 48], ['memory', 42], ['ca', 46]]
     .map(([id, sz]) => mascot(A[id]).replace('<svg ', `<svg width="${sz}" height="${sz}" `)).join('');
 
-  let cur = 0;
-  const pager = document.getElementById('pager');
-  pager.innerHTML = AGENTS.map((a, i) => `<button type="button" role="tab" aria-label="${a.name}" data-i="${i}">${mascot(a)}</button>`).join('');
-  function showAgent(i, anim = true) {
-    cur = (i + AGENTS.length) % AGENTS.length;
-    const a = AGENTS[cur], bot = document.getElementById('bigBot'), who = document.getElementById('who');
-    const apply = () => {
-      bot.innerHTML = mascot(a);
-      document.getElementById('whoName').textContent = a.name;
-      document.getElementById('whoDesc').textContent = a.desc;
-      pager.querySelectorAll('button').forEach((b, k) => b.setAttribute('aria-selected', String(k === cur)));
-      bot.classList.remove('out'); who.classList.remove('out');
-    };
-    if (!anim) return apply();
-    bot.classList.add('out'); who.classList.add('out'); setTimeout(apply, 180);
-  }
-  pager.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) showAgent(+b.dataset.i); });
-  showAgent(0, false);
 
   const w3 = makeWire(document.getElementById('w3'), {
     w: 284, h: 188, pad: 12, top: 32, ticks: true,
@@ -598,15 +733,268 @@
       <dt>Check on</dt><dd>Day 30, when Apex pays</dd>`;
   }
 
+
+  // ---------- mascot with moods: idle, happy, sad, load ----------
+  function mzInner(a) {
+    return `<g class="bd"><path d="${SHAPES[a.shape]}" fill="${a.color}"/>
+      <g class="ey"><rect class="eye" x="36" y="38" width="8" height="22" rx="4"/><rect class="eye" x="56" y="38" width="8" height="22" rx="4"/></g>
+      <g class="eh"><path d="M33 52 q7 -11 14 0"/><path d="M53 52 q7 -11 14 0"/></g></g>`;
+  }
+  const mz = (a, mood = '', size) => `<svg class="mz ${mood}" viewBox="-10 -10 120 120" aria-hidden="true"${size ? ` width="${size}" height="${size}"` : ''}>${mzInner(a)}</svg>`;
+  function setMood(svg, a, mood) { if (a) svg.innerHTML = mzInner(a); svg.setAttribute('class', 'mz ' + (mood || '')); }
+
+  // loading overlay with the whole crew
+  const loader = document.getElementById('loader');
+  document.getElementById('loaderCrew').innerHTML = AGENTS.map((a) => mz(a, 'load', 44)).join('');
+  function loading(text, ms, then) {
+    document.getElementById('loaderText').textContent = text;
+    loader.classList.add('on');
+    setTimeout(() => { then(); setTimeout(() => loader.classList.remove('on'), 60); }, reduced ? 200 : ms);
+  }
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ---------- scroll wheel picker ----------
+  function makeWheel(host, values, fmt, start, onChange) {
+    host.innerHTML = `<div class="wheel"><div class="wheel-band"></div><div class="wheel-list" tabindex="0" role="listbox"></div></div><div class="wheel-hint">Scroll or use the arrow keys</div>`;
+    const list = host.querySelector('.wheel-list');
+    list.innerHTML = values.map((v, i) => `<div class="wheel-item" role="option" data-i="${i}">${fmt(v)}</div>`).join('');
+    const items = [...list.children];
+    let idx = -1, raf = 0;
+    const paint = () => {
+      raf = 0;
+      const mid = list.scrollTop + list.clientHeight / 2;
+      items.forEach((el) => {
+        const d = (el.offsetTop + 20 - mid) / 40, ad = Math.min(Math.abs(d), 3);
+        el.style.transform = `rotateX(${-d * 18}deg) scale(${1 - ad * 0.06})`;
+        el.style.opacity = String(1 - ad * 0.26);
+      });
+      const i = Math.max(0, Math.min(values.length - 1, Math.round(list.scrollTop / 40)));
+      if (i !== idx) {
+        idx = i;
+        items.forEach((el, k) => { el.classList.toggle('on', k === i); el.setAttribute('aria-selected', String(k === i)); });
+        list.setAttribute('aria-label', fmt(values[i]));
+        onChange(values[i]);
+      }
+    };
+    list.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(paint); }, { passive: true });
+    list.addEventListener('click', (e) => { const it = e.target.closest('.wheel-item'); if (it) list.scrollTo({ top: +it.dataset.i * 40, behavior: 'smooth' }); });
+    list.addEventListener('keydown', (e) => {
+      const k = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (!k) return;
+      e.preventDefault(); list.scrollTo({ top: Math.max(0, Math.min(values.length - 1, idx + k)) * 40, behavior: 'smooth' });
+    });
+    list.scrollTop = start * 40; paint();
+    return list;
+  }
+
+  // ---------- onboarding ----------
+  const ans = { name: 'Riya', company: 'Vardhan Precision', sell: 'Hardware', stage: 'Seed', team: 18, cash: 6.5, spend: 6, revenue: 5, pays: 'In 30 days', floor: 1.5, worries: ['Running out of cash', 'Late payments'] };
+  const lakh = (v) => '₹' + (v % 1 ? v.toFixed(1) : v) + 'L';
+  const range = (a, b, st = 1) => Array.from({ length: Math.round((b - a) / st) + 1 }, (_, i) => +(a + i * st).toFixed(2));
+  const CASHV = [1, 2, 3, 4, 5, 6.5, 8, 10, 12, 15, 20, 25, 30, 40, 50, 75, 100];
+  const SPENDV = [0.5, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 7, 8, 10, 12, 15, 20];
+  const REVV = [0, 0.5, 1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20];
+  function runway() {
+    const net = ans.spend - ans.revenue;
+    if (net <= 0) return { mood: 'happy', text: `You earn more than you spend. Nice` };
+    const m = ans.cash / net;
+    const t = m >= 24 ? 'over 2 years' : `about ${m < 1 ? 'less than a month' : Math.round(m) + ' month' + (Math.round(m) === 1 ? '' : 's')}`;
+    if (m < 3) return { mood: 'sad', text: `That's ${t} of runway. Let's be careful` };
+    if (m < 9) return { mood: '', text: `That's ${t} of runway. I'll keep an eye on it` };
+    return { mood: 'happy', text: `That's ${t} of runway. Good cushion` };
+  }
+  const STEPS = [
+    { key: 'name', type: 'text', q: 'What should I call you?', help: 'Just your first name', react: () => ({ mood: 'happy', text: `Hi ${ans.name || 'there'}. I'm Cash Watch` }) },
+    { key: 'company', type: 'text', q: "What's your company called?", help: 'This becomes your organisation in MANI', react: () => ({ mood: '', text: `${ans.company || 'Your company'}. Got it` }) },
+    { key: 'sell', type: 'one', q: 'What do you sell?', options: ['Software', 'Hardware', 'Services', 'Marketplace', 'D2C brand'], react: () => ({ mood: '', text: ans.sell === 'Hardware' ? 'Hardware means stock. I watch stock orders closely' : 'Noted. I will tune the forecast for it' }) },
+    { key: 'stage', type: 'wheel', q: 'Where is the company today?', values: ['Just an idea', 'Pre-seed', 'Seed', 'Series A', 'Series B or later', 'Bootstrapped'], fmt: (v) => v, react: () => ({ mood: '', text: `${ans.stage}. Every rupee counts here` }) },
+    { key: 'team', type: 'wheel', q: 'How many people are on payroll?', values: range(1, 60), fmt: (v) => v + (v === 1 ? ' person' : ' people'), react: () => ({ mood: ans.team > 40 ? 'sad' : '', text: ans.team > 40 ? 'Big payroll. I will guard payday first' : `Payroll for ${ans.team}. I never let it slip` }) },
+    { key: 'cash', type: 'wheel', q: 'How much cash is in the bank?', help: 'A rough number is fine. Connecting your bank fixes it later', values: CASHV, fmt: lakh, react: runway },
+    { key: 'spend', type: 'wheel', q: 'What do you spend in a month?', help: 'Salaries, rent, tools, everything', values: SPENDV, fmt: lakh, react: runway },
+    { key: 'revenue', type: 'wheel', q: 'What comes in each month?', help: 'Money actually received, not invoiced', values: REVV, fmt: lakh, react: runway },
+    { key: 'pays', type: 'one', q: 'How do customers usually pay?', options: ['Upfront', 'In 30 days', 'In 60 days', 'It varies'], react: () => (ans.pays === 'Upfront' ? { mood: 'happy', text: 'Upfront is the best kind of customer' } : ans.pays === 'In 30 days' ? { mood: '', text: 'I will learn who actually pays on time' } : { mood: 'sad', text: 'Late payers hurt. I will remember every one' }) },
+    { key: 'floor', type: 'wheel', q: 'Cash you never want to go below?', help: 'I warn you before you get close', values: [0.5, 1, 1.5, 2, 2.5, 3, 4, 5], fmt: lakh, react: () => ({ mood: '', text: `I will warn you before ${lakh(ans.floor)}` }) },
+    { key: 'worries', type: 'many', q: 'What keeps you up at night?', help: 'Pick as many as you like', options: ['Running out of cash', 'Late payments', 'Hiring', 'Fundraising', 'GST and taxes', 'Big purchases'], react: () => (ans.worries.length ? { mood: 'happy', text: `I'll start with ${ans.worries[0].toLowerCase()}` } : { mood: '', text: 'Pick at least one so I know where to start' }) },
+  ];
+  let step = 0;
+  const qEl = document.getElementById('q'), sayEl = document.getElementById('say'), buddy = document.getElementById('buddy');
+  const prog = document.getElementById('prog');
+  prog.innerHTML = STEPS.map(() => '<i></i>').join('');
+  setMood(buddy, A.cash, '');
+  let lastMood = null, lastText = '';
+  function react() {
+    const r = STEPS[step].react();
+    if (r.mood !== lastMood) { setMood(buddy, null, r.mood); lastMood = r.mood; }
+    if (r.text !== lastText) { sayEl.textContent = r.text; lastText = r.text; }
+  }
+  function renderStep(dir = 1) {
+    const st = STEPS[step];
+    const draw = () => {
+      let area = '';
+      if (st.type === 'text') area = `<div class="field"><input id="qInput" type="text" value="${ans[st.key]}" aria-label="${st.q}" autocomplete="off"></div>`;
+      if (st.type === 'one' || st.type === 'many') area = `<div class="chips" role="group" aria-label="${st.q}">${st.options.map((o) => `<button type="button" class="chip" aria-pressed="${st.type === 'one' ? ans[st.key] === o : ans[st.key].includes(o)}">${o}</button>`).join('')}</div>`;
+      if (st.type === 'wheel') area = '<div id="qWheel"></div>';
+      qEl.innerHTML = `<h2>${st.q}</h2>${st.help ? `<p class="help">${st.help}</p>` : ''}<div class="area">${area}</div>`;
+      if (st.type === 'text') { const inp = qEl.querySelector('#qInput'); inp.addEventListener('input', () => { ans[st.key] = inp.value.trim(); react(); }); }
+      if (st.type === 'one' || st.type === 'many') {
+        qEl.querySelector('.chips').addEventListener('click', (e) => {
+          const b = e.target.closest('.chip'); if (!b) return;
+          if (st.type === 'one') { ans[st.key] = b.textContent; qEl.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', String(c === b))); }
+          else { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', String(on)); ans[st.key] = [...qEl.querySelectorAll('.chip[aria-pressed="true"]')].map((c) => c.textContent); }
+          react();
+        });
+      }
+      if (st.type === 'wheel') makeWheel(qEl.querySelector('#qWheel'), st.values, st.fmt, Math.max(0, st.values.indexOf(ans[st.key])), (v) => { ans[st.key] = v; react(); });
+      prog.querySelectorAll('i').forEach((i, k) => i.classList.toggle('on', k <= step));
+      document.getElementById('onbCount').textContent = `${step + 1}/${STEPS.length}`;
+      document.getElementById('onbNext').textContent = step === STEPS.length - 1 ? 'Finish' : 'Continue';
+      react();
+      qEl.classList.remove('out'); qEl.classList.add(dir > 0 ? 'in' : 'out'); void qEl.offsetWidth; qEl.classList.remove('in', 'out');
+    };
+    if (reduced || !qEl.innerHTML) return draw();
+    qEl.classList.add(dir > 0 ? 'out' : 'in'); setTimeout(draw, 160);
+  }
+  document.getElementById('onbNext').addEventListener('click', () => {
+    if (step < STEPS.length - 1) { step++; renderStep(1); return; }
+    setMood(buddy, null, 'load'); lastMood = 'load';
+    loading(`Setting up ${ans.company || 'your company'}`, 1400, () => { applyAnswers(); go('connect'); });
+  });
+  document.getElementById('onbBack').addEventListener('click', () => { if (step > 0) { step--; renderStep(-1); } else back(); });
+
+  // ---------- connectors ----------
+  const TOOLS = [
+    ['Slack', 'Chat'], ['Zoom', 'Chat'], ['Google Workspace', 'Chat'], ['Microsoft Teams', 'Chat'], ['Gmail', 'Chat'], ['Outlook', 'Chat'], ['WhatsApp Business', 'Chat'], ['Notion', 'Chat'],
+    ['HDFC Bank', 'Bank'], ['ICICI Bank', 'Bank'], ['Axis Bank', 'Bank'], ['Kotak Bank', 'Bank'], ['SBI', 'Bank'], ['Yes Bank', 'Bank'], ['RazorpayX', 'Bank'], ['Mercury', 'Bank'], ['Wise', 'Bank'],
+    ['Tally', 'Books'], ['Zoho Books', 'Books'], ['QuickBooks', 'Books'], ['Xero', 'Books'], ['ClearTax', 'Books'], ['GST Portal', 'Books'], ['Google Sheets', 'Books'], ['Excel', 'Books'], ['FreshBooks', 'Books'],
+    ['Razorpay', 'Payments'], ['Stripe', 'Payments'], ['Cashfree', 'Payments'], ['PayU', 'Payments'], ['Paytm Business', 'Payments'], ['PhonePe Business', 'Payments'], ['PayPal', 'Payments'], ['Chargebee', 'Payments'],
+    ['Keka', 'Payroll'], ['Darwinbox', 'Payroll'], ['greytHR', 'Payroll'], ['Deel', 'Payroll'], ['Rippling', 'Payroll'], ['Gusto', 'Payroll'], ['RazorpayX Payroll', 'Payroll'],
+    ['HubSpot', 'Sales'], ['Salesforce', 'Sales'], ['Zoho CRM', 'Sales'], ['Pipedrive', 'Sales'], ['Shopify', 'Sales'], ['Amazon Seller', 'Sales'], ['Flipkart Seller', 'Sales'], ['WooCommerce', 'Sales'],
+    ['AWS', 'Cloud'], ['Google Cloud', 'Cloud'], ['Azure', 'Cloud'], ['GitHub', 'Cloud'], ['Jira', 'Cloud'], ['Linear', 'Cloud'], ['Vercel', 'Cloud'],
+  ];
+  const CATS = ['Popular', 'Bank', 'Books', 'Payments', 'Payroll', 'Chat', 'Sales', 'Cloud'];
+  const POPULAR = ['Slack', 'Zoom', 'Google Workspace', 'HDFC Bank', 'Tally', 'Zoho Books', 'Razorpay', 'Keka', 'GST Portal', 'Stripe', 'HubSpot', 'AWS'];
+  const connState = {}; // name -> 'busy' | 'done'
+  let cat = 'Popular', query = '';
+  const hue = (n) => [...n].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
+  const initials = (n) => n.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+  const tilesEl = document.getElementById('tiles');
+  document.getElementById('connSearch').placeholder = `Search ${TOOLS.length} tools`;
+  function renderTiles() {
+    const qq = query.toLowerCase();
+    const list = TOOLS.filter(([n, c]) => (qq ? n.toLowerCase().includes(qq) : cat === 'Popular' ? POPULAR.includes(n) : c === cat));
+    tilesEl.innerHTML = list.length ? list.map(([n]) => {
+      const st = connState[n];
+      return `<button type="button" class="tile ${st || ''}" data-tool="${n}" aria-label="${st === 'done' ? 'Connected: ' : 'Connect '}${n}"><span class="mono" style="background:hsl(${hue(n)} 32% 32%)">${initials(n)}</span><span class="nm">${n}</span><span class="st">${st === 'done' ? 'Synced' : st === 'busy' ? 'Connecting' : 'Connect'}</span></button>`;
+    }).join('') : `<div class="empty" style="grid-column:1/-1">No tool called "${query}" yet. We add new ones every week</div>`;
+    const n = Object.values(connState).filter((v) => v === 'done').length;
+    document.getElementById('connCount').textContent = n ? `${n} connected · importing your history` : 'Connect at least your bank and books';
+    document.getElementById('connNext').textContent = n ? `Continue with ${n} tool${n === 1 ? '' : 's'}` : 'Skip for now';
+  }
+  document.getElementById('cats').innerHTML = CATS.map((c) => `<button type="button" class="chip" aria-pressed="${c === cat}" data-cat="${c}">${c}</button>`).join('');
+  document.getElementById('cats').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-cat]'); if (!b) return;
+    cat = b.dataset.cat; query = ''; document.getElementById('connSearch').value = '';
+    document.querySelectorAll('#cats .chip').forEach((c) => c.setAttribute('aria-pressed', String(c === b))); renderTiles();
+  });
+  document.getElementById('connSearch').addEventListener('input', (e) => { query = e.target.value.trim(); renderTiles(); });
+  tilesEl.addEventListener('click', (e) => {
+    const t = e.target.closest('.tile'); if (!t) return;
+    const n = t.dataset.tool;
+    if (connState[n] === 'busy') return;
+    if (connState[n] === 'done') { delete connState[n]; renderTiles(); return; }
+    connState[n] = 'busy'; renderTiles();
+    setTimeout(() => { connState[n] = 'done'; renderTiles(); }, reduced ? 100 : 1100);
+  });
+  renderTiles();
+
+  // ---------- organisation, invites, roles and access tags ----------
+  const TAGS = ['Cash', 'Bank', 'Invoices', 'Payroll', 'Investors', 'Decisions'];
+  const ROLES = { Owner: TAGS, Admin: TAGS, Finance: ['Cash', 'Bank', 'Invoices', 'Decisions'], Viewer: ['Cash'] };
+  const people = [
+    { name: 'Riya', email: 'you', role: 'Owner', tags: [...TAGS], you: true },
+    { name: 'Arjun Mehta', email: 'arjun@vardhan.in', role: 'Admin', tags: [...TAGS] },
+    { name: 'S. Iyer & Co', email: 'ca@iyerco.in', role: 'Finance', tags: [...ROLES.Finance] },
+  ];
+  const peopleEl = document.getElementById('people');
+  function renderPeople() {
+    peopleEl.innerHTML = people.map((p, i) => `<li class="person" data-i="${i}">
+      <div class="top"><span class="ini">${initials(p.name)}</span>
+        <span class="who2">${p.name}${p.you ? ' (you)' : ''}<small>${p.invited ? '<span class="inv">Invite sent</span> · ' : ''}${p.you ? 'Owner of this organisation' : p.email}</small></span>
+        <select class="role" aria-label="Role for ${p.name}" ${p.you ? 'disabled' : ''}>${Object.keys(ROLES).filter((r) => p.you || r !== 'Owner').map((r) => `<option ${r === p.role ? 'selected' : ''}>${r}</option>`).join('')}${p.role === 'Custom' ? '<option selected>Custom</option>' : ''}</select></div>
+      <div class="tags" role="group" aria-label="What ${p.name} can see">${TAGS.map((t) => `<button type="button" class="tag" aria-pressed="${p.tags.includes(t)}" data-tag="${t}" ${p.you ? 'disabled' : ''}>${t}</button>`).join('')}</div></li>`).join('');
+  }
+  peopleEl.addEventListener('change', (e) => {
+    const sel = e.target.closest('.role'); if (!sel) return;
+    const p = people[+sel.closest('.person').dataset.i]; p.role = sel.value; if (ROLES[p.role]) p.tags = [...ROLES[p.role]]; renderPeople();
+  });
+  peopleEl.addEventListener('click', (e) => {
+    const b = e.target.closest('.tag'); if (!b || b.disabled) return;
+    const p = people[+b.closest('.person').dataset.i], t = b.dataset.tag;
+    p.tags = p.tags.includes(t) ? p.tags.filter((x) => x !== t) : [...p.tags, t];
+    const match = Object.entries(ROLES).find(([r, ts]) => r !== 'Owner' && ts.length === p.tags.length && ts.every((x) => p.tags.includes(x)));
+    p.role = match ? match[0] : 'Custom'; renderPeople();
+  });
+  document.getElementById('invForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const inp = document.getElementById('invEmail'), v = inp.value.trim();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) { inp.focus(); inp.style.borderColor = 'var(--neg)'; setTimeout(() => (inp.style.borderColor = ''), 1200); return; }
+    const nm = v.split('@')[0].replace(/[._-]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+    people.push({ name: nm, email: v, role: 'Viewer', tags: [...ROLES.Viewer], invited: true }); inp.value = ''; renderPeople();
+  });
+  document.getElementById('copyInv').addEventListener('click', async (e) => {
+    const btn = e.currentTarget, text = 'https://' + document.getElementById('invLink').textContent;
+    try { await navigator.clipboard.writeText(text); } catch (err) { /* clipboard blocked: still show feedback */ }
+    btn.textContent = 'Copied'; setTimeout(() => (btn.textContent = 'Copy'), 1400);
+  });
+  const slug = (n) => n.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 18) || 'my-org';
+  function applyAnswers() {
+    people[0].name = ans.name || 'You';
+    const org = document.getElementById('orgName'); org.value = ans.company || 'My company';
+    document.getElementById('invLink').textContent = `mani.app/join/${slug(org.value)}-7f3k`;
+    renderPeople(); paintHome();
+  }
+  document.getElementById('orgName').addEventListener('input', (e) => { document.getElementById('invLink').textContent = `mani.app/join/${slug(e.target.value)}-7f3k`; });
+  document.getElementById('finishSetup').addEventListener('click', () => loading('Your team is getting to work', 1500, () => { paintHome(); go('home'); trail.length = 0; }));
+  document.getElementById('skipToHome').addEventListener('click', () => loading('Opening the sample books', 1100, () => { applyAnswers(); go('home'); trail.length = 0; }));
+
+  // ---------- home: every agent, side by side ----------
+  const WORK = [
+    { a: 'cash', go: 'today', mood: 'sad', st: 'Needs you', cls: 'need', now: 'Cash dips to -₹1.0L on Day 25 if the stock order goes ahead', next: 'Re-check the month after Apex replies', done: ['Read 412 bank lines from HDFC', 'Set your floor at ₹1.5L'] },
+    { a: 'decide', go: 'chat', mood: 'load', st: 'Working', cls: '', now: 'Comparing 3 ways to place the ₹4.0L stock order', next: 'Your pick goes in the decision journal', done: ['Priced buy now, split and wait', 'Checked payroll and GST dates'] },
+    { a: 'collect', go: 'collect', mood: 'load', st: 'Working', cls: '', now: 'Chasing the signed GRN for INV-2026-089', next: 'Draft a call to Apex for your approval', done: ['Kept Zenith ₹85,000 out of cash', 'Metro Mart paid on Day 5'] },
+    { a: 'memory', go: 'memory', mood: 'happy', st: 'All clear', cls: 'ok', now: 'Learning from November', next: 'Check the Apex rule on Day 30', done: ['Replaced an old belief about Apex', 'Saved 23 past decisions'] },
+    { a: 'ca', go: 'ca', mood: '', st: 'Ready', cls: '', now: 'December plan is ready for your CA', next: 'Send it once you pick the stock plan', done: ['November plan signed off', 'Shared books with S. Iyer & Co'] },
+  ];
+  const agentsEl = document.getElementById('agents'), dotsEl = document.getElementById('agDots');
+  agentsEl.innerHTML = WORK.map((w) => `<button type="button" class="ag" data-go="${w.go}">
+      <span class="hd">${mz(A[w.a], w.mood)}<span><b>${A[w.a].name}</b><span class="st-pill ${w.cls}">${w.st}</span></span></span>
+      <span><span class="k">Doing now</span><span class="v" style="display:block">${w.now}</span></span>
+      <span><span class="k">Next</span><span class="v" style="display:block;color:var(--text-2)">${w.next}</span></span>
+      <span><span class="k">Done</span><ul>${w.done.map((d) => `<li>${d}</li>`).join('')}</ul></span>
+      <span class="open">Open ${A[w.a].name}</span></button>`).join('');
+  dotsEl.innerHTML = WORK.map(() => '<i></i>').join('');
+  const paintDots = () => { const i = Math.round(agentsEl.scrollLeft / 268); dotsEl.querySelectorAll('i').forEach((d, k) => d.classList.toggle('on', k === Math.min(i, WORK.length - 1))); };
+  agentsEl.addEventListener('scroll', () => requestAnimationFrame(paintDots), { passive: true }); paintDots();
+  document.getElementById('needList').innerHTML = [
+    { a: 'decide', go: 'chat', t: 'Decide the ₹4.0L stock order', s: 'Buying now leaves you ₹1.0L short' },
+    { a: 'collect', go: 'collect', t: 'Approve a call to Apex Retail', s: 'Ask for the signed GRN' },
+    { a: 'ca', go: 'ca', t: 'Send the December plan to your CA', s: '3 items to review' },
+  ].map((n) => `<li><button type="button" data-go="${n.go}">${mz(A[n.a])}<span>${n.t}<small>${n.s}</small></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></li>`).join('');
+  function paintHome() {
+    document.getElementById('homeIni').textContent = initials(ans.name || 'You');
+    document.getElementById('homeOrg').textContent = document.getElementById('orgName').value || ans.company;
+  }
+  applyAnswers();
+
   // ---------- prototype navigation ----------
-  const ORDER_S = ['welcome', 'agents', 'today', 'chat', 'journal'];
-  const NAMES = { welcome: 'Welcome', agents: 'Meet the team', today: 'Today', chat: 'Decide the order', journal: 'Decision journal', collect: 'Collections', memory: 'Memory', ca: 'CA Review' };
+  const ORDER_S = ['welcome', 'onb', 'connect', 'org', 'home', 'today', 'chat', 'journal'];
+  const NAMES = { welcome: 'Welcome', onb: 'Set up', connect: 'Connect tools', org: 'Organisation', home: 'Home', today: 'Today', chat: 'Decide the order', journal: 'Decision journal', collect: 'Collections', memory: 'Memory', ca: 'CA Review' };
   const flow = document.getElementById('flow');
   flow.innerHTML = ORDER_S.map((s, i) => `<li><button type="button" data-jump="${s}"><span class="n">${i + 1}</span>${NAMES[s]}</button></li>`).join('');
   let now = null; const trail = [];
   function show(next, dir) {
     if (next === now || !NAMES[next]) return;
     if (next === 'journal') fillJournal();
+    if (next === 'onb' && !qEl.innerHTML) renderStep(1);
     const a = now && document.getElementById('s-' + now), b = document.getElementById('s-' + next);
     const fwd = dir ? dir > 0 : ORDER_S.indexOf(next) > ORDER_S.indexOf(now);
     b.classList.remove('to-left', 'to-right', 'from-left', 'from-right');
@@ -626,7 +1014,7 @@
     draft.hidden = true; draftBtn.hidden = false; document.getElementById('draftActions').hidden = false; document.getElementById('callDone').hidden = true;
     const sc = document.getElementById('sendCa'); sc.disabled = false; sc.textContent = 'Send to my CA';
     const st = document.getElementById('decStatus'); st.textContent = 'Not sent'; st.className = 'pill-s';
-    setMemory(true); showAgent(0, false); show('welcome', -1);
+    location.reload();
   }
   const phone = document.getElementById('phone');
   phone.addEventListener('click', (e) => {
@@ -636,7 +1024,7 @@
   });
   flow.addEventListener('click', (e) => { const b = e.target.closest('[data-jump]'); if (!b) return; trail.length = 0; show(b.dataset.jump); });
   document.getElementById('restart').addEventListener('click', restart);
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && now !== 'welcome') back(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !['welcome', 'home'].includes(now) && !e.target.closest('input')) back(); });
 
   // fit the device to the window height
   const device = document.getElementById('device');
