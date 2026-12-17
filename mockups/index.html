@@ -8,13 +8,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="ArthaMind">
-<title>ArthaMind · Demo</title>
-<meta name="description" content="ArthaMind click-through demo. A cash forecast for Indian B2B owners that remembers how buyers really pay.">
+<meta name="apple-mobile-web-app-title" content="MANI">
+<title>MANI · Demo</title>
+<meta name="description" content="MANI click-through demo. A cash forecast for Indian B2B owners that remembers how buyers really pay.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22%3E%3Crect x=%222%22 y=%224%22 width=%2236%22 height=%2232%22 rx=%2212%22 fill=%22%234cc38a%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   /* Graphite ramp (unslop tokens). One accent: the off-white primary button. */
   :root {
@@ -38,11 +38,11 @@
     --a-violet: #8f7be8;
     --a-blue: #5591ee;
     --ease: cubic-bezier(0.22, 1, 0.36, 1);
-    --mono: "JetBrains Mono", ui-monospace, monospace;
+    --mono: "Geist", system-ui, sans-serif;
   }
   * { box-sizing: border-box; scrollbar-width: none; }
   *::-webkit-scrollbar { display: none; }
-  html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; touch-action: manipulation; -webkit-text-size-adjust: 100%; background: var(--deep); color: var(--text); font-family: "DM Sans", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; touch-action: manipulation; -webkit-text-size-adjust: 100%; background: var(--deep); color: var(--text); font-family: "Geist", system-ui, sans-serif; -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; }
   button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   button:active { transform: scale(0.98); }
   :focus-visible { outline: 2px solid var(--text-2); outline-offset: 2px; }
@@ -88,7 +88,11 @@
   .nav { display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 16px; }
   .icon-btn { width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--hair); background: var(--card); display: grid; place-items: center; }
   .icon-btn svg { width: 16px; height: 16px; stroke: var(--text-2); stroke-width: 1.5; fill: none; }
-  .primary { height: 48px; border: 0; border-radius: 12px; background: var(--text); color: #141415; font-size: 15px; font-weight: 500; box-shadow: inset 0 -1px 0 rgba(0,0,0,0.12); }
+  .primary { height: 48px; border: 0; border-radius: 12px; background: var(--text); color: #141415; font-size: 15px; font-weight: 500; box-shadow: inset 0 -1px 0 rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.3); transition: background-color 180ms var(--ease), box-shadow 180ms var(--ease), transform 120ms var(--ease); }
+  .primary:hover { background: #ffffff; box-shadow: inset 0 -1px 0 rgba(0,0,0,0.12), 0 8px 24px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.10); }
+  .secondary { transition: color 160ms var(--ease); } .secondary:hover { color: var(--text); }
+  .icon-btn, .pager button, .opt, .seg { transition: background-color 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease); }
+  .icon-btn:hover, .pager button:hover, .opt:hover { border-color: var(--hair-2); box-shadow: 0 6px 18px rgba(0,0,0,0.45); }
   .secondary { height: 44px; border: 0; background: none; color: var(--text-2); font-size: 14px; }
   .actions { display: flex; flex-direction: column; gap: 4px; padding: 16px 20px 28px; }
   .title { font-size: 24px; line-height: 32px; font-weight: 500; }
@@ -110,11 +114,13 @@
 
   /* 1 welcome */
   #s-welcome .intro { padding: 32px 24px 0; }
-  #s-welcome .brand { font-size: 15px; font-weight: 500; color: var(--text-2); }
+  #s-welcome .brand { font-size: 16px; font-weight: 600; letter-spacing: 0.06em; color: var(--text); }
+  #s-welcome .brand small { margin-left: 8px; font-size: 13px; font-weight: 400; letter-spacing: 0; color: var(--text-3); }
   #s-welcome h1 { margin: 16px 0 0; font-size: 34px; line-height: 38px; font-weight: 500; letter-spacing: -0.02em; }
   #s-welcome h1 span { color: var(--text-3); }
   #s-welcome .intro p { margin: 12px 0 0; max-width: 260px; }
-  #s-welcome .wirebox { flex: 1; display: flex; align-items: flex-end; }
+  #s-welcome .wirebox { flex: 1; display: flex; align-items: center; }
+  #s-welcome .wirebox svg { width: 100%; height: auto; }
 
   /* 2 agents */
   #s-agents .head { padding: 4px 24px 0; }
@@ -161,11 +167,10 @@
   .msg.me { align-self: flex-end; max-width: 76%; border: 0; border-radius: 16px 16px 4px 16px; background: var(--raised); }
   .msg .src { display: block; margin-top: 8px; font-family: var(--mono); font-size: 11px; line-height: 16px; color: var(--text-3); }
   .opts { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
-  .opt { display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--hair-2); background: none; font-size: 14px; text-align: left; transition: background-color 160ms var(--ease), border-color 160ms var(--ease); }
+  .opt { display: flex; align-items: center; gap: 12px; height: 48px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--hair-2); background: none; font-size: 14px; text-align: left; transition: background-color 160ms var(--ease), border-color 160ms var(--ease); }
   .opt:hover { background: var(--card); }
   .opt[aria-pressed="true"] { background: var(--raised); border-color: var(--text-3); }
-  .opt .k { font-family: var(--mono); font-size: 12px; color: var(--text-3); width: 12px; }
-  .opt .r { margin-left: auto; font-family: var(--mono); font-size: 12px; }
+  .opt .r { margin-left: auto; font-size: 14px; font-weight: 500; }
   .typing { display: inline-flex; gap: 4px; } .typing i { width: 6px; height: 6px; border-radius: 50%; background: var(--text-3); animation: dot 1s infinite; }
   .typing i:nth-child(2) { animation-delay: .15s; } .typing i:nth-child(3) { animation-delay: .3s; }
   @keyframes dot { 50% { opacity: .25; } }
@@ -207,7 +212,7 @@
 <body>
 <main class="stage">
   <aside class="side" aria-label="Demo flow">
-    <div class="name">ArthaMind</div>
+    <div class="name">MANI</div>
     <p class="line">A cash forecast for Indian B2B owners that remembers how buyers really pay</p>
     <ol class="flow" id="flow"></ol>
     <div class="side-foot">
@@ -225,7 +230,7 @@
       <!-- 1 welcome -->
       <section class="screen" id="s-welcome" aria-label="Welcome">
         <div class="intro">
-          <div class="brand">ArthaMind</div>
+          <div class="brand">MANI<small>money, in Tamil</small></div>
           <h1>Five helpers <span>on one cash line</span></h1>
           <p class="sub">They watch your next 30 days and remember how your last decisions went</p>
         </div>
@@ -281,7 +286,7 @@
           </div>
         </div>
         <div class="chat-foot" id="chatFoot">
-          <div class="ask">Ask ArthaMind</div>
+          <div class="ask">Ask MANI</div>
           <button class="primary" type="button" data-go="journal">Save to decision journal</button>
         </div>
       </section>
@@ -434,7 +439,7 @@
   const R = { now: lowest(balances(true, 'now')), split: lowest(balances(true, 'split')), defer: lowest(balances(true, 'defer')) };
   const OPTS = [{ k: 'A', id: 'now', text: 'Buy it all now' }, { k: 'B', id: 'split', text: 'Split it, 2 now and 2 later' }, { k: 'C', id: 'defer', text: 'Wait for Apex to pay' }];
   const optsEl = document.getElementById('opts');
-  optsEl.innerHTML = OPTS.map((o) => `<button type="button" class="opt" aria-pressed="false" data-id="${o.id}"><span class="k">${o.k}</span>${o.text}<span class="r ${tone(R[o.id].lo)}">${L(R[o.id].lo)}</span></button>`).join('');
+  optsEl.innerHTML = OPTS.map((o) => `<button type="button" class="opt" aria-pressed="false" data-id="${o.id}">${o.text}<span class="r ${tone(R[o.id].lo)}">${L(R[o.id].lo)}</span></button>`).join('');
   const SAY = {
     now: (r) => `You hit <b class="num ${tone(r.lo)}">${L(r.lo)}</b> on Day ${r.day} and stay under the floor for ${r.under} days. Payroll clears, GST does not`,
     split: (r) => `Lowest is <b class="num ${tone(r.lo)}">${L(r.lo)}</b> on Day ${r.day}. Never overdrawn, but under the floor for ${r.under} days`,
