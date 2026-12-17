@@ -1,0 +1,15 @@
+.DS_Store
+**/.DS_Store
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+out/
+**/out/
+.env
+**/.env
+.venv/
+__pycache__/
+*.pyc
+references/
+*.log
