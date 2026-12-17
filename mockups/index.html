@@ -113,14 +113,12 @@
   .tick, .floor-label { font-family: var(--mono); font-size: 10px; fill: var(--text-3); }
 
   /* 1 welcome */
-  #s-welcome .intro { padding: 32px 24px 0; }
-  #s-welcome .brand { font-size: 16px; font-weight: 600; letter-spacing: 0.06em; color: var(--text); }
-  #s-welcome .brand small { margin-left: 8px; font-size: 13px; font-weight: 400; letter-spacing: 0; color: var(--text-3); }
-  #s-welcome h1 { margin: 16px 0 0; font-size: 34px; line-height: 38px; font-weight: 500; letter-spacing: -0.02em; }
-  #s-welcome h1 span { color: var(--text-3); }
-  #s-welcome .intro p { margin: 12px 0 0; max-width: 260px; }
-  #s-welcome .wirebox { flex: 1; display: flex; align-items: center; }
-  #s-welcome .wirebox svg { width: 100%; height: auto; }
+  #s-welcome .hello { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 0 28px; }
+  #s-welcome .crew { display: flex; align-items: flex-end; gap: 4px; margin-bottom: 40px; }
+  #s-welcome .crew svg { display: block; }
+  #s-welcome h1 { margin: 0; font-size: 56px; line-height: 1; font-weight: 600; letter-spacing: -0.02em; }
+  #s-welcome .tamil { margin: 8px 0 0; font-size: 15px; color: var(--text-3); }
+  #s-welcome .pitch { margin: 24px 0 0; max-width: 260px; font-size: 17px; line-height: 24px; color: var(--text-2); }
 
   /* 2 agents */
   #s-agents .head { padding: 4px 24px 0; }
@@ -229,12 +227,12 @@
 
       <!-- 1 welcome -->
       <section class="screen" id="s-welcome" aria-label="Welcome">
-        <div class="intro">
-          <div class="brand">MANI<small>money, in Tamil</small></div>
-          <h1>Five helpers <span>on one cash line</span></h1>
-          <p class="sub">They watch your next 30 days and remember how your last decisions went</p>
+        <div class="hello">
+          <div class="crew" id="crew" aria-hidden="true"></div>
+          <h1>MANI</h1>
+          <p class="tamil">money, in Tamil</p>
+          <p class="pitch">Tells you when cash will run short, and remembers why</p>
         </div>
-        <div class="wirebox"><svg class="wire-svg" id="w1" width="340" height="240" aria-hidden="true"></svg></div>
         <div class="actions">
           <button class="primary" type="button" data-go="agents">Sign in</button>
           <button class="secondary" type="button" data-go="agents">Use sample books</button>
@@ -390,10 +388,8 @@
   }
 
   // ---------- screens ----------
-  makeWire(document.getElementById('w1'), {
-    w: 340, h: 240, pad: 0, top: 64, min: 1, max: 10.5, label: false,
-    perches: [{ agent: 'collect', day: 4, size: 44 }, { agent: 'cash', day: 9, size: 56 }, { agent: 'decide', day: 16, size: 48 }, { agent: 'memory', day: 22, size: 44 }, { agent: 'ca', day: 27, size: 46 }],
-  }).update(balances(true, 'defer'));
+  document.getElementById('crew').innerHTML = [['collect', 44], ['cash', 56], ['decide', 48], ['memory', 42], ['ca', 46]]
+    .map(([id, sz]) => mascot(A[id]).replace('<svg ', `<svg width="${sz}" height="${sz}" `)).join('');
 
   let cur = 0;
   const pager = document.getElementById('pager');
