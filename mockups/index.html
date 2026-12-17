@@ -1,480 +1,519 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-IN">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ArthaMind · 10 iPhone App UI Directions (Design Shotgun)</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --bg: #09090b;
-      --surface: #121215;
-      --raised: #1a1a1f;
-      --border: rgba(255, 255, 255, 0.09);
-      --border-strong: rgba(255, 255, 255, 0.16);
-      --text: #f4f4f5;
-      --secondary: #a1a1aa;
-      --muted: #71717a;
-      --emerald: #10b981;
-      --amber: #f59e0b;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#141415">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ArthaMind">
+<title>ArthaMind · Demo</title>
+<meta name="description" content="ArthaMind click-through demo. A cash forecast for Indian B2B owners that remembers how buyers really pay.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22%3E%3Crect x=%222%22 y=%224%22 width=%2236%22 height=%2232%22 rx=%2212%22 fill=%22%234cc38a%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /* Graphite ramp (unslop tokens). One accent: the off-white primary button. */
+  :root {
+    --deep: #0f0f10;
+    --page: #141415;
+    --card: #19191b;
+    --raised: #232325;
+    --hair: rgba(237, 237, 237, 0.08);
+    --hair-2: rgba(237, 237, 237, 0.14);
+    --text: #ededed;
+    --text-2: #a1a1a6;
+    --text-3: #85858b;
+    --pos: #4cc38a;
+    --neg: #e5484d;
+    --warn: #e3a03c;
+    --wire: #d6d3cb;
+    /* agent colours live only inside the mascots */
+    --a-green: #4cc38a;
+    --a-pink: #df5b93;
+    --a-orange: #e5843f;
+    --a-violet: #8f7be8;
+    --a-blue: #5591ee;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --mono: "JetBrains Mono", ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; scrollbar-width: none; }
+  *::-webkit-scrollbar { display: none; }
+  html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; touch-action: manipulation; -webkit-text-size-adjust: 100%; background: var(--deep); color: var(--text); font-family: "DM Sans", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  button:active { transform: scale(0.98); }
+  :focus-visible { outline: 2px solid var(--text-2); outline-offset: 2px; }
+  .num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  .pos { color: var(--pos); } .neg { color: var(--neg); } .warn { color: var(--warn); }
 
-    * { box-sizing: border-box; }
-    html, body {
-      margin: 0;
-      padding: 0;
-      background: var(--bg);
-      color: var(--text);
-      font-family: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
-      -webkit-font-smoothing: antialiased;
-    }
+  /* ---------- stage ---------- */
+  .stage { height: 100svh; display: grid; grid-template-columns: minmax(240px, 320px) auto minmax(240px, 320px); align-items: center; justify-content: center; gap: 64px; padding: 24px 32px; }
+  .side { align-self: stretch; display: flex; flex-direction: column; padding: 16px 0; }
+  .side .name { font-size: 16px; font-weight: 600; }
+  .side .line { margin: 8px 0 0; font-size: 14px; line-height: 20px; color: var(--text-2); }
+  .flow { list-style: none; margin: auto 0 0; padding: 0; }
+  .flow button { display: flex; align-items: center; gap: 12px; width: 100%; height: 36px; padding: 0 8px; border: 0; border-radius: 8px; background: none; font-size: 14px; color: var(--text-3); text-align: left; transition: background-color 160ms var(--ease), color 160ms var(--ease); }
+  .flow button:hover { color: var(--text); }
+  .flow button .n { font-family: var(--mono); font-size: 12px; width: 16px; }
+  .flow button[aria-current="step"] { background: var(--card); color: var(--text); box-shadow: inset 0 1px 0 rgba(255,255,255,0.06); }
+  .side-foot { display: flex; gap: 16px; margin-top: 16px; padding: 0 8px; }
+  .side-foot a, .side-foot button { border: 0; background: none; padding: 0; font-size: 13px; color: var(--text-3); text-decoration: none; }
+  .side-foot a:hover, .side-foot button:hover { color: var(--text); }
+  .note { align-self: center; font-size: 14px; line-height: 20px; color: var(--text-2); }
+  .note b { display: block; font-weight: 500; color: var(--text); margin-bottom: 4px; }
+  .note .kbd { font-family: var(--mono); font-size: 12px; padding: 1px 6px; border-radius: 4px; border: 1px solid var(--hair-2); color: var(--text-2); }
 
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      background: rgba(9, 9, 11, 0.88);
-      backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--border);
-    }
-    .topbar-inner {
-      max-width: 1520px;
-      margin: 0 auto;
-      padding: 16px 24px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-    }
-    .brand h1 {
-      margin: 0;
-      font-size: 20px;
-      font-weight: 600;
-      letter-spacing: -0.02em;
-    }
-    .brand p {
-      margin: 4px 0 0;
-      font-size: 13px;
-      color: var(--secondary);
-    }
+  /* ---------- phone ---------- */
+  .device { width: 360px; height: 760px; border-radius: 52px; padding: 10px; background: #1c1c1e; box-shadow: inset 0 0 0 1px var(--hair-2), 0 24px 64px rgba(0,0,0,0.5); }
+  .phone { position: relative; width: 340px; height: 740px; border-radius: 42px; overflow: hidden; background: var(--page); isolation: isolate; }
+  .island { position: absolute; top: 10px; left: 50%; width: 96px; height: 28px; margin-left: -48px; border-radius: 16px; background: #000; z-index: 20; }
+  .status { position: absolute; top: 0; left: 0; right: 0; height: 48px; display: flex; align-items: center; justify-content: space-between; padding: 4px 28px 0; font-size: 14px; font-weight: 600; z-index: 15; pointer-events: none; }
+  .status .ic { display: flex; gap: 4px; } .status .ic i { display: block; height: 10px; border-radius: 3px; background: var(--text); }
 
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
-    .pill {
-      appearance: none;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--secondary);
-      border-radius: 8px;
-      padding: 7px 12px;
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: 500;
-      cursor: pointer;
-      transition: background 150ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms, border-color 150ms;
-    }
-    .pill:hover {
-      color: var(--text);
-      border-color: var(--border-strong);
-    }
-    .pill.active {
-      background: #f4f4f5;
-      color: #09090b;
-      border-color: #f4f4f5;
-    }
-    .pill.demo-btn {
-      background: #ededed;
-      color: #141415;
-      border-color: #ededed;
-      font-weight: 600;
-      text-decoration: none;
-    }
-    .pill.demo-btn:hover { background: #ffffff; color: #141415; }
-    .pill.export-btn {
-      background: rgba(16, 185, 129, 0.14);
-      color: #34d399;
-      border-color: rgba(16, 185, 129, 0.35);
-    }
-    .pill.export-btn:hover {
-      background: rgba(16, 185, 129, 0.24);
-    }
+  .screen { position: absolute; inset: 0; padding-top: 48px; display: flex; flex-direction: column; background: var(--page); visibility: hidden; opacity: 0; transition: opacity 320ms var(--ease), transform 320ms var(--ease), visibility 0s 320ms; }
+  .screen.on { visibility: visible; opacity: 1; transform: none; transition: opacity 320ms var(--ease), transform 320ms var(--ease), visibility 0s; z-index: 2; }
+  .screen.from-right { transform: translateX(24px); }
+  .screen.to-left { transform: translateX(-12px) scale(0.98); }
+  .screen.from-left { transform: translateX(-24px); }
+  .screen.to-right { transform: translateX(12px) scale(0.98); }
+  .scroll { flex: 1; overflow-y: auto; }
 
-    .main {
-      max-width: 1520px;
-      margin: 0 auto;
-      padding: 24px;
-    }
+  /* Figma-style hotspot hint when you tap a dead area */
+  .phone.hint .screen.on [data-go], .phone.hint .screen.on .tap { outline: 2px solid rgba(85, 145, 238, 0.7); outline-offset: 2px; }
 
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
-      gap: 24px;
-    }
-    .grid.large {
-      grid-template-columns: repeat(auto-fill, minmax(430px, 1fr));
-    }
+  /* shared pieces */
+  .nav { display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 16px; }
+  .icon-btn { width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--hair); background: var(--card); display: grid; place-items: center; }
+  .icon-btn svg { width: 16px; height: 16px; stroke: var(--text-2); stroke-width: 1.5; fill: none; }
+  .primary { height: 48px; border: 0; border-radius: 12px; background: var(--text); color: #141415; font-size: 15px; font-weight: 500; box-shadow: inset 0 -1px 0 rgba(0,0,0,0.12); }
+  .secondary { height: 44px; border: 0; background: none; color: var(--text-2); font-size: 14px; }
+  .actions { display: flex; flex-direction: column; gap: 4px; padding: 16px 20px 28px; }
+  .title { font-size: 24px; line-height: 32px; font-weight: 500; }
+  .sub { font-size: 14px; line-height: 20px; color: var(--text-2); }
 
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      transition: border-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .card.starred {
-      border-color: rgba(16, 185, 129, 0.65);
-    }
-    .card-head {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .num {
-      font-family: "JetBrains Mono", monospace;
-      font-size: 11px;
-      color: var(--muted);
-      font-variant-numeric: tabular-nums;
-    }
-    .title {
-      margin: 2px 0 4px;
-      font-size: 16px;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-    }
-    .source {
-      font-family: "JetBrains Mono", monospace;
-      font-size: 11px;
-      color: var(--emerald);
-      background: rgba(16, 185, 129, 0.1);
-      border: 1px solid rgba(16, 185, 129, 0.22);
-      border-radius: 6px;
-      padding: 3px 7px;
-      white-space: nowrap;
-    }
-    .desc {
-      margin: 0;
-      font-size: 13px;
-      line-height: 1.45;
-      color: var(--secondary);
-      min-height: 38px;
-    }
+  /* mascots */
+  .eye { fill: #fff; transform-box: fill-box; transform-origin: center; transform: rotate(-14deg); transition: transform 320ms var(--ease); }
+  .low .eye { transform: rotate(22deg) scaleY(0.55) translateY(6px); }
 
-    .phone-stage {
-      width: 100%;
-      display: flex;
-      justify-content: center;
-      background: #0a0a0c;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px 8px;
-      overflow: hidden;
-    }
-    .frame-scale {
-      width: 296px;
-      height: 622px;
-      position: relative;
-    }
-    .grid.large .frame-scale {
-      width: 374px;
-      height: 786px;
-    }
-    .frame-scale iframe {
-      width: 416px;
-      height: 874px;
-      border: 0;
-      transform: scale(0.7115);
-      transform-origin: top left;
-      border-radius: 52px;
-      background: transparent;
-    }
-    .grid.large .frame-scale iframe {
-      transform: scale(0.899);
-    }
+  /* the wire */
+  .wire-svg { display: block; overflow: visible; }
+  .wire { fill: none; stroke: var(--wire); stroke-width: 2; stroke-linecap: round; transition: d 600ms var(--ease); }
+  .wire.w-warn { stroke: var(--warn); stroke-width: 2.4; }
+  .wire.w-neg { stroke: var(--neg); stroke-width: 2.4; }
+  .floor { stroke: var(--text-3); stroke-dasharray: 2 4; stroke-width: 1; opacity: 0.7; }
+  .zero { stroke: var(--hair-2); stroke-width: 1; }
+  .perch { transition: transform 600ms var(--ease); }
+  .tick, .floor-label { font-family: var(--mono); font-size: 10px; fill: var(--text-3); }
 
-    .actions {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .btn-sm {
-      appearance: none;
-      border: 1px solid var(--border);
-      background: var(--raised);
-      color: var(--text);
-      border-radius: 8px;
-      padding: 7px 10px;
-      font-family: inherit;
-      font-size: 12px;
-      font-weight: 500;
-      cursor: pointer;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .btn-sm:hover {
-      border-color: var(--border-strong);
-      background: #232329;
-    }
-    .btn-sm.is-star {
-      background: rgba(16, 185, 129, 0.16);
-      border-color: rgba(16, 185, 129, 0.5);
-      color: #34d399;
-    }
-    .note-input {
-      width: 100%;
-      background: #0d0d10;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 10px;
-      color: var(--text);
-      font-family: inherit;
-      font-size: 12px;
-      outline: none;
-    }
-    .note-input:focus {
-      border-color: rgba(255, 255, 255, 0.3);
-    }
-    .toast {
-      position: fixed;
-      bottom: 20px;
-      right: 20px;
-      background: #18181b;
-      border: 1px solid rgba(16, 185, 129, 0.5);
-      color: #f4f4f5;
-      padding: 10px 14px;
-      border-radius: 10px;
-      font-size: 13px;
-      display: none;
-      z-index: 60;
-    }
-  </style>
+  /* 1 welcome */
+  #s-welcome .intro { padding: 32px 24px 0; }
+  #s-welcome .brand { font-size: 15px; font-weight: 500; color: var(--text-2); }
+  #s-welcome h1 { margin: 16px 0 0; font-size: 34px; line-height: 38px; font-weight: 500; letter-spacing: -0.02em; }
+  #s-welcome h1 span { color: var(--text-3); }
+  #s-welcome .intro p { margin: 12px 0 0; max-width: 260px; }
+  #s-welcome .wirebox { flex: 1; display: flex; align-items: flex-end; }
+
+  /* 2 agents */
+  #s-agents .head { padding: 4px 24px 0; }
+  #s-agents .hero { flex: 1; position: relative; display: grid; place-items: center; }
+  #s-agents .bigwire { position: absolute; left: 0; right: 0; top: 58%; height: 2px; background: var(--wire); }
+  #s-agents #bigBot { position: relative; width: 140px; height: 140px; margin-top: -48px; transition: opacity 200ms var(--ease), transform 200ms var(--ease); }
+  #s-agents #bigBot.out { opacity: 0; transform: translateY(-8px); }
+  #s-agents .who { padding: 0 24px; min-height: 88px; transition: opacity 200ms var(--ease); }
+  #s-agents .who.out { opacity: 0; }
+  #s-agents .who b { display: block; font-size: 18px; font-weight: 500; }
+  #s-agents .who p { margin: 4px 0 0; }
+  .pager { display: flex; gap: 8px; padding: 8px 20px 0; }
+  .pager button { flex: 1; height: 48px; border-radius: 12px; border: 1px solid var(--hair); background: var(--card); display: grid; place-items: center; padding: 0; transition: background-color 160ms var(--ease), border-color 160ms var(--ease); }
+  .pager button svg { width: 24px; height: 24px; }
+  .pager button[aria-selected="true"] { background: var(--raised); border-color: var(--hair-2); }
+
+  /* 3 today */
+  #s-today .nav .title { margin-right: auto; }
+  #s-today .date { font-family: var(--mono); font-size: 12px; color: var(--text-3); }
+  .seg { display: flex; margin: 0 16px; padding: 4px; border-radius: 12px; background: var(--card); border: 1px solid var(--hair); }
+  .seg button { flex: 1; height: 32px; border: 0; border-radius: 8px; background: none; font-size: 13px; color: var(--text-2); transition: background-color 160ms var(--ease), color 160ms var(--ease); }
+  .seg button[aria-pressed="true"] { background: var(--raised); color: var(--text); box-shadow: inset 0 1px 0 rgba(255,255,255,0.06); }
+  .card { margin: 12px 16px 0; padding: 16px 12px 8px; border-radius: 16px; background: var(--card); border: 1px solid var(--hair); }
+  .verdict { padding: 0 4px; }
+  .verdict .lbl { font-size: 13px; color: var(--text-3); }
+  .verdict .fig { margin-top: 4px; font-family: var(--mono); font-size: 28px; line-height: 32px; font-weight: 500; transition: color 300ms var(--ease); }
+  .verdict .why { margin-top: 4px; font-size: 13px; line-height: 18px; color: var(--text-2); min-height: 36px; }
+  .decide { margin: 12px 16px 0; width: calc(100% - 32px); }
+  .feed { list-style: none; margin: 16px 0 0; padding: 0 8px 16px; }
+  .feed li > div { display: flex; gap: 12px; align-items: center; padding: 8px; border-radius: 10px; }
+  .feed svg { flex: 0 0 32px; width: 32px; height: 32px; }
+  .feed .t { min-width: 0; flex: 1; }
+  .feed .t b { display: flex; justify-content: space-between; font-size: 14px; font-weight: 500; }
+  .feed .t b small { font-family: var(--mono); font-weight: 400; font-size: 12px; color: var(--text-3); }
+  .feed .t span { display: block; margin-top: 2px; font-size: 13px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* 4 chat */
+  #s-chat .nav { border-bottom: 1px solid var(--hair); }
+  .chat-who { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 500; }
+  .chat-who svg { width: 28px; height: 28px; }
+  .chat-who small { display: block; font-size: 12px; font-weight: 400; color: var(--text-3); }
+  .chat { padding: 12px 16px 16px; display: flex; flex-direction: column; gap: 8px; }
+  .msg { max-width: 92%; padding: 12px; border-radius: 16px 16px 16px 4px; background: var(--card); border: 1px solid var(--hair); font-size: 14px; line-height: 20px; }
+  .msg.me { align-self: flex-end; max-width: 76%; border: 0; border-radius: 16px 16px 4px 16px; background: var(--raised); }
+  .msg .src { display: block; margin-top: 8px; font-family: var(--mono); font-size: 11px; line-height: 16px; color: var(--text-3); }
+  .opts { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+  .opt { display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--hair-2); background: none; font-size: 14px; text-align: left; transition: background-color 160ms var(--ease), border-color 160ms var(--ease); }
+  .opt:hover { background: var(--card); }
+  .opt[aria-pressed="true"] { background: var(--raised); border-color: var(--text-3); }
+  .opt .k { font-family: var(--mono); font-size: 12px; color: var(--text-3); width: 12px; }
+  .opt .r { margin-left: auto; font-family: var(--mono); font-size: 12px; }
+  .typing { display: inline-flex; gap: 4px; } .typing i { width: 6px; height: 6px; border-radius: 50%; background: var(--text-3); animation: dot 1s infinite; }
+  .typing i:nth-child(2) { animation-delay: .15s; } .typing i:nth-child(3) { animation-delay: .3s; }
+  @keyframes dot { 50% { opacity: .25; } }
+  .enter { animation: enter 300ms var(--ease) both; } @keyframes enter { from { opacity: 0; transform: translateY(8px); } }
+  .chat-foot { padding: 12px 16px 28px; border-top: 1px solid var(--hair); }
+  .chat-foot .ask { height: 44px; border-radius: 12px; background: var(--card); border: 1px solid var(--hair); display: flex; align-items: center; padding: 0 16px; font-size: 14px; color: var(--text-3); }
+  .chat-foot .primary { width: 100%; display: none; }
+  .chat-foot.ready .ask { display: none; } .chat-foot.ready .primary { display: block; }
+
+  /* 5 journal */
+  .entry { margin: 4px 16px 0; padding: 16px; border-radius: 16px; background: var(--card); border: 1px solid var(--hair); }
+  .entry .top { display: flex; justify-content: space-between; align-items: baseline; }
+  .entry .top b { font-size: 16px; font-weight: 500; }
+  .entry .top small { font-family: var(--mono); font-size: 12px; color: var(--warn); }
+  .entry dl { margin: 12px 0 0; display: grid; grid-template-columns: 96px 1fr; row-gap: 8px; font-size: 14px; line-height: 20px; }
+  .entry dt { color: var(--text-3); } .entry dd { margin: 0; }
+  .past-h { margin: 24px 24px 8px; font-size: 13px; color: var(--text-3); }
+  .past { list-style: none; margin: 0 16px; padding: 0; border-left: 1px solid var(--hair-2); }
+  .past li { position: relative; padding: 0 0 16px 16px; font-size: 13px; line-height: 18px; color: var(--text-2); }
+  .past li::before { content: ""; position: absolute; left: -4px; top: 6px; width: 7px; height: 7px; border-radius: 50%; background: var(--text-3); }
+  .past li b { display: block; font-family: var(--mono); font-weight: 400; font-size: 12px; color: var(--text-3); }
+  .past li s { color: var(--text-3); }
+  .past li.keep::before { background: var(--pos); }
+
+  /* ---------- responsive ---------- */
+  .side, .note { display: none; }
+  .stage { grid-template-columns: auto; }
+  @media (max-width: 520px) {
+    .stage { padding: 0; display: block; }
+    .device { width: 100vw; height: 100svh; border-radius: 0; padding: 0; background: var(--page); box-shadow: none; }
+    .phone { width: 100%; height: 100%; border-radius: 0; }
+    .island, .status { display: none; }
+    .screen { padding-top: max(12px, env(safe-area-inset-top)); }
+    .actions, .chat-foot { padding-bottom: max(28px, calc(env(safe-area-inset-bottom) + 12px)); }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div class="brand">
-        <h1>ArthaMind · 10 iPhone UI Mockups</h1>
-        <p>Vardhan Precision Components · Working-Capital Copilot · Built from local skills &amp; iOS project patterns</p>
-      </div>
-      <div class="controls">
-        <a class="pill demo-btn" href="demo.html">Demo</a>
-        <button class="pill active" data-filter="all">All (10)</button>
-        <button class="pill" data-filter="dark">Dark-First</button>
-        <button class="pill" data-filter="light">Light &amp; Editorial</button>
-        <button class="pill" data-filter="craft">Instrument &amp; Glass</button>
-        <button class="pill" data-filter="voice">Voice &amp; Memory</button>
-        <button class="pill" id="sizeToggle">Size: Grid</button>
-        <button class="pill export-btn" id="copySummary">Copy Shortlist (<span id="starCount">0</span>)</button>
-      </div>
+<main class="stage">
+  <aside class="side" aria-label="Demo flow">
+    <div class="name">ArthaMind</div>
+    <p class="line">A cash forecast for Indian B2B owners that remembers how buyers really pay</p>
+    <ol class="flow" id="flow"></ol>
+    <div class="side-foot">
+      <button type="button" id="restart">Restart</button>
+      <a href="gallery.html">Gallery</a>
+      <a href="https://github.com/kushvinth/HacksWithHyderabad">Code</a>
     </div>
-  </header>
+  </aside>
 
-  <main class="main">
-    <div class="grid" id="gallery"></div>
-  </main>
+  <div class="device" id="device">
+    <div class="phone" id="phone">
+      <div class="island" aria-hidden="true"></div>
+      <div class="status" aria-hidden="true"><span>9:41</span><span class="ic"><i style="width:16px"></i><i style="width:24px"></i></span></div>
 
-  <div class="toast" id="toast">Shortlist &amp; review notes copied</div>
+      <!-- 1 welcome -->
+      <section class="screen" id="s-welcome" aria-label="Welcome">
+        <div class="intro">
+          <div class="brand">ArthaMind</div>
+          <h1>Five helpers <span>on one cash line</span></h1>
+          <p class="sub">They watch your next 30 days and remember how your last decisions went</p>
+        </div>
+        <div class="wirebox"><svg class="wire-svg" id="w1" width="340" height="240" aria-hidden="true"></svg></div>
+        <div class="actions">
+          <button class="primary" type="button" data-go="agents">Sign in</button>
+          <button class="secondary" type="button" data-go="agents">Use sample books</button>
+        </div>
+      </section>
 
-  <script>
-    const MOCKUPS = [
-      {
-        id: "01",
-        file: "01-kushvinth-dark-terminal.html",
-        title: "K Studio Obsidian Cockpit",
-        source: "kushvinth-design-rules",
-        category: "dark",
-        desc: "DM Sans + JetBrains Mono dark-first terminal with live Hindsight ON/OFF toggle and 13-week SVG trough shift."
-      },
-      {
-        id: "02",
-        file: "02-unslop-graphite-calm.html",
-        title: "Unslop Graphite Instrument",
-        source: "unslop / graphite",
-        category: "dark",
-        desc: "Quiet graphite ramp (#141415), 8% hairlines, single dual-series SVG cash curve, zero glow, Outlook/Disputes/Journal tabs."
-      },
-      {
-        id: "03",
-        file: "03-ios26-liquid-glass.html",
-        title: "iOS 26 Liquid Glass CFO",
-        source: "personal/ios/IOS26",
-        category: "craft",
-        desc: "Frosted translucent glass layers, Dynamic Island alert pill, floating glass tab dock, and Buy/Split/Defer segmented control."
-      },
-      {
-        id: "04",
-        file: "04-warm-ledger-editorial.html",
-        title: "Warm Bahi-Khata Editorial",
-        source: "unslop / warm paper",
-        category: "light",
-        desc: "Archival cream (#F7F4EE), Newsreader serif headlines, terracotta breach alerts, and CA-reviewed Decision Journal rationale."
-      },
-      {
-        id: "05",
-        file: "05-dosai-instant-triage.html",
-        title: "Scan-and-Decide Triage",
-        source: "personal/ios/dosAi",
-        category: "light",
-        desc: "Cal Ai / dosAi instant verdict hierarchy: giant WAIT badge, Reserve Buffer dial, and 48px working-capital lever buttons."
-      },
-      {
-        id: "06",
-        file: "06-xiaohei-cognitive-canvas.html",
-        title: "Xiaohei Sketch & Red Margin",
-        source: "xiaohei-illustrations",
-        category: "light",
-        desc: "Stark white editorial wireframe with Xiaohei observer doodle and red/cobalt margin arrows highlighting repeat cash mistakes."
-      },
-      {
-        id: "07",
-        file: "07-ink-swiss-grid.html",
-        title: "Ink Midnight Swiss Treasury",
-        source: "unslop / ink dark",
-        category: "dark",
-        desc: "Deep midnight ink (#07080d) day-by-day B(t) ledger grid proving exact Day 20 reserve breach vs Split/Defer math."
-      },
-      {
-        id: "08",
-        file: "08-voip-bilingual-companion.html",
-        title: "VoIP Morning Brief & Call Gate",
-        source: "ArthaMind VoIP + GPay",
-        category: "voice",
-        desc: "Owner floor-mode audio brief player (EN/Hinglish) plus one-tap Ringg.ai/Sarvam P2P call approval capturing Day 28 recovery."
-      },
-      {
-        id: "09",
-        file: "09-anatomy-gauge-workbench.html",
-        title: "Anatomy Mechanical Cash Dial",
-        source: "anatomy SVG instrument",
-        category: "craft",
-        desc: "Tactile isometric/rotary reserve pressure dial driven live by inventory spend and split-ratio sliders."
-      },
-      {
-        id: "10",
-        file: "10-hindsight-memory-graph.html",
-        title: "Hindsight Belief Revision Feed",
-        source: "Hindsight retain/reflect",
-        category: "voice",
-        desc: "Connected chronological memory graph showing September mistake -> GRN rule -> November 5 timely clears superseding stale delay."
-      }
-    ];
+      <!-- 2 agents -->
+      <section class="screen" id="s-agents" aria-label="Your agents">
+        <div class="nav"><button class="icon-btn" type="button" data-back aria-label="Back"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button></div>
+        <div class="head"><div class="title">Meet your team</div><div class="sub">Each one watches one thing</div></div>
+        <div class="hero"><div class="bigwire" aria-hidden="true"></div><div id="bigBot" aria-hidden="true"></div></div>
+        <div class="who" id="who" aria-live="polite"><b id="whoName"></b><p class="sub" id="whoDesc"></p></div>
+        <div class="pager" id="pager" role="tablist" aria-label="Agents"></div>
+        <div class="actions"><button class="primary" type="button" data-go="today">Continue</button></div>
+      </section>
 
-    const gallery = document.getElementById("gallery");
-    const starCountEl = document.getElementById("starCount");
-    const STORAGE_KEY = "arthamind_iphone_review_v1";
-
-    function loadState() {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"stars":{},"notes":{}}');
-      } catch {
-        return { stars: {}, notes: {} };
-      }
-    }
-    function saveState(st) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(st));
-    }
-
-    let state = loadState();
-    let currentFilter = "all";
-
-    function render() {
-      const items = MOCKUPS.filter((m) => currentFilter === "all" || m.category === currentFilter);
-      const starTotal = Object.values(state.stars).filter(Boolean).length;
-      starCountEl.textContent = String(starTotal);
-
-      gallery.innerHTML = items.map((m) => {
-        const isStar = !!state.stars[m.id];
-        const note = (state.notes[m.id] || "").replace(/"/g, "&quot;");
-        return `
-          <article class="card ${isStar ? "starred" : ""}" data-id="${m.id}">
-            <div class="card-head">
-              <div>
-                <div class="num">CONCEPT ${m.id}</div>
-                <h2 class="title">${m.title}</h2>
-              </div>
-              <span class="source">${m.source}</span>
+      <!-- 3 today -->
+      <section class="screen" id="s-today" aria-label="Today">
+        <div class="nav"><div class="title">Today</div><span class="date">17 Dec</span></div>
+        <div class="scroll">
+          <div class="seg tap" role="group" aria-label="Forecast source">
+            <button type="button" aria-pressed="false" data-mem="0">Books only</button>
+            <button type="button" aria-pressed="true" data-mem="1">With memory</button>
+          </div>
+          <div class="card">
+            <div class="verdict" aria-live="polite">
+              <div class="lbl" id="v3lbl"></div>
+              <div class="fig" id="v3fig"></div>
+              <div class="why" id="v3why"></div>
             </div>
-            <p class="desc">${m.desc}</p>
-            <div class="phone-stage">
-              <div class="frame-scale">
-                <iframe src="./${m.file}?embed=1" loading="lazy" title="${m.title}"></iframe>
-              </div>
-            </div>
-            <div class="actions">
-              <button class="btn-sm star-btn ${isStar ? "is-star" : ""}" data-id="${m.id}">
-                ${isStar ? "★ Shortlisted" : "☆ Shortlist"}
-              </button>
-              <a class="btn-sm" href="./${m.file}" target="_blank" rel="noopener">Open Full ↗</a>
-            </div>
-            <input class="note-input" data-id="${m.id}" value="${note}" placeholder="Add design feedback note for #${m.id}..." />
-          </article>
-        `;
-      }).join("");
+            <svg class="wire-svg" id="w3" width="284" height="188" role="img" aria-label="Cash for the next 30 days"></svg>
+          </div>
+          <button class="primary decide" type="button" data-go="chat">Decide the ₹4.0L stock order</button>
+          <ul class="feed" id="feed"></ul>
+        </div>
+      </section>
 
-      gallery.querySelectorAll(".star-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const id = btn.dataset.id;
-          state.stars[id] = !state.stars[id];
-          saveState(state);
-          render();
+      <!-- 4 chat -->
+      <section class="screen" id="s-chat" aria-label="Decision chat">
+        <div class="nav">
+          <button class="icon-btn" type="button" data-back aria-label="Back"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+          <div class="chat-who" id="chatWho"></div>
+        </div>
+        <div class="scroll" id="chatScroll">
+          <div class="chat" id="chat" aria-live="polite">
+            <div class="msg">You want ₹4.0L of raw stock on Day 8. On paper you stay above <span class="num">₹3.0L</span></div>
+            <div class="msg">Apex pays on Day 10 only with a signed GRN. INV-2026-089 has none, so I expect their ₹4.0L near Day 30<span class="src">memory · customer:Apex Retail:payment_rule</span></div>
+            <div class="opts tap" id="opts"></div>
+          </div>
+        </div>
+        <div class="chat-foot" id="chatFoot">
+          <div class="ask">Ask ArthaMind</div>
+          <button class="primary" type="button" data-go="journal">Save to decision journal</button>
+        </div>
+      </section>
+
+      <!-- 5 journal -->
+      <section class="screen" id="s-journal" aria-label="Decision journal">
+        <div class="nav"><button class="icon-btn" type="button" data-back aria-label="Back"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><div class="title">Decision journal</div></div>
+        <div class="scroll">
+          <div class="entry">
+            <div class="top"><b>Raw stock order</b><small>Open</small></div>
+            <dl id="entry"></dl>
+          </div>
+          <div class="past-h">How it learned about Apex</div>
+          <ul class="past">
+            <li><b>Sep 2026</b>Paid ₹3.8L up front, counting on Apex's Day 10. They paid 18 days late. Cash fell under the floor before payroll</li>
+            <li><b>Oct 2026</b>Found why: the signed GRN was missing</li>
+            <li class="keep"><b>Nov 2026</b>Five Apex invoices with a GRN cleared on Day 10. <s>Apex is always 18 days late</s> replaced, history kept</li>
+          </ul>
+        </div>
+        <div class="actions"><button class="primary" type="button" data-go="today">Back to today</button></div>
+      </section>
+    </div>
+  </div>
+
+  <aside class="note" aria-label="How to use">
+    <b>Click through it like a prototype</b>
+    Tap a button to move on. Tap an empty spot to see what is clickable. <span class="kbd">Esc</span> goes back
+  </aside>
+</main>
+
+<script>
+  // ---------- scenario: every figure is computed ----------
+  const OPENING = 6.5, FLOOR = 1.5;
+  const FIXED = [{ day: 5, amt: 2.5 }, { day: 15, amt: -3 }, { day: 20, amt: -2 }, { day: 25, amt: -1 }];
+  const ORDER = { now: [{ day: 8, amt: -4 }], split: [{ day: 8, amt: -2 }, { day: 30, amt: -2 }], defer: [{ day: 30, amt: -4 }] };
+  function balances(memory, plan) {
+    const ev = [...FIXED, { day: memory ? 30 : 10, amt: 4 }, ...ORDER[plan]];
+    const out = []; let b = OPENING;
+    for (let d = 0; d <= 30; d++) { for (const e of ev) if (e.day === d) b = Math.round((b + e.amt) * 10) / 10; out.push(b); }
+    return out;
+  }
+  const lowest = (bal) => { let lo = Infinity, day = 0; bal.forEach((b, d) => { if (b < lo) { lo = b; day = d; } }); return { lo, day, under: bal.filter((b) => b < FLOOR).length }; };
+  const L = (n) => (n < 0 ? '-₹' : '₹') + Math.abs(n).toFixed(1) + 'L';
+  const tone = (lo) => (lo < 0 ? 'neg' : lo < FLOOR ? 'warn' : 'pos');
+
+  // ---------- mascots ----------
+  const SHAPES = {
+    blob: 'M50 8c18 0 22 12 32 16s14 18 6 30-4 26-20 34-30 6-42-2S6 68 8 52 10 26 20 18 36 8 50 8Z',
+    circle: 'M50 6a44 44 0 1 1 0 88a44 44 0 1 1 0-88Z',
+    square: 'M28 8h44a20 20 0 0 1 20 20v44a20 20 0 0 1-20 20H28A20 20 0 0 1 8 72V28A20 20 0 0 1 28 8Z',
+    hex: 'M50 4l40 22v48L50 96 10 74V26Z',
+    drop: 'M50 4c14 22 38 40 38 62a38 38 0 0 1-76 0C12 44 36 26 50 4Z',
+  };
+  const AGENTS = [
+    { id: 'cash', name: 'Cash Watch', shape: 'blob', color: 'var(--a-green)', desc: 'Watches the line and tells you before it dips under the ₹1.5L you keep aside' },
+    { id: 'decide', name: 'Decision Lab', shape: 'square', color: 'var(--a-pink)', desc: 'Runs buy now, split or wait through your real numbers' },
+    { id: 'collect', name: 'Collections', shape: 'circle', color: 'var(--a-orange)', desc: 'Knows who pays late and why. Drafts the call, you approve it' },
+    { id: 'memory', name: 'Memory', shape: 'hex', color: 'var(--a-violet)', desc: 'Keeps what happened after each decision and uses it next time' },
+    { id: 'ca', name: 'CA Review', shape: 'drop', color: 'var(--a-blue)', desc: 'Sends the plan to your accountant before anything counts' },
+  ];
+  const A = Object.fromEntries(AGENTS.map((a) => [a.id, a]));
+  const inner = (a) => `<path d="${SHAPES[a.shape]}" fill="${a.color}"/><rect class="eye" x="36" y="38" width="8" height="22" rx="4"/><rect class="eye" x="56" y="38" width="8" height="22" rx="4"/>`;
+  const mascot = (a) => `<svg viewBox="0 0 100 100" aria-hidden="true">${inner(a)}</svg>`;
+
+  // ---------- the wire ----------
+  function makeWire(svg, { w, h, pad = 12, top = 10, min = -1.5, max = 9.5, ticks = false, label = true, perches }) {
+    const X = (d) => pad + ((w - pad * 2) * d) / 30;
+    const Y = (b) => top + (h - top - (ticks ? 20 : 8)) * (1 - (b - min) / (max - min));
+    const id = svg.id || 'w' + Math.random().toString(36).slice(2, 7);
+    svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    svg.innerHTML = `<defs><clipPath id="${id}-w"><rect x="0" y="${Y(FLOOR)}" width="${w}" height="${h}"/></clipPath><clipPath id="${id}-n"><rect x="0" y="${Y(0)}" width="${w}" height="${h}"/></clipPath></defs>
+      <line class="zero" x1="${pad}" x2="${w - pad}" y1="${Y(0)}" y2="${Y(0)}"/>
+      <line class="floor" x1="${pad}" x2="${w - pad}" y1="${Y(FLOOR)}" y2="${Y(FLOOR)}"/>
+      ${label ? `<text class="floor-label" x="${pad}" y="${Y(FLOOR) + 14}">₹1.5L floor</text>` : ''}
+      <path class="wire"/><path class="wire w-warn" clip-path="url(#${id}-w)"/><path class="wire w-neg" clip-path="url(#${id}-n)"/>
+      ${ticks ? [1, 8, 15, 20, 25, 30].map((d) => `<text class="tick" x="${X(d)}" y="${h - 4}" text-anchor="middle">D${d}</text>`).join('') : ''}
+      <g class="perches"></g>`;
+    const ns = 'http://www.w3.org/2000/svg', pg = svg.querySelector('.perches');
+    const els = perches.map((p) => {
+      const g = document.createElementNS(ns, 'g'); g.setAttribute('class', 'perch');
+      const i = document.createElementNS(ns, 'g'); i.setAttribute('transform', `scale(${p.size / 100})`); i.innerHTML = inner(A[p.agent]);
+      g.appendChild(i); pg.appendChild(g); return { g, i, p };
+    });
+    const pathFor = (bal) => {
+      const pts = bal.map((b, d) => [X(d), Y(b)]);
+      let s = `M${pts[0][0]},${pts[0][1]}`;
+      for (let k = 1; k < pts.length - 1; k++) s += ` Q${pts[k][0]},${pts[k][1]} ${(pts[k][0] + pts[k + 1][0]) / 2},${(pts[k][1] + pts[k + 1][1]) / 2}`;
+      const l = pts[pts.length - 1]; return s + ` L${l[0]},${l[1]}`;
+    };
+    return {
+      update(bal) {
+        const d = pathFor(bal); svg.querySelectorAll('.wire').forEach((p) => p.setAttribute('d', d));
+        const lo = lowest(bal);
+        els.forEach(({ g, i, p }) => {
+          const day = p.day === 'low' ? lo.day : typeof p.day === 'function' ? p.day(bal) : p.day;
+          g.style.transform = `translate(${X(day) - p.size / 2}px, ${Y(bal[day]) - p.size * 0.93}px)`;
+          i.classList.toggle('low', bal[day] < FLOOR);
         });
-      });
+      },
+    };
+  }
 
-      gallery.querySelectorAll(".note-input").forEach((inp) => {
-        inp.addEventListener("input", () => {
-          state.notes[inp.dataset.id] = inp.value;
-          saveState(state);
-        });
-      });
-    }
+  // ---------- screens ----------
+  makeWire(document.getElementById('w1'), {
+    w: 340, h: 240, pad: 0, top: 64, min: 1, max: 10.5, label: false,
+    perches: [{ agent: 'collect', day: 4, size: 44 }, { agent: 'cash', day: 9, size: 56 }, { agent: 'decide', day: 16, size: 48 }, { agent: 'memory', day: 22, size: 44 }, { agent: 'ca', day: 27, size: 46 }],
+  }).update(balances(true, 'defer'));
 
-    document.querySelectorAll("[data-filter]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll("[data-filter]").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        currentFilter = btn.dataset.filter;
-        render();
-      });
-    });
+  let cur = 0;
+  const pager = document.getElementById('pager');
+  pager.innerHTML = AGENTS.map((a, i) => `<button type="button" role="tab" aria-label="${a.name}" data-i="${i}">${mascot(a)}</button>`).join('');
+  function showAgent(i, anim = true) {
+    cur = (i + AGENTS.length) % AGENTS.length;
+    const a = AGENTS[cur], bot = document.getElementById('bigBot'), who = document.getElementById('who');
+    const apply = () => {
+      bot.innerHTML = mascot(a);
+      document.getElementById('whoName').textContent = a.name;
+      document.getElementById('whoDesc').textContent = a.desc;
+      pager.querySelectorAll('button').forEach((b, k) => b.setAttribute('aria-selected', String(k === cur)));
+      bot.classList.remove('out'); who.classList.remove('out');
+    };
+    if (!anim) return apply();
+    bot.classList.add('out'); who.classList.add('out'); setTimeout(apply, 180);
+  }
+  pager.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) showAgent(+b.dataset.i); });
+  showAgent(0, false);
 
-    const sizeToggle = document.getElementById("sizeToggle");
-    sizeToggle.addEventListener("click", () => {
-      const isLarge = gallery.classList.toggle("large");
-      sizeToggle.textContent = isLarge ? "Size: Inspect" : "Size: Grid";
-    });
+  const w3 = makeWire(document.getElementById('w3'), {
+    w: 284, h: 188, pad: 12, top: 32, ticks: true,
+    perches: [{ agent: 'cash', day: 'low', size: 32 }, { agent: 'collect', day: (bal) => (bal[10] > bal[9] ? 10 : 30), size: 26 }, { agent: 'decide', day: 8, size: 26 }],
+  });
+  function setMemory(on) {
+    const lo = lowest(balances(on, 'now'));
+    w3.update(balances(on, 'now'));
+    document.querySelectorAll('.seg button').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.mem === +on)));
+    document.getElementById('v3lbl').textContent = on ? 'Lowest cash if you buy the stock now' : 'Lowest cash, books only';
+    const fig = document.getElementById('v3fig');
+    fig.textContent = L(lo.lo) + ' on Day ' + lo.day; fig.className = 'fig ' + (on ? tone(lo.lo) : '');
+    document.getElementById('v3why').textContent = on ? 'Apex pays near Day 30, so the GST payment on Day 25 bounces' : 'Your books trust the Day 10 due date and say you are fine';
+  }
+  document.querySelector('.seg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setMemory(b.dataset.mem === '1'); });
+  setMemory(true);
+  document.getElementById('feed').innerHTML = [
+    { a: 'collect', t: 'Yesterday', line: 'No signed GRN on INV-2026-089 yet' },
+    { a: 'memory', t: 'Tue', line: 'Replaced "Apex is always 18 days late"' },
+    { a: 'ca', t: 'Mon', line: 'Your CA signed off the November plan' },
+  ].map((f) => `<li><div>${mascot(A[f.a])}<span class="t"><b>${A[f.a].name}<small>${f.t}</small></b><span>${f.line}</span></span></div></li>`).join('');
 
-    document.getElementById("copySummary").addEventListener("click", async () => {
-      const lines = ["ArthaMind iPhone Mockup Review:"];
-      MOCKUPS.forEach((m) => {
-        const star = state.stars[m.id] ? "[SHORTLISTED] " : "";
-        const note = state.notes[m.id] ? ` — Note: ${state.notes[m.id]}` : "";
-        if (state.stars[m.id] || state.notes[m.id]) {
-          lines.push(`${star}#${m.id} ${m.title} (${m.file})${note}`);
-        }
-      });
-      if (lines.length === 1) lines.push("No concepts shortlisted yet.");
-      try {
-        await navigator.clipboard.writeText(lines.join("\n"));
-      } catch {}
-      const toast = document.getElementById("toast");
-      toast.style.display = "block";
-      setTimeout(() => { toast.style.display = "none"; }, 2200);
-    });
+  document.getElementById('chatWho').innerHTML = mascot(A.decide) + '<span>Decision Lab<small>Uses your books and memory</small></span>';
+  const R = { now: lowest(balances(true, 'now')), split: lowest(balances(true, 'split')), defer: lowest(balances(true, 'defer')) };
+  const OPTS = [{ k: 'A', id: 'now', text: 'Buy it all now' }, { k: 'B', id: 'split', text: 'Split it, 2 now and 2 later' }, { k: 'C', id: 'defer', text: 'Wait for Apex to pay' }];
+  const optsEl = document.getElementById('opts');
+  optsEl.innerHTML = OPTS.map((o) => `<button type="button" class="opt" aria-pressed="false" data-id="${o.id}"><span class="k">${o.k}</span>${o.text}<span class="r ${tone(R[o.id].lo)}">${L(R[o.id].lo)}</span></button>`).join('');
+  const SAY = {
+    now: (r) => `You hit <b class="num ${tone(r.lo)}">${L(r.lo)}</b> on Day ${r.day} and stay under the floor for ${r.under} days. Payroll clears, GST does not`,
+    split: (r) => `Lowest is <b class="num ${tone(r.lo)}">${L(r.lo)}</b> on Day ${r.day}. Never overdrawn, but under the floor for ${r.under} days`,
+    defer: (r) => `Lowest is <b class="num ${tone(r.lo)}">${L(r.lo)}</b> and the floor holds all month. The stock lands about 3 weeks later`,
+  };
+  let choice = null, busy = false;
+  const chat = document.getElementById('chat'), chatScroll = document.getElementById('chatScroll'), foot = document.getElementById('chatFoot');
+  optsEl.addEventListener('click', (e) => {
+    const b = e.target.closest('.opt'); if (!b || busy) return; busy = true;
+    choice = b.dataset.id;
+    optsEl.querySelectorAll('.opt').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+    chat.querySelectorAll('.reply').forEach((n) => n.remove());
+    const me = document.createElement('div'); me.className = 'msg me enter reply'; me.textContent = OPTS.find((o) => o.id === choice).text; chat.appendChild(me);
+    const bot = document.createElement('div'); bot.className = 'msg enter reply'; bot.innerHTML = '<span class="typing" aria-label="Typing"><i></i><i></i><i></i></span>'; chat.appendChild(bot);
+    chatScroll.scrollTop = chatScroll.scrollHeight;
+    setTimeout(() => {
+      bot.innerHTML = `${SAY[choice](R[choice])}<svg class="wire-svg" width="270" height="92" style="margin:8px -4px 0"></svg><span class="src">Exact maths · nothing is sent without you</span>`;
+      makeWire(bot.querySelector('svg'), { w: 270, h: 92, pad: 4, top: 28, label: false, perches: [{ agent: 'decide', day: 'low', size: 26 }] }).update(balances(true, choice));
+      foot.classList.add('ready');
+      chatScroll.scrollTop = chatScroll.scrollHeight; busy = false;
+    }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 600);
+  });
+  function fillJournal() {
+    const c = choice || 'split', r = R[c];
+    const chosen = { now: 'Buy all ₹4.0L now', split: '₹2.0L now, ₹2.0L on Day 30', defer: 'Wait until Apex pays' }[c];
+    document.getElementById('entry').innerHTML = `
+      <dt>Chosen</dt><dd>${chosen}</dd>
+      <dt>Why</dt><dd>No signed GRN on INV-2026-089, so Apex pays near Day 30</dd>
+      <dt>Expected</dt><dd><span class="num ${tone(r.lo)}">${L(r.lo)}</span> lowest, Day ${r.day}</dd>
+      <dt>Check on</dt><dd>Day 30, when Apex pays</dd>`;
+  }
 
-    render();
-  </script>
+  // ---------- prototype navigation ----------
+  const ORDER_S = ['welcome', 'agents', 'today', 'chat', 'journal'];
+  const NAMES = { welcome: 'Welcome', agents: 'Meet the team', today: 'Today', chat: 'Decide the order', journal: 'Decision journal' };
+  const flow = document.getElementById('flow');
+  flow.innerHTML = ORDER_S.map((s, i) => `<li><button type="button" data-jump="${s}"><span class="n">${i + 1}</span>${NAMES[s]}</button></li>`).join('');
+  let now = null; const trail = [];
+  function show(next, dir) {
+    if (next === now || !NAMES[next]) return;
+    if (next === 'journal') fillJournal();
+    const a = now && document.getElementById('s-' + now), b = document.getElementById('s-' + next);
+    const fwd = dir ? dir > 0 : ORDER_S.indexOf(next) > ORDER_S.indexOf(now);
+    b.classList.remove('to-left', 'to-right', 'from-left', 'from-right');
+    b.classList.add(fwd ? 'from-right' : 'from-left');
+    void b.offsetWidth;
+    b.classList.add('on'); b.classList.remove('from-right', 'from-left');
+    if (a) { a.classList.remove('on'); a.classList.add(fwd ? 'to-left' : 'to-right'); }
+    now = next;
+    flow.querySelectorAll('button').forEach((x) => (x.dataset.jump === next ? x.setAttribute('aria-current', 'step') : x.removeAttribute('aria-current')));
+  }
+  function go(next) { if (now) trail.push(now); show(next, 1); }
+  function back() { show(trail.pop() || ORDER_S[Math.max(0, ORDER_S.indexOf(now) - 1)], -1); }
+  function restart() {
+    trail.length = 0; choice = null; foot.classList.remove('ready');
+    chat.querySelectorAll('.reply').forEach((n) => n.remove());
+    optsEl.querySelectorAll('.opt').forEach((o) => o.setAttribute('aria-pressed', 'false'));
+    setMemory(true); showAgent(0, false); show('welcome', -1);
+  }
+  const phone = document.getElementById('phone');
+  phone.addEventListener('click', (e) => {
+    const g = e.target.closest('[data-go]'); if (g) return go(g.dataset.go);
+    if (e.target.closest('[data-back]')) return back();
+    if (!e.target.closest('button')) { phone.classList.add('hint'); setTimeout(() => phone.classList.remove('hint'), 600); }
+  });
+  flow.addEventListener('click', (e) => { const b = e.target.closest('[data-jump]'); if (!b) return; trail.length = 0; show(b.dataset.jump); });
+  document.getElementById('restart').addEventListener('click', restart);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && now !== 'welcome') back(); });
+
+  // fit the device to the window height
+  const device = document.getElementById('device');
+  function fit() {
+    if (innerWidth <= 520) { device.style.zoom = ''; return; }
+    device.style.zoom = Math.min(1, (innerHeight - 48) / 760).toFixed(3);
+  }
+  addEventListener('resize', fit); fit();
+
+  history.replaceState(null, '', location.pathname);
+  show('welcome', 1);
+</script>
 </body>
 </html>
