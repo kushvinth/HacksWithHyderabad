@@ -258,18 +258,18 @@
   .mz .eh path { fill: none; stroke: #fff; stroke-width: 5; stroke-linecap: round; }
   .eye.dk { fill: #141415; } .mz .eh path.dk { stroke: #141415; stroke-width: 4; }
 
-  /* sign faces: white eyes, black pupils, brows with a black outline */
-  .sc { fill: #fff; stroke: #141415; stroke-width: 1.7; }
-  .pu { fill: #141415; transition: transform 300ms var(--ease); }
-  .bw path, .mz .eh path.o, .mz .eh path.i { fill: none; stroke-linecap: round; }
-  .bw path.o, .mz .eh path.o { stroke: #141415; stroke-width: 5.6; }
-  .bw path.i, .mz .eh path.i { stroke: #fff; stroke-width: 3; }
-  .bw .bl, .bw .br { transform-box: fill-box; transform-origin: center; transition: transform 300ms var(--ease); }
-  .mz.sad .bw .bl, .low .bw .bl { transform: translateY(1px) rotate(-20deg); }
-  .mz.sad .bw .br, .low .bw .br { transform: translateY(1px) rotate(20deg); }
-  .mz.sad .pu, .low .pu { transform: translateY(1.6px); }
-  .mz.happy .bw .bl, .mz.happy .bw .br { transform: translateY(-2px); }
-  .mz.load .bw .bl { transform: translateY(-1px) rotate(8deg); } .mz.load .bw .br { transform: translateY(-1px) rotate(-8deg); }
+  /* sign faces: flat, one colour (white by default, ?eyes=black), small oval eyes and rounded brows */
+  :root { --eyec: #ffffff; }
+  .ee { fill: var(--eyec); transform-box: fill-box; transform-origin: center; transition: transform 300ms var(--ease); }
+  .eb, .mz .eh path.ea { fill: none; stroke: var(--eyec); stroke-width: 2.6; stroke-linecap: round; }
+  .eb { transform-box: fill-box; transform-origin: center; transition: transform 300ms var(--ease); }
+  .mz.sad .eb.bl, .low .eb.bl { transform: translateY(0.6px) rotate(-20deg); }
+  .mz.sad .eb.br, .low .eb.br { transform: translateY(0.6px) rotate(20deg); }
+  .mz.sad .ee, .low .ee { transform: translateY(0.6px) scaleY(0.72); }
+  .mz.happy .eb { transform: translateY(-1px); }
+  .mz.load .eb.bl { transform: translateY(-0.6px) rotate(8deg); } .mz.load .eb.br { transform: translateY(-0.6px) rotate(-8deg); }
+  .m-sign .mz.load .ey { animation: look-s 1500ms ease-in-out infinite; }
+  @keyframes look-s { 0%, 100% { transform: translateX(-1.6px); } 50% { transform: translateX(1.6px); } }
   .mz.happy .eh { opacity: 1; } .mz.happy .ey { opacity: 0; }
   .mz.happy .bd { animation: hop 1100ms var(--ease) infinite; }
   .mz.sad .eye { transform: rotate(22deg) scaleY(0.55) translateY(6px); }
@@ -773,7 +773,11 @@
   const A = Object.fromEntries(AGENTS.map((a) => [a.id, a]));
   // Currency mascots. Two looks: ?mascot=sign (default) or ?mascot=token
   const MSTYLE = new URLSearchParams(location.search).get('mascot') === 'token' ? 'token' : 'sign';
-  const SIGN_FACE = { '₹': [65.5, 37.5], '$': [50, 20], '€': [31, 41.5], '¥': [50, 52.5], '£': [40, 48.5] };
+  // face centres: a 14 x 12 face fits fully on the top stroke of each sign (¥: where the arms meet)
+  const SIGN_FACE = { '₹': [50, 17.25], '$': [50, 19.25], '€': [50, 18.5], '¥': [50, 46], '£': [50, 17] };
+  const EYES = new URLSearchParams(location.search).get('eyes') === 'black' ? 'black' : 'white';
+  document.documentElement.style.setProperty('--eyec', EYES === 'black' ? '#141415' : '#ffffff');
+  document.documentElement.classList.toggle('m-sign', MSTYLE === 'sign');
   const SIGN_DY = { '₹': 0, '$': 2, '€': 0, '¥': 0, '£': 0 };
   function money(a) {
     if (MSTYLE === 'sign') {
@@ -789,19 +793,19 @@
     if (MSTYLE === 'sign') {
       // eyes sit inside the thickest part of each sign (measured with a distance transform of Geist 800)
       const [cx, cy] = SIGN_FACE[a.cur];
-      return { sign: true, cy: cy + 2, xs: [cx - 8.3, cx + 8.3] };
+      return { sign: true, cx, cy, xs: [cx - 4.6, cx + 4.6] };
     }
     const y = a.shape === 'note' ? 31 : 22;
     return { y, h: 14, w: 6, x1: 38, x2: 56, dk: '', arcY: y + 10, arcW: 10 };
   }
   const eyeRects = (e) => e.sign
-    ? e.xs.map((x) => `<g class="bk"><ellipse class="sc" cx="${x}" cy="${e.cy}" rx="6.8" ry="8"/><g class="gl"><circle class="pu" cx="${x + 0.8}" cy="${e.cy + 1.6}" r="3.5"/></g></g>`).join('')
+    ? `<g class="gl">${e.xs.map((x) => `<g class="bk"><ellipse class="ee" cx="${x}" cy="${e.cy + 2.4}" rx="2.6" ry="3.6"/></g>`).join('')}</g>`
     : `<g class="gl">${[e.x1, e.x2].map((x) => `<g class="bk"><rect class="eye${e.dk}" x="${x}" y="${e.y}" width="${e.w}" height="${e.h}" rx="${e.w / 2}"/></g>`).join('')}</g>`;
   const brows = (e) => e.sign
-    ? `<g class="bw">${e.xs.map((x, i) => `<g class="${i ? 'br' : 'bl'}"><path class="o" d="M${x - 6} ${e.cy - 10.8} q6 ${i ? -3.1 : -4.2} 12 ${i ? -1 : 1}"/><path class="i" d="M${x - 6} ${e.cy - 10.8} q6 ${i ? -3.1 : -4.2} 12 ${i ? -1 : 1}"/></g>`).join('')}</g>`
+    ? `<g class="bw"><path class="eb bl" d="M${e.cx - 7} ${e.cy - 3.6} q2.4 -1.9 4.8 -0.5"/><path class="eb br" d="M${e.cx + 2.2} ${e.cy - 4.1} q2.4 -1.4 4.8 0.5"/></g>`
     : '';
   const eyeArcs = (e) => e.sign
-    ? e.xs.map((x) => `<path class="o" d="M${x - 5.7} ${e.cy + 2.6} q5.7 -9 11.4 0"/><path class="i" d="M${x - 5.7} ${e.cy + 2.6} q5.7 -9 11.4 0"/>`).join('')
+    ? e.xs.map((x) => `<path class="ea" d="M${x - 2.8} ${e.cy + 3.8} q2.8 -5.2 5.6 0"/>`).join('')
     : `<path class="${e.dk.trim()}" d="M${e.x1 - 2} ${e.arcY} q${e.arcW / 2} -${e.arcW} ${e.arcW} 0"/><path class="${e.dk.trim()}" d="M${e.x2 - 2} ${e.arcY} q${e.arcW / 2} -${e.arcW} ${e.arcW} 0"/>`;
   // life: every mascot instance gets its own blink and glance clock, seeded from the agent id and a counter
   let lifeSeq = 0;
@@ -810,7 +814,7 @@
     for (const c of a.id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
     const r = () => (h = (h * 1664525 + 1013904223) >>> 0) / 4294967296;
     const bp = 10.5 + r() * 2.5, gp = 12 + r() * 12;
-    return `--bp:${bp.toFixed(2)}s;--bd:${(-r() * bp).toFixed(2)}s;--gp:${gp.toFixed(2)}s;--gd:${(-r() * gp).toFixed(2)}s;--gx:${(r() < 0.5 ? -1 : 1) * (MSTYLE === 'sign' ? 2 : 3)}px`;
+    return `--bp:${bp.toFixed(2)}s;--bd:${(-r() * bp).toFixed(2)}s;--gp:${gp.toFixed(2)}s;--gd:${(-r() * gp).toFixed(2)}s;--gx:${(r() < 0.5 ? -1 : 1) * (MSTYLE === 'sign' ? 1.2 : 3)}px`;
   }
   const inner = (a) => { const e = eyesOf(a); return `<g class="sp" style="${life(a)}">${money(a)}${eyeRects(e)}${brows(e)}</g>`; };
   const mascot = (a) => `<svg viewBox="0 0 100 100" aria-hidden="true">${inner(a)}</svg>`;
