@@ -1,17 +1,22 @@
 # HacksWithHyderabad
 
-Hackathon workspace containing the pitch video assets (`burnwise-video/`, `my-video/`) and the master coding-agent research & build brief for **CFO-Memory**.
+Hackathon repository for **CFO-Memory** (`cfo-memory/`), the master coding-agent build prompt (`CFO_AGENT_PROMPT.md`), reference cloner (`scripts/clone_references.sh`), and pitch videos (`burnwise-video/`, `my-video/`).
 
-## What's Inside
-- [`CFO_AGENT_PROMPT.md`](./CFO_AGENT_PROMPT.md) — Complete, copy-paste-ready master prompt for a coding agent to build **CFO-Memory** (13-week cash-flow & working-capital copilot for small businesses / Indian MSMEs powered by LangGraph, FastAPI, PostgreSQL, Polars, Docling, and Hindsight).
-- [`scripts/clone_references.sh`](./scripts/clone_references.sh) — Shallow-clones all curated P0, P1, study-pattern, and dev-tool repositories into `./references/` (gitignored).
-- [`burnwise-video/`](./burnwise-video) — Remotion pitch videos (`Pitch` & `TeamPitch`) with `Bot` mascot and ElevenLabs narration.
-- [`my-video/`](./my-video) — Earlier Remotion multi-cut prototype & asset experiments.
+## Contents
+- [`cfo-memory/`](./cfo-memory) — Bootstrapped Slice 1–3 foundation for **CFO-Memory**:
+  - `backend/`: FastAPI MCP host, PostgreSQL/SQLAlchemy models, deterministic `Decimal` 13-week finance engine (`base`/`downside`/`upside`), per-tenant Hindsight adapter (`retain`/`recall`/`reflect`), 11 narrow typed tools, and unit tests.
+  - `frontend/`: Next.js starter dashboard.
+  - `.agents/skills/`: 6 project-local `SKILL.md` skills (`cashflow-domain`, `financial-import`, `hindsight-memory`, `cashflow-forecast`, `agent-safety`, `evaluation`).
+  - `docker-compose.yml` & `.env.example` for Postgres + Hindsight + FastAPI + Next.js.
+- [`CFO_AGENT_PROMPT.md`](./CFO_AGENT_PROMPT.md) — Complete coding-agent prompt with architecture, MCP host rules, invariants, and 8-slice vertical build plan.
+- [`scripts/clone_references.sh`](./scripts/clone_references.sh) — Shallow-clones all 32 curated reference repositories into `./references/` (gitignored).
+- [`burnwise-video/`](./burnwise-video) & [`my-video/`](./my-video) — Remotion pitch video projects (`Pitch`, `TeamPitch`, `CouncilOfMindsPitch`, `StartupFinOpsPitch`).
 
-## Quick Start for the Coding Agent
-1. Clone reference repos locally (gitignored):
-   ```bash
-   chmod +x scripts/clone_references.sh
-   ./scripts/clone_references.sh
-   ```
-2. Open [`CFO_AGENT_PROMPT.md`](./CFO_AGENT_PROMPT.md) and pass the prompt body to your coding agent.
+## Quick Start
+```bash
+# 1. Run backend unit tests
+cd cfo-memory/backend && PYTHONPATH=. python3 -m unittest discover -s tests -v
+
+# 2. Clone reference repos locally (optional, gitignored)
+./scripts/clone_references.sh
+```

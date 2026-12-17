@@ -1,0 +1,51 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-cfo}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cfo_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-cfo_memory}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-cfo} -d ${POSTGRES_DB:-cfo_memory}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  hindsight:
+    image: ghcr.io/vectorize-io/hindsight:latest
+    ports:
+      - "8888:8888"
+    environment:
+      HINDSIGHT_API_LLM_API_KEY: ${OPENAI_API_KEY:-}
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ./backend
+    env_file:
+      - .env.example
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-cfo}:${POSTGRES_PASSWORD:-cfo_dev_password}@postgres:5432/${POSTGRES_DB:-cfo_memory}
+      HINDSIGHT_BASE_URL: http://hindsight:8888
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:8000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+
+volumes:
+  pg_data:
