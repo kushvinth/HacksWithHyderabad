@@ -349,6 +349,61 @@
   .cashmini:hover { border-color: var(--hair-2); box-shadow: 0 10px 24px rgba(0,0,0,0.5); }
   .cashmini .k { font-size: 13px; color: var(--text-3); } .cashmini .v { font-size: 22px; font-weight: 500; margin-top: 2px; }
 
+
+  /* ---------- intro slides (mobile-onboarding pattern) ---------- */
+  .topbar { display: flex; justify-content: flex-end; align-items: center; height: 48px; padding: 0 16px; }
+  .skip { height: 40px; padding: 0 12px; border: 0; border-radius: 10px; background: none; color: var(--text-2); font-size: 14px; transition: color 160ms var(--ease), background-color 160ms var(--ease); }
+  .skip:hover { color: var(--text); background: var(--card); }
+  .slides { flex: 1; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; }
+  .slide { flex: 0 0 100%; scroll-snap-align: center; display: flex; flex-direction: column; padding: 0 24px; }
+  .slide .art { flex: 1; display: grid; place-items: center; min-height: 0; }
+  .slide h2 { margin: 0; font-size: 28px; line-height: 34px; font-weight: 600; letter-spacing: -0.01em; text-align: center; }
+  .slide p { margin: 12px auto 0; max-width: 280px; font-size: 15px; line-height: 22px; color: var(--text-2); text-align: center; }
+  .sdots { display: flex; justify-content: center; gap: 6px; padding: 24px 0 0; }
+  .sdots button { width: 24px; height: 24px; padding: 0; border: 0; background: none; display: grid; place-items: center; }
+  .sdots button::after { content: ""; width: 6px; height: 6px; border-radius: 3px; background: var(--raised); transition: width 240ms var(--ease), background-color 240ms var(--ease); }
+  .sdots button[aria-current="true"]::after { width: 22px; background: var(--text); }
+  .art-crew { display: flex; align-items: flex-end; gap: 6px; }
+  .art-card { width: 248px; padding: 16px 12px 12px; border-radius: 16px; background: var(--card); border: 1px solid var(--hair); }
+  .art-card .k { font-size: 12px; color: var(--text-3); padding: 0 4px; }
+  .art-card .v { font-size: 22px; font-weight: 500; padding: 0 4px; margin-top: 2px; }
+  .art-journal { position: relative; width: 248px; height: 200px; }
+  .art-journal .jc { position: absolute; left: 0; right: 0; padding: 12px 14px; border-radius: 14px; background: var(--card); border: 1px solid var(--hair); font-size: 13px; line-height: 18px; color: var(--text-2); }
+  .art-journal .jc b { display: block; font-weight: 500; font-size: 12px; color: var(--text-3); margin-bottom: 2px; }
+  .art-journal .jc s { color: var(--text-3); }
+  .art-journal .mz { position: absolute; right: -14px; top: -26px; width: 64px; height: 64px; }
+
+  /* ---------- sign in ---------- */
+  .signin { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 0 24px; }
+  .signin h2 { margin: 0; font-size: 28px; line-height: 34px; font-weight: 600; letter-spacing: -0.01em; }
+  .signin > p { margin: 8px 0 0; font-size: 15px; line-height: 22px; color: var(--text-2); }
+  .sso { display: flex; flex-direction: column; gap: 8px; margin-top: 32px; }
+  .sso button { display: flex; align-items: center; gap: 12px; height: 52px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--hair-2); background: var(--card); font-size: 15px; font-weight: 500; text-align: left; transition: border-color 160ms var(--ease), box-shadow 180ms var(--ease), background-color 160ms var(--ease); }
+  .sso button:hover { border-color: var(--text-3); box-shadow: 0 6px 18px rgba(0,0,0,0.45); background: var(--raised); }
+  .sso .g { width: 28px; height: 28px; border-radius: 8px; background: #fff; display: grid; place-items: center; flex: 0 0 28px; }
+  .sso .g img { width: 16px; height: 16px; }
+  .sso .g svg { width: 16px; height: 16px; stroke: #141415; stroke-width: 1.8; fill: none; }
+  .terms { margin: 24px 0 0; font-size: 12px; line-height: 18px; color: var(--text-3); text-align: center; }
+  .terms u { text-decoration-color: var(--text-3); text-underline-offset: 2px; color: var(--text-2); }
+
+  /* ---------- question screen: centred ---------- */
+  #s-onb .scroll { display: flex; flex-direction: column; }
+  #s-onb .buddy { margin-top: auto; } #s-onb .q { margin-bottom: auto; }
+  #s-onb .buddy { flex-direction: column; justify-content: center; gap: 12px; min-height: 0; padding: 0 24px; }
+  #s-onb .buddy .mz { flex: 0 0 auto; width: 88px; height: 88px; }
+  #s-onb .say { border-radius: 12px; text-align: center; max-width: 280px; }
+  #s-onb .q { padding: 24px 0 8px; text-align: center; }
+  #s-onb .q .help { margin-left: auto; margin-right: auto; max-width: 280px; }
+  #s-onb .chips { justify-content: center; }
+  #s-onb .field input { text-align: center; }
+
+  /* ---------- tiles: even grid, real logos ---------- */
+  .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .tile .logo { width: 36px; height: 36px; border-radius: 10px; background: #fff; display: grid; place-items: center; box-shadow: 0 1px 2px rgba(0,0,0,0.4); }
+  .tile .logo img { width: 22px; height: 22px; object-fit: contain; }
+  .tile.busy .logo { background: transparent; box-shadow: none; border: 2px solid var(--hair-2); border-top-color: var(--text); border-radius: 50%; width: 28px; height: 28px; margin: 4px; animation: spin 800ms linear infinite; }
+  .tile.busy .logo img { display: none; }
+
   /* ---------- responsive ---------- */
   .side, .note { display: none; }
   .stage { grid-template-columns: auto; }
@@ -391,16 +446,63 @@
           <p class="pitch">Tells you when cash will run short, and remembers why</p>
         </div>
         <div class="actions">
-          <button class="primary" type="button" data-go="onb">Get started</button>
+          <button class="primary" type="button" data-go="intro">Get started</button>
           <button class="secondary" type="button" id="skipToHome">Use sample books</button>
+        </div>
+      </section>
+
+      <!-- intro slides -->
+      <section class="screen" id="s-intro" aria-label="About MANI">
+        <div class="topbar"><button class="skip" type="button" id="introSkip">Skip</button></div>
+        <div class="slides" id="slides">
+          <div class="slide" aria-label="1 of 3">
+            <div class="art"><div class="art-crew" id="artCrew" aria-hidden="true"></div></div>
+            <h2>A CFO for $50 to $100 a month</h2>
+            <p>A full-time CFO costs around $200K a year. MANI gives first-time founders the same help for a fraction of that</p>
+          </div>
+          <div class="slide" aria-label="2 of 3">
+            <div class="art"><div class="art-card" aria-hidden="true"><div class="k">Lowest cash if you buy now</div><div class="v neg">-₹1.0L on Day 25</div><svg class="wire-svg" id="artWire" width="224" height="104"></svg></div></div>
+            <h2>See the cash crunch coming</h2>
+            <p>MANI checks every due date against how your customers really pay, and warns you weeks ahead</p>
+          </div>
+          <div class="slide" aria-label="3 of 3">
+            <div class="art"><div class="art-journal" aria-hidden="true">
+              <div class="jc" style="top:0;transform:rotate(-2deg)"><b>Sep 2026</b>Paid up front. Apex paid 18 days late</div>
+              <div class="jc" style="top:66px;transform:rotate(1.5deg)"><b>Oct 2026</b>Found why: no signed GRN</div>
+              <div class="jc" style="top:132px"><b>Nov 2026</b><s>Apex is always late</s> replaced with a better rule</div>
+              <span id="artMemory"></span>
+            </div></div>
+            <h2>It remembers why you decided</h2>
+            <p>Every decision goes in a journal. MANI checks how it turned out and gets sharper every month</p>
+          </div>
+        </div>
+        <div class="sdots" id="sdots" role="tablist" aria-label="Slides"></div>
+        <div class="actions"><button class="primary" type="button" id="introNext">Continue</button></div>
+      </section>
+
+      <!-- sign in -->
+      <section class="screen" id="s-signin" aria-label="Create your account">
+        <div class="nav"><button class="icon-btn" type="button" data-back aria-label="Back"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button></div>
+        <div class="signin">
+          <h2>Create your account</h2>
+          <p>Read-only access to your books. Nothing moves without your OK</p>
+          <div class="sso" id="sso">
+            <button type="button" data-sso="Google"><span class="g"><img src="logos/google.svg" alt=""></span>Continue with Google</button>
+            <button type="button" data-sso="Apple"><span class="g"><img src="logos/apple.svg" alt=""></span>Continue with Apple</button>
+            <button type="button" data-sso="email"><span class="g"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span>Continue with email</button>
+            <button type="button" data-sso="phone"><span class="g"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></span>Continue with phone</button>
+          </div>
+          <p class="terms">By continuing you agree to the <u>Terms</u> and <u>Privacy Policy</u></p>
         </div>
       </section>
 
       <!-- onboarding: 11 questions -->
       <section class="screen" id="s-onb" aria-label="Set up MANI">
         <div class="nav"><button class="icon-btn" type="button" id="onbBack" aria-label="Back"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><div class="prog" id="prog" aria-hidden="true"></div><span class="count" id="onbCount"></span></div>
-        <div class="buddy"><svg class="mz" id="buddy" viewBox="-10 -10 120 120" aria-hidden="true"></svg><div class="say" id="say" aria-live="polite"></div></div>
-        <div class="scroll"><div class="q" id="q"></div></div>
+        <div class="scroll">
+          <div class="buddy"><svg class="mz" id="buddy" viewBox="-10 -10 120 120" aria-hidden="true"></svg><div class="say" id="say" aria-live="polite"></div></div>
+          <div class="q" id="q"></div>
+        </div>
         <div class="actions"><button class="primary" type="button" id="onbNext">Continue</button></div>
       </section>
 
@@ -786,6 +888,33 @@
     return list;
   }
 
+
+  // ---------- intro slides ----------
+  document.getElementById('artCrew').innerHTML = [['collect', 52], ['cash', 72], ['decide', 60], ['memory', 50], ['ca', 56]].map(([id, sz], i) => mz(A[id], 'happy', sz).replace('<svg ', `<svg style="animation-delay:${i * -180}ms" `)).join('');
+  document.querySelectorAll('#artCrew .bd').forEach((b, i) => (b.style.animationDelay = `${i * -180}ms`));
+  document.getElementById('artMemory').outerHTML = mz(A.memory, 'happy');
+  makeWire(document.getElementById('artWire'), { w: 224, h: 104, pad: 4, top: 30, label: false, perches: [{ agent: 'cash', day: 'low', size: 30 }] }).update(balances(true, 'now'));
+  const slides = document.getElementById('slides'), sdots = document.getElementById('sdots');
+  const nSlides = slides.children.length;
+  sdots.innerHTML = Array.from({ length: nSlides }, (_, i) => `<button type="button" role="tab" aria-label="Slide ${i + 1}" data-s="${i}"></button>`).join('');
+  const slideIdx = () => Math.round(slides.scrollLeft / slides.clientWidth);
+  function paintSlides() {
+    const i = slideIdx();
+    sdots.querySelectorAll('button').forEach((d, k) => d.setAttribute('aria-current', String(k === i)));
+    document.getElementById('introNext').textContent = i === nSlides - 1 ? 'Get started' : 'Continue';
+  }
+  const toSlide = (i) => slides.scrollTo({ left: i * slides.clientWidth, behavior: reduced ? 'auto' : 'smooth' });
+  slides.addEventListener('scroll', () => requestAnimationFrame(paintSlides), { passive: true });
+  sdots.addEventListener('click', (e) => { const b = e.target.closest('[data-s]'); if (b) toSlide(+b.dataset.s); });
+  document.getElementById('introNext').addEventListener('click', () => { const i = slideIdx(); if (i < nSlides - 1) toSlide(i + 1); else go('signin'); });
+  document.getElementById('introSkip').addEventListener('click', () => go('signin'));
+  paintSlides();
+  document.getElementById('sso').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-sso]'); if (!b) return;
+    const how = b.dataset.sso;
+    loading(how === 'email' || how === 'phone' ? `Sending a code to your ${how}` : `Signing in with ${how}`, 1200, () => go('onb'));
+  });
+
   // ---------- onboarding ----------
   const ans = { name: 'Riya', company: 'Vardhan Precision', sell: 'Hardware', stage: 'Seed', team: 18, cash: 6.5, spend: 6, revenue: 5, pays: 'In 30 days', floor: 1.5, worries: ['Running out of cash', 'Late payments'] };
   const lakh = (v) => '₹' + (v % 1 ? v.toFixed(1) : v) + 'L';
@@ -876,6 +1005,7 @@
   let cat = 'Popular', query = '';
   const hue = (n) => [...n].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
   const initials = (n) => n.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+  const LOGOS = {"Slack": "logos/slack.svg", "Zoom": "logos/zoom.svg", "Microsoft Teams": "logos/microsoftteams.svg", "Gmail": "logos/gmail.svg", "Outlook": "logos/microsoftoutlook.svg", "WhatsApp Business": "logos/whatsapp.svg", "Notion": "logos/notion.svg", "HDFC Bank": "logos/hdfcbank.svg", "ICICI Bank": "logos/icicibank.svg", "Axis Bank": "logos/axisbank.svg", "RazorpayX": "logos/razorpay.svg", "Wise": "logos/wise.svg", "Zoho Books": "logos/zoho.svg", "Xero": "logos/xero.svg", "Google Sheets": "logos/googlesheets.svg", "Excel": "logos/microsoftexcel.svg", "Razorpay": "logos/razorpay.svg", "Stripe": "logos/stripe.svg", "Paytm Business": "logos/paytm.svg", "PhonePe Business": "logos/phonepe.svg", "PayPal": "logos/paypal.svg", "Gusto": "logos/gusto.svg", "RazorpayX Payroll": "logos/razorpay.svg", "HubSpot": "logos/hubspot.svg", "Salesforce": "logos/salesforce.svg", "Zoho CRM": "logos/zoho.svg", "Shopify": "logos/shopify.svg", "Amazon Seller": "logos/amazon.svg", "Flipkart Seller": "logos/flipkart.svg", "WooCommerce": "logos/woocommerce.svg", "Google Cloud": "logos/googlecloud.svg", "Azure": "logos/microsoftazure.svg", "GitHub": "logos/github.svg", "Jira": "logos/jira.svg", "Linear": "logos/linear.svg", "Vercel": "logos/vercel.svg", "Google": "logos/google.svg", "Apple": "logos/apple.svg", "Google Workspace": "logos/google.svg", "Mercury": "logos/mercury.png", "Tally": "logos/tally.png", "QuickBooks": "logos/quickbooks.png", "FreshBooks": "logos/freshbooks.png", "Cashfree": "logos/cashfree.png", "Chargebee": "logos/chargebee.png", "Keka": "logos/keka.png", "greytHR": "logos/greythr.png", "Deel": "logos/deel.png", "Rippling": "logos/rippling.png", "Pipedrive": "logos/pipedrive.png", "AWS": "logos/aws.png", "Kotak Bank": "logos/kotakbank.png", "SBI": "logos/sbi.png", "Yes Bank": "logos/yesbank.png", "ClearTax": "logos/cleartax.png", "PayU": "logos/payu.png", "Darwinbox": "logos/darwinbox.png"};
   const tilesEl = document.getElementById('tiles');
   document.getElementById('connSearch').placeholder = `Search ${TOOLS.length} tools`;
   function renderTiles() {
@@ -883,7 +1013,7 @@
     const list = TOOLS.filter(([n, c]) => (qq ? n.toLowerCase().includes(qq) : cat === 'Popular' ? POPULAR.includes(n) : c === cat));
     tilesEl.innerHTML = list.length ? list.map(([n]) => {
       const st = connState[n];
-      return `<button type="button" class="tile ${st || ''}" data-tool="${n}" aria-label="${st === 'done' ? 'Connected: ' : 'Connect '}${n}"><span class="mono" style="background:hsl(${hue(n)} 32% 32%)">${initials(n)}</span><span class="nm">${n}</span><span class="st">${st === 'done' ? 'Synced' : st === 'busy' ? 'Connecting' : 'Connect'}</span></button>`;
+      return `<button type="button" class="tile ${st || ''}" data-tool="${n}" aria-label="${st === 'done' ? 'Connected: ' : 'Connect '}${n}">${LOGOS[n] ? `<span class="logo"><img src="${LOGOS[n]}" alt="" loading="lazy" decoding="async"></span>` : `<span class="mono" style="background:hsl(${hue(n)} 32% 32%)">${initials(n)}</span>`}<span class="nm">${n}</span><span class="st">${st === 'done' ? 'Synced' : st === 'busy' ? 'Connecting' : 'Connect'}</span></button>`;
     }).join('') : `<div class="empty" style="grid-column:1/-1">No tool called "${query}" yet. We add new ones every week</div>`;
     const n = Object.values(connState).filter((v) => v === 'done').length;
     document.getElementById('connCount').textContent = n ? `${n} connected · importing your history` : 'Connect at least your bank and books';
@@ -986,8 +1116,8 @@
   applyAnswers();
 
   // ---------- prototype navigation ----------
-  const ORDER_S = ['welcome', 'onb', 'connect', 'org', 'home', 'today', 'chat', 'journal'];
-  const NAMES = { welcome: 'Welcome', onb: 'Set up', connect: 'Connect tools', org: 'Organisation', home: 'Home', today: 'Today', chat: 'Decide the order', journal: 'Decision journal', collect: 'Collections', memory: 'Memory', ca: 'CA Review' };
+  const ORDER_S = ['welcome', 'intro', 'signin', 'onb', 'connect', 'org', 'home', 'today', 'chat', 'journal'];
+  const NAMES = { welcome: 'Welcome', intro: 'Intro', signin: 'Sign in', onb: 'Set up', connect: 'Connect tools', org: 'Organisation', home: 'Home', today: 'Today', chat: 'Decide the order', journal: 'Decision journal', collect: 'Collections', memory: 'Memory', ca: 'CA Review' };
   const flow = document.getElementById('flow');
   flow.innerHTML = ORDER_S.map((s, i) => `<li><button type="button" data-jump="${s}"><span class="n">${i + 1}</span>${NAMES[s]}</button></li>`).join('');
   let now = null; const trail = [];
