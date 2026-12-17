@@ -1,4 +1,4 @@
-# CFO-Memory — Master Coding-Agent Build Prompt
+# CFO-Memory — Master Coding-Agent Build Prompt (With MCP Integration Layer)
 
 Copy and paste everything inside the **Prompt Body** below directly into your coding agent (e.g., Codex, Claude Code, Antigravity, OpenCode, or Cursor).
 
@@ -10,7 +10,7 @@ You are the principal engineer building **CFO-Memory**: a memory-powered 13-week
 ======================================================================
 0. BOOTSTRAP: CLONE REFERENCE REPOS FIRST (DO NOT COMMIT references/)
 ======================================================================
-Run `./scripts/clone_references.sh` (or execute the shallow-clone commands below) into `./references/` (which MUST stay in `.gitignore`) so you can inspect real APIs, schemas, and patterns locally instead of guessing:
+Run `./scripts/clone_references.sh` (or execute the shallow-clone commands below) into `./references/` (which MUST stay in `.gitignore`) so you can inspect real APIs, schemas, MCP servers, and patterns locally instead of guessing:
 
 ```bash
 # Quick option (already in repo):
@@ -28,14 +28,16 @@ for url in \
   https://github.com/langfuse/langfuse
 do git clone --depth 1 "$url" "references/p0-core/$(basename "$url")"; done
 
-# P1 Optional / later-stage
+# P1 Optional / MCP servers / later-stage
 for url in \
   https://github.com/pydantic/pydantic-ai \
   https://github.com/duckdb/duckdb \
   https://github.com/Nixtla/statsforecast \
   https://github.com/PaddlePaddle/PaddleOCR \
   https://github.com/BerriAI/litellm \
-  https://github.com/ComposioHQ/composio
+  https://github.com/ComposioHQ/composio \
+  https://github.com/razorpay/razorpay-mcp-server \
+  https://github.com/github/github-mcp-server
 do git clone --depth 1 "$url" "references/p1-optional/$(basename "$url")"; done
 
 # Study patterns ONLY — DO NOT install or copy GPL/BSL/overlapping code
@@ -75,7 +77,7 @@ Study `references/dev-skills/superpowers` (spec -> plan -> worktrees -> TDD -> r
 Build ONE workflow end-to-end: **13-week cash-flow forecasting and early prevention of cash shortfalls**.
 
 Flow:
-1. Owner imports bank statement CSV/XLSX, sales/invoice CSV or manual invoices, invoice PDFs, AR/AP records, recurring fixed costs, and loan schedules (plus assumptions: collection likelihood, planned spend, minimum cash reserve).
+1. Owner imports bank statement CSV/XLSX, sales/invoice CSV or manual invoices, invoice PDFs, AR/AP records, recurring fixed costs, and loan schedules (or syncs evidence via read-only MCP connectors), plus owner assumptions (collection likelihood, planned spend, minimum cash reserve).
 2. System parses & validates records (`subtotal + tax = total`, dates, currency, duplicate invoice IDs, supplier identity, sign errors, opening/closing balance reconciliation).
 3. Deterministic Python finance engine computes current cash position, AR/AP aging, recurring expenses, and a **13-week cash outlook** (`base`, `downside`, `upside` scenarios), identifying the first projected shortfall week and ranked drivers.
 4. Agent recalls relevant business-specific experiences from **Hindsight** (`recall()` / `reflect()`), explains the shortfall drivers using exact computed figures, and simulates practical interventions.
@@ -83,12 +85,12 @@ Flow:
 6. After an outcome is observed, record verification and store the episode in **Hindsight** (`retain()`), updating stale assumptions when facts change.
 
 Explicitly OUT OF SCOPE for MVP:
-- Generic CFO suite, full ERP, tax filing, payroll, investment advice, lending applications, bookkeeping replacement, or live bank/Account Aggregator transfers (design a clean connector interface for future Tally, Zoho Books, ERPNext, or AA integrations instead).
+- Generic CFO suite, full ERP, tax filing, payroll, investment advice, lending, bookkeeping replacement, or live bank transfers/payouts.
 
 ======================================================================
 2. NON-NEGOTIABLE ARCHITECTURE & STACK
 ======================================================================
-- **Backend:** Python + FastAPI (typed API, auth, tenant isolation, audit logging)
+- **Backend:** Python + FastAPI (typed API, auth, tenant isolation, audit logging, MCP host)
 - **Agent Orchestration:** **LangGraph** ONLY (stateful execution, PostgreSQL checkpointer for workflow run state, pause/resume for human approval). Do NOT add PydanticAI, Agno, OpenClaw, or Hermes as competing runtimes.
 - **Long-Term Experience Memory:** **Hindsight** (`retain()`, `recall()`, `reflect()`) ONLY. Do NOT combine or substitute Supermemory, Mem0, Graphiti, Cognee, or Letta.
 - **Financial Source of Truth:** **PostgreSQL** (transactions, invoices, AR/AP, forecasts, approvals, audit logs). Hindsight is experiential memory, NOT the ledger.
@@ -96,34 +98,52 @@ Explicitly OUT OF SCOPE for MVP:
 - **Document Ingestion:** **Docling** (`docling-project/docling`) for PDF/XLSX/office docs; **PaddleOCR** (`PaddlePaddle/PaddleOCR`) strictly as fallback for scanned/image-heavy files. Preserve original files and extraction provenance.
 - **Forecasting:** Deterministic Python arithmetic first (`opening cash + dated expected inflows - dated expected outflows` with explicit base/downside/upside assumptions). `StatsForecast` optional later only when sufficient history exists; avoid Facebook Prophet.
 - **LLM Gateway & Observability:** Direct provider SDK first (LiteLLM later only if multi-provider routing is needed) + **Langfuse** for tracing runs, prompts, tools, cost, latency, and evals.
-- **Frontend:** Next.js / React (upload/import flow, cash position & 13-week chart, risk drivers, evidence trail, chat, human approval queue).
+- **Frontend:** Next.js / React (upload/import flow, cash position & 13-week chart, risk drivers, evidence trail, chat, human approval queue, connector settings).
 - **Deployment:** Docker Compose (`api`, `web`, `postgres`, `hindsight`, `langfuse` / local env).
 
-Architecture Diagram:
+======================================================================
+3. MCP INTEGRATION LAYER (MANDATORY ARCHITECTURE & CONSTRAINTS)
+======================================================================
+Implement a production-minded MCP integration layer. The **FastAPI application is the MCP host** and must manage multiple isolated MCP client connections—one per connected server and tenant (a server never automatically shares data with another server; the host controls retrieval, routing, and consent).
+
 ```
-Next.js UI: upload / dashboard / chat / review / approve
-                         |
-FastAPI: auth / tenant isolation / API / audit
-                         |
-LangGraph workflow:
-Import -> Parse -> Normalize -> Validate -> Compute
-       -> Forecast -> Hindsight recall -> Explain risk
-       -> Simulate options -> Human approval
-       -> Verify outcome -> Hindsight retain
-             |                         |
-PostgreSQL (financial truth)     Hindsight (experience)
-transactions, bills, invoices    business facts, decisions,
-forecast, approvals, audit       outcomes, temporal context
-             |
-Deterministic Finance Engine
-cash position / AR aging / AP aging / 13-week forecast /
-scenario calculations / forecast variance
+Next.js CFO dashboard
+        |
+FastAPI application / MCP HOST
+        |
+LangGraph CFO workflow
+        |
+MCP client manager / tool registry
+  |       |        |        |        |
+Zoho   Google    Slack   Razorpay  TallyPrime (FastMCP)
+Books  Workspace          (read)   [+ optional GitHub / Xero]
 ```
 
+First-pass MVP connectors (implement these 4 first, plus TallyPrime adapter next; optional GitHub / Xero; defer LinkedIn):
+1. **Zoho Books** (P0 — official MCP: `zoho-books-mcp`): invoices, expenses, bank reconciliation, receivables, P&L. Read-only first; draft/create only after explicit confirmation.
+2. **Google Workspace** (P0 — official MCP endpoints for Gmail `gmailmcp.googleapis.com/mcp/v1`, Drive `drivemcp.googleapis.com/mcp/v1`, Sheets; Calendar later): invoices, statements, contracts, cash-flow sheets, payment promises. Read/search first; create drafts only; never send or delete without confirmation.
+3. **Slack** (P0 — official remote MCP `https://mcp.slack.com/mcp`): channel-restricted search/read for payment promises, purchase approvals, expense context. Posting requires approval.
+4. **Razorpay** (P1 — official MIT MCP `razorpay/razorpay-mcp-server`): read-only payment status & collections lookup ONLY. Do NOT enable capture, payout, or card-detail tools in MVP.
+5. **TallyPrime Adapter** (P1): build a small internal read-only **FastMCP** wrapper over Tally's documented XML-over-HTTP or ODBC interfaces (do NOT claim an official Tally MCP exists).
+6. **Optional P2:** `github/github-mcp-server` (read-only, repo-allowlisted, engineering/deploy context only—never infer revenue from commits) and Xero Remote MCP (`https://api.xero.com/mcp/v1`, OAuth 2.0 + PKCE).
+7. **Defer P3 (LinkedIn):** No official LinkedIn MCP verified; do NOT use scraping wrappers.
+8. **Aggregators (if needed for long-tail):** Pick AT MOST ONE of Composio Connect (`https://connect.composio.dev/mcp`) or Nango MCP (`nango.dev/platform/mcp`), never both—and keep core accounting on first-party connectors.
+
+Mandatory MCP implementation requirements:
+- Use maintained LangChain MCP support under `langchain.mcp` / `langchain[mcp]` (see `https://docs.langchain.com/oss/python/langchain/mcp`) — do NOT use the archived standalone `langchain-mcp-adapters` repo.
+- Provider-neutral interfaces (`AccountingProvider`, `BankingOrPaymentProvider`, `EmailProvider`, `DocumentProvider`, `TeamChatProvider`) backed by MCP servers, API SDKs, or local deterministic mocks so the full CFO workflow works in local demo mode without live OAuth credentials.
+- Per-tenant MCP server registry (provider, endpoint/command, OAuth ref, enabled tools, environment, status).
+- Isolated MCP client/session per server connection with reconnect, timeout, retries, health checks, tool discovery at connect time, and schema validation before invocation.
+- Encrypted server-side OAuth tokens isolated by tenant (never put tokens in prompts, Hindsight memory, client code, or logs).
+- Per-user / per-business authorization check on EVERY tool call (not just at OAuth connect time).
+- Explicit tool allowlists per agent node; output filtering & pagination (never dump entire mailboxes/Slack workspaces/repos into LLM context).
+- Read-only defaults, idempotency keys, audit logs, and explicit human approval before any external write/send/create. Do NOT permit payments, payouts, payment capture, card-detail access, or deletions.
+- Prompt-injection defense: sanitize and tag retrieved email, Slack, document, and repo text as untrusted data with provenance; informal chat/email promises stay unverified until matched to a ledger record or confirmed by the owner.
+
 ======================================================================
-3. NARROW TYPED TOOLS EXPOSED TO THE AGENT
+4. NARROW APPLICATION TOOLS EXPOSED TO THE AGENT
 ======================================================================
-Expose ONLY these narrow typed tools (every tool MUST enforce tenant ownership, Pydantic input validation, and audit logging — NEVER grant unrestricted SQL write access):
+Expose ONLY narrow typed application tools (all enforcing tenant ownership, Pydantic validation, and audit logs — NEVER give the LLM unrestricted SQL write access):
 1. `get_cash_position(as_of_date)`
 2. `get_receivables_aging(as_of_date)`
 3. `get_payables_schedule(start_date, end_date)`
@@ -137,16 +157,16 @@ Expose ONLY these narrow typed tools (every tool MUST enforce tenant ownership, 
 11. `record_verified_outcome(decision_id, outcome, source_record_ids)`
 
 ======================================================================
-4. HINDSIGHT MEMORY RULES & TENANT ISOLATION
+5. HINDSIGHT MEMORY RULES & TENANT ISOLATION
 ======================================================================
 - Isolate one Hindsight memory bank per tenant/business (`tenant_id`).
 - **Retain (`retain()`):** Store concise verified episodes after decisions/outcomes: tenant, date, context, proposed vs. actual decision, rationale, observed result, source record IDs, verification status. Also retain verified business facts (typical customer collection delays, supplier payment terms, seasonality, recurring expense patterns, recurring exceptions).
-- **Never retain:** raw bank credentials, API keys, auth secrets, or raw bulk transaction dumps.
+- **Never retain:** raw bank credentials, OAuth/API tokens, or unrestricted message/transaction dumps.
 - **Recall (`recall()`):** Retrieve business-specific collection delays, prior cash crunches, owner-approved interventions, seasonality, forecast errors, and changed supplier terms BEFORE making any recommendation.
 - **Reflect (`reflect()`):** Answer synthesis questions ("What recurring factors caused liquidity shortfalls?", "Which collection actions actually improved receipts?", "Which forecast assumptions repeatedly failed?", "Has customer X's payment behavior changed?"). Surface exact memory + ledger provenance in the UI, and verify newer facts supersede stale assumptions.
 
 ======================================================================
-5. FINANCE & SAFETY INVARIANTS (NON-NEGOTIABLE)
+6. FINANCE & SAFETY INVARIANTS (NON-NEGOTIABLE)
 ======================================================================
 - Use `decimal.Decimal` for ALL currency math — never binary floats.
 - Store explicit `currency` code (e.g., `INR`) and precision; never mix currencies without a dated FX rate source.
@@ -154,21 +174,21 @@ Expose ONLY these narrow typed tools (every tool MUST enforce tenant ownership, 
 - Flag duplicates, missing dates, sign errors, opening-balance mismatches, and invalid invoice totals.
 - Show explicit assumptions and uncertainty bands; never invent precision when history is sparse.
 - Never allow an LLM to perform arithmetic or invent financial numbers — all numbers come from deterministic Python tools.
-- Zero automatic payments, transfers, loan applications, tax/legal advice, or unapproved accounting writes in MVP.
+- Zero automatic payments, transfers, loan applications, tax/legal/investment advice, or unapproved accounting writes in MVP.
 
 ======================================================================
-6. PROJECT-LOCAL SKILLS TO AUTHOR (.agents/skills/)
+7. PROJECT-LOCAL SKILLS TO AUTHOR (.agents/skills/)
 ======================================================================
-Following `references/dev-skills/anthropics-skills`, create project-local `SKILL.md` files for:
+Following `references/dev-skills/skills`, create project-local `SKILL.md` files for:
 1. `cashflow-domain` — MSME working-capital definitions, assumptions, formula invariants.
 2. `financial-import` — supported CSV/XLSX/PDF formats, Docling/OCR routing, validation rules.
 3. `hindsight-memory` — `retain`/`recall`/`reflect` rules, provenance schema, tenant isolation.
 4. `cashflow-forecast` — deterministic 13-week calculations and base/downside/upside rules.
-5. `agent-safety` — no automated payments, no tax/legal claims, approval gates, audit logs.
+5. `agent-safety` — no automated payments, MCP read-only/allowlist/injection guards, approval gates, audit logs.
 6. `evaluation` — anti-leakage chronological replay benchmark rules.
 
 ======================================================================
-7. EVALUATION & ANTI-LEAKAGE REPLAY BENCHMARK
+8. EVALUATION & ANTI-LEAKAGE REPLAY BENCHMARK
 ======================================================================
 Create 6–12 months of realistic synthetic Indian MSME transactions + at least **20 sequential chronological events** (late collections, partial payments, GST/seasonal spikes, unexpected equipment/cloud expenses, supplier-term changes, owner accept/reject/edit decisions, observed outcomes).
 
@@ -189,21 +209,23 @@ Measure and log actual observed metrics (do NOT claim improvements without test 
 9. Unapproved payment/write actions (`target = 0`)
 
 ======================================================================
-8. LICENSE & INTEGRATION CAUTIONS
+9. LICENSE & INTEGRATION CAUTIONS
 ======================================================================
 - **GPL-3.0 / GPL-2.0 / BSL / Elastic License 2.0:** `erpnext` (GPL-3.0), `django-ledger` (GPL-3.0 / CLA), `beancount` (GPL-2.0), `akaunting` (BSL), `phoenix` (Elastic License 2.0). Treat strictly as study references; do NOT copy code into the product.
 - `modelcontextprotocol/servers` are reference examples, not production-ready integrations.
+- `langchain-ai/langchain-mcp-adapters` was archived on 17 Sep 2026; use `langchain.mcp` / `langchain[mcp]`.
 - Prefer clean adapters and permissively licensed libraries.
 
 ======================================================================
-9. EXECUTION ORDER (VERTICAL SLICES + TDD)
+10. EXECUTION ORDER (VERTICAL SLICES + TDD)
 ======================================================================
 Start by replying with a concise architecture plan and repository layout, then deliver working, tested vertical slices in order (ask before widening scope):
 1. **Foundation:** FastAPI, Next.js, PostgreSQL, migrations, tenant model, Docker Compose, `.env.example`, README.
 2. **Ingestion & Validation:** CSV/XLSX statements, invoice PDFs via Docling (+ PaddleOCR fallback), Polars normalization, provenance & validation tests.
 3. **Deterministic Finance Engine (TDD first):** Cash position, AR/AP aging, recurring expenses, 13-week base/downside/upside forecast + formula tests.
 4. **Hindsight Memory Layer:** Per-tenant bank setup, `retain`/`recall`/`reflect` wrappers, stale-fact override tests.
-5. **LangGraph Agent & Approval Flow:** State graph (`import -> validate -> compute -> forecast -> recall -> explain -> simulate -> human approval -> verify outcome -> retain`), 11 narrow typed tools, checkpointer.
-6. **UI & Observability:** Next.js dashboard, 13-week scenario chart, risk drivers, ledger+memory evidence trail, approval queue, Langfuse traces.
-7. **Evaluation & Demo:** Seeded 12-month MSME dataset, chronological replay script comparing Baseline A vs Baseline B vs Candidate, and verified test report.
+5. **MCP Host & Provider-Neutral Connectors:** Multi-client MCP host (`langchain.mcp`), Zoho Books / Google Workspace / Slack / Razorpay (read-only) + TallyPrime FastMCP stub + local demo mocks, allowlists, token isolation, prompt-injection sanitization.
+6. **LangGraph Agent & Approval Flow:** State graph (`import -> validate -> compute -> forecast -> recall -> explain -> simulate -> human approval -> verify outcome -> retain`), 11 narrow typed tools, checkpointer.
+7. **UI & Observability:** Next.js dashboard, 13-week scenario chart, risk drivers, ledger+memory evidence trail, approval queue, Langfuse traces.
+8. **Evaluation & Demo:** Seeded 12-month MSME dataset, chronological replay script comparing Baseline A vs Baseline B vs Candidate, and verified test report.
 ```

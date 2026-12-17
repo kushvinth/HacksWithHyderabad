@@ -42,6 +42,8 @@ clone_repo "p1-optional" "https://github.com/Nixtla/statsforecast"
 clone_repo "p1-optional" "https://github.com/PaddlePaddle/PaddleOCR"
 clone_repo "p1-optional" "https://github.com/BerriAI/litellm"
 clone_repo "p1-optional" "https://github.com/ComposioHQ/composio"
+clone_repo "p1-optional" "https://github.com/razorpay/razorpay-mcp-server"
+clone_repo "p1-optional" "https://github.com/github/github-mcp-server"
 
 # --- Study patterns ONLY (DO NOT install or copy GPL/BSL/overlapping code) ---
 clone_repo "study-patterns" "https://github.com/agno-agi/agno"
