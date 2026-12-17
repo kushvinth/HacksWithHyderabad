@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22%3E%3Crect x=%222%22 y=%224%22 width=%2236%22 height=%2232%22 rx=%2212%22 fill=%22%231fb85a%22/%3E%3C/svg%3E">
+<title>ArthaMind · App Screens</title>
+<meta name="description" content="ArthaMind app screens: onboarding, meet your first agent, home and a decision chat.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --page: #141413;
+    --panel: #1b1b1a;
+    --line: rgba(255,255,255,0.08);
+    --phone: #ededec;
+    --card: #ffffff;
+    --ink: #161615;
+    --ink-2: #57565a;
+    --ink-3: #8d8c90;
+    --hair: rgba(22,22,21,0.08);
+    --green: #1fb85a;
+    --pink: #e0207a;
+    --violet: #7b5cf0;
+    --brown: #7a5640;
+    --orange: #ef7a1a;
+    --blue: #2f7cf6;
+    --teal: #19b39a;
+    --red: #e5484d;
+    --amber: #d98a0b;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--page); color: #f2f1ee; font-family: "DM Sans", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  html { scrollbar-color: #3a3a38 var(--page); }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+  /* top bar */
+  .top { display: flex; align-items: center; gap: 28px; padding: 18px 40px; border-bottom: 1px solid var(--line); }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; letter-spacing: -0.01em; }
+  .brand svg { width: 26px; height: 26px; }
+  .tabs { display: flex; gap: 22px; font-size: 16px; color: #8f8e8a; }
+  .tabs span.on { color: #f2f1ee; border-bottom: 2px solid #f2f1ee; padding-bottom: 4px; }
+  .top .meta { margin-left: auto; font-family: "JetBrains Mono", monospace; font-size: 12px; color: #8f8e8a; }
+
+  .stage { display: flex; gap: 28px; padding: 40px; align-items: stretch; overflow-x: auto; }
+  .phone {
+    flex: 0 0 330px; height: 712px; background: var(--phone); border-radius: 44px; position: relative;
+    overflow: hidden; color: var(--ink); display: flex; flex-direction: column;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.06);
+  }
+  .status { display: flex; justify-content: space-between; align-items: center; padding: 18px 26px 0; font-size: 13px; font-weight: 600; height: 40px; }
+  .status .icons { display: flex; gap: 5px; align-items: center; }
+  .status .icons i { display: block; background: var(--ink); border-radius: 2px; }
+  .phone:has(> .tag) .status > span:first-child { visibility: hidden; }
+  .tag { position: absolute; top: 16px; left: 18px; z-index: 5; background: rgba(22,22,21,0.55); color: #fff; font-size: 12px; font-weight: 500; padding: 5px 10px; border-radius: 8px; }
+
+  /* mascots */
+  .bot { position: absolute; display: grid; place-items: center; }
+  .bot svg { width: 100%; height: 100%; overflow: visible; }
+  .eyes { fill: #fff; }
+
+  /* screen 1 */
+  .s1 .field { position: relative; flex: 1; }
+  .s1 .title { position: absolute; left: 0; right: 0; top: 42%; text-align: center; }
+  .s1 h1 { margin: 0; font-size: 30px; font-weight: 600; letter-spacing: -0.02em; }
+  .s1 p { margin: 8px auto 0; max-width: 220px; font-size: 14px; line-height: 1.4; color: var(--ink-2); }
+  .float { animation: bob 5s var(--ease) infinite alternate; }
+  .float:nth-child(2n) { animation-duration: 6.5s; }
+  .float:nth-child(3n) { animation-duration: 7.5s; animation-delay: -2s; }
+  @keyframes bob { from { transform: translateY(-4px) rotate(-3deg); } to { transform: translateY(5px) rotate(3deg); } }
+
+  .cta { margin: 0 22px 30px; height: 46px; border: 0; border-radius: 999px; background: var(--ink); color: #fff; font-weight: 600; font-size: 15px; }
+  .ghost { border: 0; background: none; color: var(--ink-2); font-size: 14px; margin: 0 auto 26px; height: 40px; padding: 0 16px; }
+
+  /* screen 2 */
+  .s2 .more { position: absolute; top: 52px; right: 20px; width: 36px; height: 36px; border-radius: 50%; border: 0; background: #fff; display: grid; place-items: center; }
+  .s2 h2 { margin: 74px 0 0; text-align: center; font-size: 22px; font-weight: 600; letter-spacing: -0.01em; }
+  .s2 .hero { flex: 1; display: grid; place-items: center; }
+  .s2 .tile { width: 132px; height: 132px; border-radius: 30px; display: grid; place-items: center; transition: background-color 400ms var(--ease); }
+  .s2 .tile svg { width: 74px; height: 74px; }
+  .s2 .name { text-align: center; font-weight: 600; font-size: 16px; }
+  .s2 .desc { text-align: center; font-size: 13px; color: var(--ink-2); margin: 6px 40px 0; line-height: 1.4; min-height: 36px; }
+  .s2 .pager { display: flex; justify-content: center; gap: 2px; margin: 22px 0 18px; }
+  .s2 .pager button { width: 22px; height: 22px; border: 0; background: none; display: grid; place-items: center; padding: 0; }
+  .s2 .pager button::after { content: ""; width: 5px; height: 5px; border-radius: 50%; background: #c6c5c2; transition: width 250ms var(--ease), background-color 250ms; }
+  .s2 .pager button[aria-current="true"]::after { width: 14px; border-radius: 3px; background: var(--ink); }
+  .s2 .cta { margin-bottom: 6px; }
+  .swap { transition: opacity 220ms var(--ease), transform 220ms var(--ease); }
+  .swap.out { opacity: 0; transform: translateY(6px); }
+
+  /* screen 3 */
+  .s3 .bar { display: flex; align-items: center; gap: 8px; padding: 12px 18px 6px; }
+  .avatar { width: 34px; height: 34px; border-radius: 50%; background: #dcdbd8; display: grid; place-items: center; font-size: 12px; font-weight: 600; color: var(--ink-2); }
+  .round { width: 36px; height: 36px; border-radius: 50%; border: 0; background: #fff; display: grid; place-items: center; }
+  .s3 .bar .round:first-of-type { margin-left: auto; }
+  .s3 .hello { padding: 8px 20px 6px; font-size: 22px; font-weight: 600; letter-spacing: -0.01em; }
+  .s3 .hello small { display: block; font-size: 13px; font-weight: 400; color: var(--ink-2); margin-top: 2px; }
+  .list { list-style: none; margin: 6px 0 0; padding: 0 8px; overflow: auto; flex: 1; }
+  .row { display: flex; gap: 12px; padding: 11px 10px; border-radius: 14px; width: 100%; text-align: left; border: 0; background: none; }
+  .row:hover { background: rgba(255,255,255,0.7); }
+  .row.active { background: #fff; }
+  .row .ic { position: relative; flex: 0 0 40px; height: 40px; }
+  .row .ic svg { width: 40px; height: 40px; }
+  .row .ic .dot { position: absolute; right: -1px; bottom: 0; width: 10px; height: 10px; border-radius: 50%; background: var(--green); border: 2px solid var(--phone); }
+  .row .body { min-width: 0; flex: 1; display: block; }
+  .row .l1, .row .l2 { display: flex; }
+  .row .l2 { display: block; }
+  .row .l1 { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; }
+  .row .chip { font-size: 11px; font-weight: 500; color: var(--ink-2); background: #e2e1de; padding: 2px 7px; border-radius: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 110px; }
+  .row .time { margin-left: auto; font-size: 11px; font-weight: 400; color: var(--ink-3); white-space: nowrap; }
+  .row .l2 { font-size: 12.5px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 3px; }
+  .row .l2 b { font-weight: 600; font-family: "JetBrains Mono", monospace; font-size: 11.5px; }
+  .neg { color: var(--red); } .warn { color: var(--amber); } .pos { color: #158a44; }
+
+  /* screen 4 */
+  .s4 .head { display: flex; align-items: center; gap: 8px; padding: 10px 14px 8px; }
+  .pill { display: flex; align-items: center; gap: 7px; background: #fff; border-radius: 999px; padding: 5px 12px 5px 5px; font-size: 14px; font-weight: 600; }
+  .pill svg { width: 24px; height: 24px; }
+  .s4 .head .round:last-child { margin-left: auto; }
+  .chat { flex: 1; overflow-y: auto; padding: 4px 14px 12px; display: flex; flex-direction: column; gap: 8px; scroll-behavior: smooth; }
+  .msg { background: #fff; border-radius: 16px; padding: 11px 13px; font-size: 13px; line-height: 1.45; max-width: 92%; }
+  .msg.me { align-self: flex-end; background: var(--ink); color: #fff; max-width: 78%; }
+  .msg .num { font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 500; }
+  .msg .src { display: block; margin-top: 6px; font-family: "JetBrains Mono", monospace; font-size: 10.5px; color: var(--ink-3); }
+  .file { align-self: flex-start; display: flex; align-items: center; gap: 9px; background: #fff; border-radius: 12px; padding: 8px 12px 8px 8px; font-size: 12.5px; font-weight: 600; }
+  .file .md { width: 26px; height: 26px; border-radius: 7px; background: #ecebe8; display: grid; place-items: center; font-size: 9px; font-family: "JetBrains Mono", monospace; color: var(--ink-2); }
+  .file small { display: block; font-weight: 400; font-size: 10.5px; color: var(--ink-3); }
+  .ask { background: #fff; border-radius: 16px; padding: 11px 8px 8px; font-size: 13px; }
+  .ask > p { margin: 0 5px 8px; font-weight: 500; line-height: 1.4; }
+  .opt { display: flex; align-items: center; gap: 9px; width: 100%; min-height: 36px; border: 1px solid var(--hair); background: #fff; border-radius: 10px; padding: 7px 9px; font-size: 13px; text-align: left; margin-top: -1px; transition: background-color 150ms; }
+  .opt:hover { background: #f5f4f2; }
+  .opt[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .opt .k { flex: 0 0 18px; height: 18px; border-radius: 5px; background: #efeeeb; color: var(--ink-3); font-size: 10px; display: grid; place-items: center; font-family: "JetBrains Mono", monospace; }
+  .opt[aria-pressed="true"] .k { background: rgba(255,255,255,0.2); color: #fff; }
+  .opt .r { margin-left: auto; font-family: "JetBrains Mono", monospace; font-size: 11px; }
+  .opt[aria-pressed="true"] .r { color: #fff; }
+  .composer { display: flex; align-items: center; gap: 8px; padding: 8px 12px 22px; }
+  .composer .input { flex: 1; height: 38px; border-radius: 999px; background: #fff; display: flex; align-items: center; padding: 0 6px 0 14px; font-size: 13px; color: var(--ink-3); }
+  .composer .input .mic { margin-left: auto; width: 28px; height: 28px; border-radius: 50%; background: #ecebe8; display: grid; place-items: center; }
+  .typing { display: inline-flex; gap: 4px; }
+  .typing i { width: 6px; height: 6px; border-radius: 50%; background: var(--ink-3); animation: blink 1s infinite; }
+  .typing i:nth-child(2) { animation-delay: .15s; } .typing i:nth-child(3) { animation-delay: .3s; }
+  @keyframes blink { 50% { opacity: .25; } }
+  .pop { animation: pop 320ms var(--ease) both; }
+  @keyframes pop { from { opacity: 0; transform: translateY(8px); } }
+
+  /* flows panel */
+  .flows { flex: 0 0 300px; border-radius: 44px; border: 1px solid var(--line); background: var(--panel); padding: 36px 34px; display: flex; flex-direction: column; justify-content: flex-end; }
+  .flows .lead { font-size: 15px; line-height: 1.5; color: #a9a8a4; margin: 0 0 auto; }
+  .flows .lead b { color: #f2f1ee; font-weight: 600; }
+  .flows ol { list-style: none; padding: 0; margin: 0 0 22px; }
+  .flows li button { border: 0; background: none; padding: 3px 0; font-size: 22px; font-weight: 600; letter-spacing: -0.01em; color: #6f6e6a; text-align: left; transition: color 200ms; }
+  .flows li button:hover, .flows li button.on { color: #f2f1ee; }
+  .flows a { color: #a9a8a4; font-size: 15px; text-decoration: none; }
+  .flows a:hover { color: #fff; }
+
+  @media (min-width: 761px) and (max-width: 1720px) {
+    .stage { gap: 18px; padding: 28px 24px; }
+    .phone, .flows { zoom: 0.84; }
+    .flows { flex-basis: 250px; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+  @media (max-width: 760px) {
+    .top { padding: 14px 18px; gap: 14px; flex-wrap: wrap; }
+    .top .meta { display: none; }
+    .stage { flex-direction: column; align-items: center; padding: 22px 12px; overflow: visible; }
+    .phone { flex: none; width: 100%; max-width: 360px; }
+    .flows { flex: none; width: 100%; max-width: 360px; min-height: 0; padding: 28px; }
+    .flows .lead { margin-bottom: 20px; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="4" width="36" height="32" rx="12" fill="#1fb85a"/><rect x="13" y="14" width="4" height="10" rx="2" transform="rotate(-14 15 19)" fill="#fff"/><rect x="22" y="14" width="4" height="10" rx="2" transform="rotate(-14 24 19)" fill="#fff"/></svg>
+    ArthaMind
+  </div>
+  <nav class="tabs" aria-label="Views"><span class="on">Screens</span><span>Flows</span></nav>
+  <span class="meta">Vardhan Precision Components · demo data</span>
+</header>
+
+<main class="stage">
+  <!-- 1. Onboarding -->
+  <section class="phone s1" id="scr-1" aria-label="Onboarding screen">
+    <span class="tag">Onboarding</span>
+    <div class="status"><span>9:41</span><span class="icons" aria-hidden="true"><i style="width:14px;height:8px"></i><i style="width:20px;height:9px"></i></span></div>
+    <div class="field" aria-hidden="true" id="field"></div>
+    <div class="title" style="top:44%">
+      <h1>ArthaMind</h1>
+      <p>A money team for your business that remembers why you decided.</p>
+    </div>
+    <button class="cta" type="button" data-go="2">Sign in</button>
+  </section>
+
+  <!-- 2. Meet your first agent -->
+  <section class="phone s2" id="scr-2" aria-label="Meet your first agent">
+    <span class="tag">Agents</span>
+    <div class="status"><span>9:41</span><span class="icons" aria-hidden="true"><i style="width:14px;height:8px"></i><i style="width:20px;height:9px"></i></span></div>
+    <button class="more" type="button" aria-label="More options"><svg width="16" height="4" viewBox="0 0 16 4" aria-hidden="true"><circle cx="2" cy="2" r="1.6"/><circle cx="8" cy="2" r="1.6"/><circle cx="14" cy="2" r="1.6"/></svg></button>
+    <h2>Meet your first agent</h2>
+    <div class="hero"><div class="tile swap" id="agentTile"></div></div>
+    <div class="swap" id="agentText" aria-live="polite">
+      <div class="name" id="agentName"></div>
+      <div class="desc" id="agentDesc"></div>
+    </div>
+    <div class="pager" id="pager" role="tablist" aria-label="Agents"></div>
+    <button class="cta" type="button" data-go="4">Start chat</button>
+    <button class="ghost" type="button">Create my own</button>
+  </section>
+
+  <!-- 3. Home -->
+  <section class="phone s3" id="scr-3" aria-label="Home">
+    <span class="tag">Home</span>
+    <div class="status"><span>9:41</span><span class="icons" aria-hidden="true"><i style="width:14px;height:8px"></i><i style="width:20px;height:9px"></i></span></div>
+    <div class="bar">
+      <div class="avatar" aria-label="Signed in as Vardhan">VP</div>
+      <button class="round" type="button" aria-label="Search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#161615" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+      <button class="round" type="button" aria-label="New chat"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#161615" stroke-width="2.2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+    </div>
+    <div class="hello">Good morning<small>Cash today ₹6.5L · keep ₹1.5L aside</small></div>
+    <ul class="list" id="inbox"></ul>
+  </section>
+
+  <!-- 4. Decision chat -->
+  <section class="phone s4" id="scr-4" aria-label="Decision chat">
+        <div class="status"><span>9:41</span><span class="icons" aria-hidden="true"><i style="width:14px;height:8px"></i><i style="width:20px;height:9px"></i></span></div>
+    <div class="head">
+      <button class="round" type="button" aria-label="Back" data-go="3"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#161615" stroke-width="2.6" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+      <div class="pill" id="chatPill"></div>
+      <button class="round" type="button" aria-label="Show forecast"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#161615" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></button>
+    </div>
+    <div class="chat" id="chat" aria-live="polite">
+      <div class="msg">You want to buy <span class="num">₹4.0L</span> of raw stock on Day 8. On paper it looks safe: lowest cash <span class="num">₹3.0L</span>.</div>
+      <div class="msg">But Apex Retail pays on Day 10 only after the signed GRN is uploaded. <b>INV-2026-089</b> has none yet, so I expect their <span class="num">₹4.0L</span> around Day 30. Buy now and you are <span class="num neg">₹1.0L</span> short on Day 25, right when GST is due.
+        <span class="src">memory · customer:Apex Retail:payment_rule</span></div>
+      <div class="file"><span class="md">CSV</span><span>30-day-cash-plan.csv<small>exact figures · 2.4 KB</small></span></div>
+      <div class="ask" id="ask">
+        <p>What do you want to do with the order?</p>
+        <div id="opts"></div>
+      </div>
+    </div>
+    <div class="composer">
+      <button class="round" type="button" aria-label="Attach"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#161615" stroke-width="2.2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+      <div class="input">Ask ArthaMind<span class="mic" aria-hidden="true"><svg width="12" height="14" viewBox="0 0 24 28" fill="#57565a"><rect x="7" y="1" width="10" height="17" rx="5"/><path d="M3 13a9 9 0 0 0 18 0" fill="none" stroke="#57565a" stroke-width="2.4"/><path d="M12 22v5" stroke="#57565a" stroke-width="2.4"/></svg></span></div>
+    </div>
+  </section>
+
+  <!-- Flows -->
+  <aside class="flows" aria-label="Flows">
+    <p class="lead"><b>ArthaMind</b> imports your books, warns you before cash runs short, and remembers how each decision turned out. It never moves money, and every figure is exact.</p>
+    <ol>
+      <li><button type="button" data-go="1">Onboarding</button></li>
+      <li><button type="button" data-go="2">Meet your agents</button></li>
+      <li><button type="button" data-go="3">Home</button></li>
+      <li><button type="button" data-go="4">Decision chat</button></li>
+    </ol>
+    <a href="https://github.com/kushvinth/HacksWithHyderabad">See the code</a>
+  </aside>
+</main>
+
+<script>
+  // Mascot shapes: blob, circle, square, hexagon, drop, triangle. Eyes are two slanted pills.
+  const SHAPES = {
+    blob: 'M50 8c18 0 22 12 32 16s14 18 6 30-4 26-20 34-30 6-42-2S6 68 8 52 10 26 20 18 36 8 50 8Z',
+    circle: 'M50 6a44 44 0 1 1 0 88a44 44 0 1 1 0-88Z',
+    square: 'M28 8h44a20 20 0 0 1 20 20v44a20 20 0 0 1-20 20H28A20 20 0 0 1 8 72V28A20 20 0 0 1 28 8Z',
+    hex: 'M50 4l40 22v48L50 96 10 74V26Z',
+    drop: 'M50 4c14 22 38 40 38 62a38 38 0 0 1-76 0C12 44 36 26 50 4Z',
+    tri: 'M50 8c6 0 9 4 12 9l32 58c4 8-1 17-10 17H16c-9 0-14-9-10-17l32-58c3-5 6-9 12-9Z',
+  };
+  function mascot(shape, color, rot = 0, eyeY = 50) {
+    return `<svg viewBox="0 0 100 100" aria-hidden="true"><g transform="rotate(${rot} 50 50)"><path d="${SHAPES[shape]}" fill="${color}"/>
+      <rect class="eyes" x="36" y="${eyeY - 12}" width="8" height="22" rx="4" transform="rotate(-14 40 ${eyeY})"/>
+      <rect class="eyes" x="54" y="${eyeY - 12}" width="8" height="22" rx="4" transform="rotate(-14 58 ${eyeY})"/></g></svg>`;
+  }
+
+  const AGENTS = [
+    { id: 'cash', name: 'Cash Watch', shape: 'blob', color: 'var(--green)', desc: 'Warns you before cash drops under the ₹1.5L you keep aside.' },
+    { id: 'decide', name: 'Decision Lab', shape: 'square', color: 'var(--pink)', desc: 'Buy now, split or wait? Compares each choice with exact figures.' },
+    { id: 'collect', name: 'Collections', shape: 'circle', color: 'var(--orange)', desc: 'Knows who pays late and why. Drafts the call, you approve it.' },
+    { id: 'memory', name: 'Memory', shape: 'hex', color: 'var(--violet)', desc: 'Keeps what happened after each decision and uses it next time.' },
+    { id: 'ca', name: 'CA Review', shape: 'drop', color: 'var(--blue)', desc: 'Sends every plan to your accountant to check before it counts.' },
+  ];
+
+  // Screen 1: floating agents
+  const field = document.getElementById('field');
+  const SPOTS = [
+    ['blob','var(--green)',-8,  48,  56, 70],
+    ['circle','var(--pink)',8, 184, 76, 52],
+    ['hex','var(--violet)',-10, 0, 180, 46],
+    ['circle','var(--brown)',16, 284, 168, 58],
+    ['drop','var(--orange)',-20, -26, 300, 80],
+    ['square','var(--red)',12, 296, 318, 52],
+    ['square','var(--blue)',-6, 12, 452, 56],
+    ['hex','var(--orange)',14, 118, 470, 66],
+    ['circle','var(--teal)',-4, 252, 444, 50],
+  ];
+  field.innerHTML = SPOTS.map(([s, c, r, x, y, w]) =>
+    `<div class="bot float" style="left:${x}px;top:${y}px;width:${w}px;height:${w}px">${mascot(s, c, r)}</div>`).join('');
+
+  // Screen 2: agent pager
+  let current = 1;
+  const tile = document.getElementById('agentTile');
+  const text = document.getElementById('agentText');
+  const pager = document.getElementById('pager');
+  pager.innerHTML = AGENTS.map((a, i) => `<button type="button" role="tab" aria-label="${a.name}" data-i="${i}"></button>`).join('');
+  function showAgent(i, animate = true) {
+    current = (i + AGENTS.length) % AGENTS.length;
+    const a = AGENTS[current];
+    const apply = () => {
+      tile.style.backgroundColor = a.color;
+      tile.innerHTML = mascot('square', 'transparent', 0, 52).replace('fill="transparent"', 'fill="none"');
+      document.getElementById('agentName').textContent = a.name;
+      document.getElementById('agentDesc').textContent = a.desc;
+      pager.querySelectorAll('button').forEach((b, k) => { b.setAttribute('aria-current', k === current); b.setAttribute('aria-selected', k === current); });
+      tile.classList.remove('out'); text.classList.remove('out');
+    };
+    if (!animate) return apply();
+    tile.classList.add('out'); text.classList.add('out');
+    setTimeout(apply, 200);
+  }
+  pager.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) showAgent(+b.dataset.i); });
+  pager.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') { showAgent(current + 1); pager.children[current]?.focus(); }
+    if (e.key === 'ArrowLeft') { showAgent(current - 1); pager.children[current]?.focus(); }
+  });
+  let sx = null;
+  tile.parentElement.addEventListener('pointerdown', (e) => sx = e.clientX);
+  tile.parentElement.addEventListener('pointerup', (e) => { if (sx !== null && Math.abs(e.clientX - sx) > 30) showAgent(current + (e.clientX < sx ? 1 : -1)); sx = null; });
+  showAgent(1, false);
+
+  // Screen 3: inbox
+  const INBOX = [
+    { a: 'cash', chip: 'Day 20 alert', time: '9:02 AM', live: true, line: 'Cash dips to <b class="warn">₹0.0L</b> on Day 20 if you buy now.' },
+    { a: 'decide', chip: 'Stock order', time: '8:47 AM', active: true, line: 'Buy now, split or wait on the <b>₹4.0L</b> order?' },
+    { a: 'collect', chip: 'Apex Retail', time: 'Yesterday', line: 'No signed GRN on INV-2026-089. Expect Day 30.' },
+    { a: 'memory', chip: 'Belief updated', time: 'Tue', line: 'Replaced "Apex is always 18 days late". History kept.' },
+    { a: 'ca', chip: 'Reviewed', time: 'Mon', line: 'Your CA approved the November cash plan.' },
+    { a: 'collect', chip: 'On hold', time: '12 Dec', line: 'Zenith <b>₹85,000</b> on quality hold. Not counted.' },
+  ];
+  const byId = Object.fromEntries(AGENTS.map((a) => [a.id, a]));
+  document.getElementById('inbox').innerHTML = INBOX.map((r) => {
+    const a = byId[r.a];
+    return `<li><button type="button" class="row${r.active ? ' active' : ''}" data-go="4">
+      <span class="ic">${mascot(a.shape, a.color)}${r.live ? '<span class="dot"></span>' : ''}</span>
+      <span class="body"><span class="l1">${a.name}<span class="chip">${r.chip}</span><span class="time">${r.time}</span></span>
+      <span class="l2">${r.line}</span></span></button></li>`;
+  }).join('');
+
+  // Screen 4: decision chat. Figures computed from the scenario, not typed.
+  document.getElementById('chatPill').innerHTML = mascot('square', 'var(--pink)') + 'Decision Lab';
+  const OPENING = 6.5, FLOOR = 1.5;
+  const FIXED = [{ day: 5, amt: 2.5 }, { day: 15, amt: -3 }, { day: 20, amt: -2 }, { day: 25, amt: -1 }, { day: 30, amt: 4 }];
+  const PLANS = {
+    now:   { label: 'Buy all of it now', ev: [{ day: 8, amt: -4 }] },
+    split: { label: 'Split it, ₹2.0L now and ₹2.0L on Day 30', ev: [{ day: 8, amt: -2 }, { day: 30, amt: -2 }] },
+    defer: { label: 'Wait until Apex pays', ev: [{ day: 30, amt: -4 }] },
+  };
+  function run(plan) {
+    let b = OPENING, low = Infinity, lowDay = 0, under = 0;
+    const ev = [...FIXED, ...PLANS[plan].ev];
+    for (let d = 0; d <= 30; d++) {
+      for (const e of ev) if (e.day === d) b = Math.round((b + e.amt) * 10) / 10;
+      if (b < low) { low = b; lowDay = d; }
+      if (b < FLOOR) under++;
+    }
+    return { low, lowDay, under };
+  }
+  const L = (n) => (n < 0 ? '-₹' : '₹') + Math.abs(n).toFixed(1) + 'L';
+  const R = { now: run('now'), split: run('split'), defer: run('defer') };
+  const OPTS = [
+    { k: 'A', id: 'now', text: 'Buy now', r: L(R.now.low), cls: 'neg' },
+    { k: 'B', id: 'split', text: 'Split 2 + 2', r: L(R.split.low), cls: 'warn' },
+    { k: 'C', id: 'defer', text: 'Wait for Apex', r: L(R.defer.low), cls: 'pos' },
+    { k: 'D', id: 'grn', text: 'Ask Apex for the GRN', r: 'call', cls: '' },
+    { k: 'E', id: 'ca', text: 'Send to my CA', r: 'review', cls: '' },
+  ];
+  const optsEl = document.getElementById('opts');
+  optsEl.innerHTML = OPTS.map((o) => `<button type="button" class="opt" aria-pressed="false" data-id="${o.id}"><span class="k">${o.k}</span>${o.text}<span class="r ${o.cls}">${o.r}</span></button>`).join('');
+
+  const REPLIES = {
+    now: () => `Then cash bottoms at <span class="num neg">${L(R.now.low)}</span> on Day ${R.now.lowDay}, under your floor for ${R.now.under} days. Payroll clears. GST does not. I would not do this one.`,
+    split: () => `Lowest cash <span class="num warn">${L(R.split.low)}</span> on Day ${R.split.lowDay}. Never overdrawn, but under your ₹1.5L floor for ${R.split.under} days. Payroll and GST both clear.`,
+    defer: () => `Lowest cash <span class="num pos">${L(R.defer.low)}</span>. Your ₹1.5L floor holds all month. The cost: the stock lands about 3 weeks later.`,
+    grn: () => `I drafted a call to Apex: "Please upload the signed GRN for INV-2026-089." Nothing goes out until you tap approve.`,
+    ca: () => `Sent to your CA with all three options and the figures behind them. I will note what they decide in your Decision Journal.`,
+  };
+  const chat = document.getElementById('chat');
+  let busy = false;
+  optsEl.addEventListener('click', (e) => {
+    const b = e.target.closest('.opt'); if (!b || busy) return;
+    busy = true;
+    optsEl.querySelectorAll('.opt').forEach((o) => o.setAttribute('aria-pressed', o === b));
+    chat.querySelectorAll('.reply').forEach((n) => n.remove());
+    const o = OPTS.find((x) => x.id === b.dataset.id);
+    const me = document.createElement('div'); me.className = 'msg me pop reply'; me.textContent = o.text; chat.appendChild(me);
+    const bot = document.createElement('div'); bot.className = 'msg pop reply'; bot.innerHTML = '<span class="typing" aria-label="typing"><i></i><i></i><i></i></span>'; chat.appendChild(bot);
+    chat.scrollTop = chat.scrollHeight;
+    setTimeout(() => {
+      bot.innerHTML = REPLIES[o.id]() + '<span class="src">exact decimal maths · nothing sent without you</span>';
+      chat.scrollTop = chat.scrollHeight; busy = false;
+    }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 650);
+  });
+
+  // Flow buttons and in-screen links scroll to a screen and mark it.
+  document.addEventListener('click', (e) => {
+    const g = e.target.closest('[data-go]'); if (!g) return;
+    const n = g.dataset.go;
+    if (n === '4' && g.classList.contains('row') === false && g.closest('#scr-2')) { /* start chat from agent */ }
+    const el = document.getElementById('scr-' + n);
+    el.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'center' });
+    document.querySelectorAll('.flows li button').forEach((b) => b.classList.toggle('on', b.dataset.go === n));
+  });
+</script>
+</body>
+</html>
