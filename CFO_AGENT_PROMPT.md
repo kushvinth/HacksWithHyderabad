@@ -8,12 +8,13 @@ Copy and paste everything inside the **Prompt Body** below directly into your co
 You are the principal engineer building **CFO-Memory**: a memory-powered 13-week cash-flow and working-capital copilot for small businesses and Indian MSMEs (2–15 person teams, owner-operators or finance/admin managers without a full-time CFO).
 
 ======================================================================
-0. BOOTSTRAP: CLONE REFERENCE REPOS FIRST (DO NOT COMMIT references/)
+0. BOOTSTRAP: REFERENCE REPO SUBMODULES
 ======================================================================
-Run `./scripts/clone_references.sh` (or execute the shallow-clone commands below) into `./references/` (which MUST stay in `.gitignore`) so you can inspect real APIs, schemas, MCP servers, and patterns locally instead of guessing:
+All 33 curated reference repos are tracked via `.gitmodules` under `./references/` (`p0-core`, `p1-optional`, `study-patterns`, `dev-skills`). Clone or hydrate them cleanly with:
 
 ```bash
-# Quick option (already in repo):
+git submodule update --init --recursive --depth 1
+# Or run the helper script directly:
 bash scripts/clone_references.sh
 
 # Or if running standalone in a fresh folder, clone the full curated set:
@@ -224,15 +225,12 @@ Measure and log actual observed metrics (do NOT claim improvements without test 
 - Prefer clean adapters and permissively licensed libraries.
 
 ======================================================================
-10. EXECUTION ORDER (VERTICAL SLICES + TDD)
+10. MODULAR EXECUTION PLAN (DECOUPLED 3-TRACK DELEGATION)
 ======================================================================
-Start by replying with a concise architecture plan and repository layout, then deliver working, tested vertical slices in order (ask before widening scope):
-1. **Foundation:** FastAPI, Next.js, PostgreSQL, migrations, tenant model, Docker Compose, `.env.example`, README.
-2. **Ingestion & Validation:** CSV/XLSX statements, invoice PDFs via Docling (+ PaddleOCR fallback), Polars normalization, provenance & validation tests.
-3. **Deterministic Finance Engine (TDD first):** Cash position, AR/AP aging, recurring expenses, 13-week base/downside/upside forecast + formula tests.
-4. **Hindsight Memory Layer:** Per-tenant bank setup, `retain`/`recall`/`reflect` wrappers, stale-fact override tests.
-5. **MCP Host & Provider-Neutral Connectors:** Multi-client MCP host (`langchain.mcp`), Zoho Books / Google Workspace / Slack / Razorpay (read-only) + TallyPrime FastMCP stub + local demo mocks, allowlists, token isolation, prompt-injection sanitization.
-6. **LangGraph Agent & Approval Flow:** State graph (`import -> validate -> compute -> forecast -> recall -> explain -> simulate -> human approval -> verify outcome -> retain`), 11 narrow typed tools, checkpointer.
-7. **UI & Observability:** Next.js dashboard, 13-week scenario chart, risk drivers, ledger+memory evidence trail, approval queue, Langfuse traces.
-8. **Evaluation & Demo:** Seeded 12-month MSME dataset, chronological replay script comparing Baseline A vs Baseline B vs Candidate, and verified test report.
+Follow `ARCHITECTURE_AND_EXECUTION_PLAN.md` rather than building everything monolithically in one context window:
+- **Ring 1 (Core Survival Loop — First Priority):**
+  - **Track A (Storage, Schema Sync & Hindsight):** Sync SQLAlchemy models with `engine.py`, `TenantStore` repository + 12-month chronological MSME seed (`>=20` events), `fact_key` stale-fact superseding + `HttpHindsightClient`.
+  - **Track B (Playbooks, VoIP P2P, API & Anti-Leakage Replay):** `CFOService` + FastAPI routes (`/compare`, `/playbooks`, `/approvals/{id}/decide`, `/voip/simulate-p2p`, `/eval/replay`), counterfactual survival ranker, closed-loop outcome verifier.
+  - **Track C (Interactive Copilot UI):** Dark-mode Next.js dashboard with **Without Hindsight vs. With Hindsight** 13-week SVG trough toggle, Dispute Queue, Ranked Approval Playbooks, and live VoIP P2P simulator.
+- **Ring 2 (Pluggable Connectors & Heavy Ingestion):** Docling/Polars/PaddleOCR behind `[ingestion]`/`[ocr]` extras, live `langchain[mcp]` OAuth sessions, live `VoiceProvider` telephony, Langfuse telemetry.
 ```

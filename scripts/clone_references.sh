@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # Shallow-clone curated reference and build repositories for CFO-Memory.
-# Clones into ./references (gitignored) organized by role so the coding agent
+# Clones into ./references (tracked as Git submodules in .gitmodules) so agents
 # can inspect APIs and patterns without polluting the product codebase.
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

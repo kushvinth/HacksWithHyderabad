@@ -4,7 +4,7 @@ from datetime import date, datetime
 from decimal import Decimal
 from typing import Optional
 
-from sqlalchemy import Date, DateTime, ForeignKey, Numeric, String, Text, UniqueConstraint
+from sqlalchemy import Boolean, Date, DateTime, ForeignKey, Integer, Numeric, String, Text, UniqueConstraint
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
@@ -67,6 +67,10 @@ class Invoice(Base):
     paid_amount: Mapped[Decimal] = mapped_column(Numeric(18, 2), default=Decimal("0.00"))
     currency: Mapped[str] = mapped_column(String(3), default="INR", nullable=False)
     status: Mapped[str] = mapped_column(String(32), default="open", nullable=False)
+    discretionary: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    disputed: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    dispute_reason: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    behavioral_delay_days: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     source_file_id: Mapped[Optional[str]] = mapped_column(ForeignKey("source_files.id"))
 
 
@@ -78,7 +82,11 @@ class ApprovalAction(Base):
     action_type: Mapped[str] = mapped_column(String(64), nullable=False)
     payload_json: Mapped[str] = mapped_column(Text, nullable=False)
     status: Mapped[str] = mapped_column(String(32), default="pending_approval", nullable=False)
+    expected_cash_impact: Mapped[Decimal] = mapped_column(
+        Numeric(18, 2), default=Decimal("0.00"), nullable=False
+    )
     rationale: Mapped[Optional[str]] = mapped_column(Text)
+    outcome_notes: Mapped[Optional[str]] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
 
 

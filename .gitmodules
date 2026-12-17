@@ -1,0 +1,99 @@
+[submodule "references/p0-core/hindsight"]
+	path = references/p0-core/hindsight
+	url = https://github.com/vectorize-io/hindsight
+[submodule "references/p0-core/langgraph"]
+	path = references/p0-core/langgraph
+	url = https://github.com/langchain-ai/langgraph
+[submodule "references/p0-core/docling"]
+	path = references/p0-core/docling
+	url = https://github.com/docling-project/docling
+[submodule "references/p0-core/polars"]
+	path = references/p0-core/polars
+	url = https://github.com/pola-rs/polars
+[submodule "references/p0-core/langfuse"]
+	path = references/p0-core/langfuse
+	url = https://github.com/langfuse/langfuse
+[submodule "references/p1-optional/pydantic-ai"]
+	path = references/p1-optional/pydantic-ai
+	url = https://github.com/pydantic/pydantic-ai
+[submodule "references/p1-optional/duckdb"]
+	path = references/p1-optional/duckdb
+	url = https://github.com/duckdb/duckdb
+[submodule "references/p1-optional/statsforecast"]
+	path = references/p1-optional/statsforecast
+	url = https://github.com/Nixtla/statsforecast
+[submodule "references/p1-optional/PaddleOCR"]
+	path = references/p1-optional/PaddleOCR
+	url = https://github.com/PaddlePaddle/PaddleOCR
+[submodule "references/p1-optional/litellm"]
+	path = references/p1-optional/litellm
+	url = https://github.com/BerriAI/litellm
+[submodule "references/p1-optional/composio"]
+	path = references/p1-optional/composio
+	url = https://github.com/ComposioHQ/composio
+[submodule "references/p1-optional/razorpay-mcp-server"]
+	path = references/p1-optional/razorpay-mcp-server
+	url = https://github.com/razorpay/razorpay-mcp-server
+[submodule "references/p1-optional/github-mcp-server"]
+	path = references/p1-optional/github-mcp-server
+	url = https://github.com/github/github-mcp-server
+[submodule "references/study-patterns/agno"]
+	path = references/study-patterns/agno
+	url = https://github.com/agno-agi/agno
+[submodule "references/study-patterns/openclaw"]
+	path = references/study-patterns/openclaw
+	url = https://github.com/openclaw/openclaw
+[submodule "references/study-patterns/hermes-agent"]
+	path = references/study-patterns/hermes-agent
+	url = https://github.com/NousResearch/hermes-agent
+[submodule "references/study-patterns/supermemory"]
+	path = references/study-patterns/supermemory
+	url = https://github.com/supermemoryai/supermemory
+[submodule "references/study-patterns/mem0"]
+	path = references/study-patterns/mem0
+	url = https://github.com/mem0ai/mem0
+[submodule "references/study-patterns/graphiti"]
+	path = references/study-patterns/graphiti
+	url = https://github.com/getzep/graphiti
+[submodule "references/study-patterns/cognee"]
+	path = references/study-patterns/cognee
+	url = https://github.com/topoteretes/cognee
+[submodule "references/study-patterns/letta"]
+	path = references/study-patterns/letta
+	url = https://github.com/letta-ai/letta
+[submodule "references/study-patterns/django-ledger"]
+	path = references/study-patterns/django-ledger
+	url = https://github.com/arrobalytics/django-ledger
+[submodule "references/study-patterns/erpnext"]
+	path = references/study-patterns/erpnext
+	url = https://github.com/frappe/erpnext
+[submodule "references/study-patterns/akaunting"]
+	path = references/study-patterns/akaunting
+	url = https://github.com/akaunting/akaunting
+[submodule "references/study-patterns/beancount"]
+	path = references/study-patterns/beancount
+	url = https://github.com/beancount/beancount
+[submodule "references/study-patterns/actual"]
+	path = references/study-patterns/actual
+	url = https://github.com/actualbudget/actual
+[submodule "references/study-patterns/phoenix"]
+	path = references/study-patterns/phoenix
+	url = https://github.com/Arize-ai/phoenix
+[submodule "references/study-patterns/servers"]
+	path = references/study-patterns/servers
+	url = https://github.com/modelcontextprotocol/servers
+[submodule "references/dev-skills/superpowers"]
+	path = references/dev-skills/superpowers
+	url = https://github.com/obra/superpowers
+[submodule "references/dev-skills/ponytail"]
+	path = references/dev-skills/ponytail
+	url = https://github.com/DietrichGebert/ponytail
+[submodule "references/dev-skills/rtk"]
+	path = references/dev-skills/rtk
+	url = https://github.com/rtk-ai/rtk
+[submodule "references/dev-skills/context7"]
+	path = references/dev-skills/context7
+	url = https://github.com/upstash/context7
+[submodule "references/dev-skills/skills"]
+	path = references/dev-skills/skills
+	url = https://github.com/anthropics/skills

@@ -1,16 +1,16 @@
 import React from "react";
+import "./globals.css";
 
 export const metadata = {
   title: "CFO-Memory · Cash-Flow & Working-Capital Copilot",
-  description: "13-week cash outlook and experiential memory for MSMEs",
+  description:
+    "13-week cash trough forecasting, Hindsight experiential memory, and human-approved survival playbooks for MSMEs.",
 };
 
 export default function RootLayout({children}: {children: React.ReactNode}) {
   return (
     <html lang="en">
-      <body style={{margin: 0, backgroundColor: "#0A0A0A", color: "#FAFAFA", fontFamily: "system-ui, sans-serif"}}>
-        {children}
-      </body>
+      <body>{children}</body>
     </html>
   );
 }

@@ -68,6 +68,8 @@ Adding **VoIP / Voice AI** makes the product uniquely practical for Indian MSMEs
 
 ## 4. Technical Stack & Separation of Responsibilities
 
+See [ARCHITECTURE_AND_EXECUTION_PLAN.md](./ARCHITECTURE_AND_EXECUTION_PLAN.md) for the revised **2-Ring Decoupled Architecture**, dependency diet, frozen REST API contract, and parallel **3-Track Multi-Agent Delegation Plan** (`Track A` Storage & Hindsight + `Track B` Playbooks, VoIP & Replay Evals + `Track C` Interactive Next.js Copilot Dashboard).
+
 | Layer | Choice | Role |
 | --- | --- | --- |
 | **Backend & MCP Host** | Python + FastAPI | Typed API, tenant isolation, audit logs, multi-client MCP host |

@@ -11,5 +11,5 @@ out/
 .venv/
 __pycache__/
 *.pyc
-references/
+my-video/**/references/
 *.log

@@ -9,19 +9,27 @@ dependencies = [
   "pydantic>=2.9.0",
   "pydantic-settings>=2.6.0",
   "sqlalchemy>=2.0.36",
-  "psycopg[binary]>=3.2.3",
-  "alembic>=1.14.0",
-  "polars>=1.14.0",
-  "docling>=2.8.0",
-  "langgraph>=0.2.50",
-  "langchain[mcp]>=0.3.0",
-  "hindsight-client>=0.1.0",
   "httpx>=0.28.0",
-  "langfuse>=2.55.0",
 ]
 
 [project.optional-dependencies]
+postgres = ["psycopg[binary]>=3.2.3", "alembic>=1.14.0"]
+agent = ["langgraph>=0.2.50"]
+mcp = ["langchain[mcp]>=0.3.0"]
+memory = ["hindsight-client>=0.1.0"]
+ingestion = ["polars>=1.14.0", "docling>=2.8.0"]
 ocr = ["paddleocr>=2.9.0"]
+observability = ["langfuse>=2.55.0"]
+full = [
+  "psycopg[binary]>=3.2.3",
+  "alembic>=1.14.0",
+  "langgraph>=0.2.50",
+  "langchain[mcp]>=0.3.0",
+  "hindsight-client>=0.1.0",
+  "polars>=1.14.0",
+  "docling>=2.8.0",
+  "langfuse>=2.55.0",
+]
 dev = ["pytest>=8.3.0", "ruff>=0.8.0"]
 
 [tool.pytest.ini_options]
