@@ -780,6 +780,7 @@ def _projection_json(p: Projection) -> dict[str, Any]:
         "shifted": [{"event_id": s.event_id, "label": s.label, "amount": str(s.amount), "counterparty_id": s.counterparty_id,
                      "nominal_day": s.nominal_day, "expected_day": s.expected_day, "reason": s.reason,
                      "delay_days": s.delay_days, "profile_id": s.profile_id} for s in p.shifted],
+        "series": [format(q2(pt.closing), "f") for pt in p.series],
     }
 
 
