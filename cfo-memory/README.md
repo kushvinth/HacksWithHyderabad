@@ -79,12 +79,12 @@ All settings are environment variables. `cfo-memory/.env.example` lists them wit
 |---|---|---|
 | `ENVIRONMENT` | `dev` | `dev`, `staging` or `prod`. In `prod` the app refuses to start with `DEMO_MODE=true`. |
 | `DATABASE_URL` | `sqlite:///./cfo_memory.db` | SQLAlchemy URL. Use `postgresql+psycopg://...` outside local dev. |
-| `DB_AUTO_MIGRATE` | `false` | `true` runs `alembic upgrade head` on startup. |
+| `DB_AUTO_MIGRATE` | `false` (code), `true` (Docker image and compose) | `true` runs `alembic upgrade head` on startup. |
 | `DEMO_MODE` | `false` in code, `true` in compose | Enables demo seed, demo login, demo reset and the legacy playground. |
 | `SESSION_TTL_HOURS` | `12` | Lifetime of a bearer session token. |
 | `RATE_LIMIT_PER_MINUTE` | `120` | Per-client request limit. `0` disables it. |
 | `CORS_ORIGINS` | `http://localhost:3000` | Comma-separated list of allowed browser origins. |
-| `LOG_FORMAT` | `json` | `json` (one object per line, for log shippers) or `text`. |
+| `LOG_FORMAT` | `text` | `json` (one object per line, for log shippers) or `text`. Use `json` in production. |
 | `WORKERS` | `1` | Number of uvicorn worker processes. |
 | `UI_DIR` | `cfo-memory/ui` | Directory served at `/app`. Not mounted if missing. |
 | `HINDSIGHT_ENABLED` | `false` in code, `true` in compose | Use the real Hindsight client. When false the app runs on in-process FakeMemory. |

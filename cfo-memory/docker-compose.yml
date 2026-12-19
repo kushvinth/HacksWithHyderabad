@@ -60,7 +60,7 @@ services:
       DEMO_MODE: ${DEMO_MODE:-true}
       # Schema is owned by Alembic: the entrypoint runs `alembic upgrade head`, and init_db re-checks.
       DB_AUTO_MIGRATE: ${DB_AUTO_MIGRATE:-true}
-      WORKERS: ${BACKEND_WORKERS:-2}
+      WORKERS: ${BACKEND_WORKERS:-1}
       UI_DIR: /app/ui
     ports:
       - "8000:8000"
