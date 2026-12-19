@@ -1,134 +1,178 @@
+"""FastAPI application factory (spec §4-§5, §19, §24)."""
+
 from __future__ import annotations
 
-from typing import Literal
+import importlib
+import inspect
+import logging
+import pkgutil
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+from types import ModuleType
+from typing import Any, Optional
 
-from fastapi import FastAPI, HTTPException
+from fastapi import APIRouter, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
+from sqlalchemy import text
 
-from app.api.service import CFOService
-from app.config import settings
+from app.api.errors import register_error_handlers
+from app.api.legacy import router as legacy_router
+from app.config import Settings, settings as default_settings
+from app.db.session import SessionLocal, init_db, make_engine, make_session_factory
+from app.memory.fake import FakeMemory
+from app.memory.port import MemoryPort
+from app.services.common import outbox_pending
 
-app = FastAPI(title="CFO-Memory API", version="0.1.0")
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["http://localhost:3000", "http://127.0.0.1:3000"],
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+logger = logging.getLogger(__name__)
 
-service = CFOService()
-
-
-class ApprovalDecisionRequest(BaseModel):
-    decision: Literal["approved", "rejected"]
-    rationale: str = ""
+API_PREFIX = "/api/v1"
+ROUTERS_PACKAGE = "app.api.routers"
+WORKERS_PACKAGE = "app.workers"
 
 
-class VoipSimulateP2PRequest(BaseModel):
-    invoice_id: str
-    promised_date: str
-    payment_rule: str
-    approved_by_human: bool = False
+def _iter_package_modules(package_name: str) -> list[tuple[str, Optional[ModuleType], Optional[BaseException]]]:
+    """Import every direct submodule of a package; returns (name, module|None, error|None)."""
+    package = importlib.import_module(package_name)
+    found: list[tuple[str, Optional[ModuleType], Optional[BaseException]]] = []
+    for info in sorted(pkgutil.iter_modules(package.__path__), key=lambda m: m.name):
+        if info.name.startswith("_"):
+            continue
+        full = f"{package_name}.{info.name}"
+        try:
+            found.append((full, importlib.import_module(full), None))
+        except Exception as exc:  # a broken lane module must not take the whole API down
+            logger.exception("failed to import %s", full)
+            found.append((full, None, exc))
+    return found
 
 
-def _handle_service_error(exc: Exception) -> HTTPException:
-    if isinstance(exc, KeyError):
-        return HTTPException(status_code=404, detail=str(exc))
-    if isinstance(exc, PermissionError):
-        return HTTPException(status_code=403, detail=str(exc))
-    if isinstance(exc, (ValueError, TypeError)):
-        return HTTPException(status_code=400, detail=str(exc))
-    return HTTPException(status_code=500, detail=str(exc))
+def include_discovered_routers(app: FastAPI, package_name: str = ROUTERS_PACKAGE, prefix: str = API_PREFIX) -> list[str]:
+    """Include `router` (APIRouter) from every module of package_name under prefix. Returns module names."""
+    included: list[str] = []
+    errors: dict[str, str] = getattr(app.state, "router_errors", {})
+    for name, module, error in _iter_package_modules(package_name):
+        if error is not None:
+            errors[name] = f"{type(error).__name__}: {error}"
+            continue
+        router = getattr(module, "router", None)
+        if isinstance(router, APIRouter):
+            app.include_router(router, prefix=prefix)
+            included.append(name)
+    app.state.router_errors = errors
+    app.state.routers_included = getattr(app.state, "routers_included", []) + included
+    return included
 
 
-@app.get("/health")
-def health() -> dict[str, object]:
-    return {
-        "status": "ok",
-        "service": "cfo-memory-backend",
-        "demo_mock_connectors": settings.demo_mock_connectors,
-        "default_currency": settings.default_currency,
-    }
+def _worker_modules(package_name: str = WORKERS_PACKAGE) -> list[ModuleType]:
+    return [m for _, m, err in _iter_package_modules(package_name) if m is not None and hasattr(m, "start")]
 
 
-@app.get("/api/v1/tenants/{tenant_id}/forecast")
-def get_forecast(tenant_id: str, use_memory: bool = True) -> dict[str, object]:
-    try:
-        return service.get_forecast(tenant_id, use_memory=use_memory)
-    except Exception as exc:
-        raise _handle_service_error(exc) from exc
+async def _call_maybe_async(fn: Any, *args: Any) -> None:
+    result = fn(*args)
+    if inspect.isawaitable(result):
+        await result
 
 
-@app.get("/api/v1/tenants/{tenant_id}/compare")
-def get_compare(tenant_id: str) -> dict[str, object]:
-    try:
-        return service.get_compare(tenant_id)
-    except Exception as exc:
-        raise _handle_service_error(exc) from exc
+def build_memory(cfg: Settings) -> MemoryPort:
+    """HindsightHttpMemory when enabled and available, else FakeMemory."""
+    if cfg.hindsight_enabled:
+        try:
+            adapter = importlib.import_module("app.memory.adapter")
+            cls = getattr(adapter, "HindsightHttpMemory")
+            if hasattr(cls, "from_settings"):
+                return cls.from_settings(cfg)
+            return cls(
+                base_url=cfg.hindsight_base_url,
+                api_key=cfg.hindsight_api_key,
+                read_timeout=cfg.hindsight_read_timeout_s,
+                reflect_timeout=cfg.hindsight_reflect_timeout_s,
+            )
+        except Exception:
+            logger.exception("Hindsight adapter unavailable; falling back to FakeMemory")
+    return FakeMemory()
 
 
-@app.get("/api/v1/tenants/{tenant_id}/playbooks")
-def get_playbooks(tenant_id: str) -> dict[str, object]:
-    try:
-        return service.get_playbooks(tenant_id)
-    except Exception as exc:
-        raise _handle_service_error(exc) from exc
+def create_app(settings: Optional[Settings] = None, memory: Optional[MemoryPort] = None) -> FastAPI:
+    """Build the API. Engine, session factory and memory are set on app.state immediately."""
+    cfg = settings or default_settings
+    engine = make_engine(cfg.database_url)
+    session_factory = make_session_factory(engine)
+    if settings is None:
+        SessionLocal.configure(bind=engine)
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        init_db(engine)
+        started: list[ModuleType] = []
+        if cfg.workers_enabled:
+            for module in _worker_modules():
+                try:
+                    await _call_maybe_async(module.start, app)
+                    started.append(module)
+                except Exception:
+                    logger.exception("worker %s failed to start", module.__name__)
+        try:
+            yield
+        finally:
+            for module in reversed(started):
+                stop = getattr(module, "stop", None)
+                if stop is not None:
+                    try:
+                        await _call_maybe_async(stop, app)
+                    except Exception:
+                        logger.exception("worker %s failed to stop", module.__name__)
+
+    app = FastAPI(title="CFO-Memory API", version="0.2.0", lifespan=lifespan)
+    app.state.settings = cfg
+    app.state.engine = engine
+    app.state.session_factory = session_factory
+    app.state.memory = memory if memory is not None else build_memory(cfg)
+    app.state.router_errors = {}
+    app.state.routers_included = []
+
+    origins = list(dict.fromkeys([*cfg.cors_origins, "http://localhost:3000", "http://127.0.0.1:3000"]))
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=origins,
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+    register_error_handlers(app)
+
+    @app.get("/health")
+    def health(request: Request) -> dict[str, Any]:
+        db_state = "ok"
+        pending: Optional[int] = None
+        try:
+            with request.app.state.session_factory() as session:
+                session.execute(text("SELECT 1"))
+                try:
+                    pending = outbox_pending(session)
+                except Exception:
+                    pending = None  # tables not created yet
+        except Exception:
+            db_state = "down"
+        try:
+            mem_state = "ok" if request.app.state.memory.health() else "degraded"
+        except Exception:
+            mem_state = "degraded"
+        body: dict[str, Any] = {
+            "status": "ok" if db_state == "ok" else "degraded",
+            "db": db_state,
+            "memory": mem_state,
+            "outbox_pending": pending,
+            "service": "cfo-memory-backend",
+            "demo_mock_connectors": cfg.demo_mock_connectors,
+            "default_currency": cfg.default_currency,
+        }
+        if request.app.state.router_errors:
+            body["router_errors"] = dict(request.app.state.router_errors)
+        return body
+
+    app.include_router(legacy_router)
+    include_discovered_routers(app)
+    return app
 
 
-@app.post("/api/v1/tenants/{tenant_id}/approvals/{action_id}/decide")
-def decide_approval(
-    tenant_id: str,
-    action_id: str,
-    body: ApprovalDecisionRequest,
-) -> dict[str, object]:
-    try:
-        return service.decide_approval(
-            tenant_id=tenant_id,
-            action_id=action_id,
-            decision=body.decision,
-            rationale=body.rationale,
-        )
-    except Exception as exc:
-        raise _handle_service_error(exc) from exc
-
-
-@app.post("/api/v1/tenants/{tenant_id}/voip/simulate-p2p")
-def simulate_voip_p2p(
-    tenant_id: str,
-    body: VoipSimulateP2PRequest,
-) -> dict[str, object]:
-    try:
-        return service.simulate_voip_p2p(
-            tenant_id=tenant_id,
-            invoice_id=body.invoice_id,
-            promised_date=body.promised_date,
-            payment_rule=body.payment_rule,
-            approved_by_human=body.approved_by_human,
-        )
-    except Exception as exc:
-        raise _handle_service_error(exc) from exc
-
-
-@app.get("/api/v1/tenants/{tenant_id}/eval/replay")
-def get_eval_replay(tenant_id: str) -> dict[str, object]:
-    try:
-        return service.get_eval_replay(tenant_id)
-    except Exception as exc:
-        raise _handle_service_error(exc) from exc
-
-
-@app.get("/api/v1/tenants/{tenant_id}/memory")
-def get_memory_evidence(tenant_id: str) -> dict[str, object]:
-    try:
-        return service.get_memory_evidence(tenant_id)
-    except Exception as exc:
-        raise _handle_service_error(exc) from exc
-
-
-@app.get("/api/v1/tenants/{tenant_id}/mcp/servers")
-def list_mcp_servers(tenant_id: str) -> list[dict[str, object]]:
-    try:
-        return service.list_mcp_servers(tenant_id)
-    except Exception as exc:
-        raise _handle_service_error(exc) from exc
+app = create_app()

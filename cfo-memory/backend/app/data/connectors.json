@@ -1,0 +1,627 @@
+{
+ "version": 1,
+ "categories": [
+  {
+   "id": "bank",
+   "label": "Banks"
+  },
+  {
+   "id": "books",
+   "label": "Accounting"
+  },
+  {
+   "id": "payments",
+   "label": "Payments"
+  },
+  {
+   "id": "payroll",
+   "label": "Payroll & HR"
+  },
+  {
+   "id": "chat",
+   "label": "Chat & messaging"
+  },
+  {
+   "id": "sales",
+   "label": "Sales & CRM"
+  },
+  {
+   "id": "cloud",
+   "label": "Cloud storage"
+  },
+  {
+   "id": "popular",
+   "label": "Popular in India"
+  }
+ ],
+ "providers": [
+  {
+   "id": "hdfc-bank",
+   "name": "HDFC Bank",
+   "category": "bank",
+   "category_label": "Banks",
+   "mode": "fixture",
+   "fixture_counts": {
+    "bank_lines": 180
+   }
+  },
+  {
+   "id": "icici-bank",
+   "name": "ICICI Bank",
+   "category": "bank",
+   "category_label": "Banks",
+   "mode": "fixture",
+   "fixture_counts": {
+    "bank_lines": 180
+   }
+  },
+  {
+   "id": "state-bank-of-india",
+   "name": "State Bank of India",
+   "category": "bank",
+   "category_label": "Banks",
+   "mode": "fixture",
+   "fixture_counts": {
+    "bank_lines": 180
+   }
+  },
+  {
+   "id": "axis-bank",
+   "name": "Axis Bank",
+   "category": "bank",
+   "category_label": "Banks",
+   "mode": "fixture",
+   "fixture_counts": {
+    "bank_lines": 180
+   }
+  },
+  {
+   "id": "kotak-mahindra-bank",
+   "name": "Kotak Mahindra Bank",
+   "category": "bank",
+   "category_label": "Banks",
+   "mode": "fixture",
+   "fixture_counts": {
+    "bank_lines": 180
+   }
+  },
+  {
+   "id": "yes-bank",
+   "name": "Yes Bank",
+   "category": "bank",
+   "category_label": "Banks",
+   "mode": "fixture",
+   "fixture_counts": {
+    "bank_lines": 180
+   }
+  },
+  {
+   "id": "indusind-bank",
+   "name": "IndusInd Bank",
+   "category": "bank",
+   "category_label": "Banks",
+   "mode": "fixture",
+   "fixture_counts": {
+    "bank_lines": 180
+   }
+  },
+  {
+   "id": "tally-prime",
+   "name": "Tally Prime",
+   "category": "books",
+   "category_label": "Accounting",
+   "mode": "fixture",
+   "fixture_counts": {
+    "invoices": 42,
+    "bills": 31,
+    "counterparties": 18
+   }
+  },
+  {
+   "id": "zoho-books",
+   "name": "Zoho Books",
+   "category": "books",
+   "category_label": "Accounting",
+   "mode": "fixture",
+   "fixture_counts": {
+    "invoices": 42,
+    "bills": 31,
+    "counterparties": 18
+   }
+  },
+  {
+   "id": "quickbooks",
+   "name": "QuickBooks",
+   "category": "books",
+   "category_label": "Accounting",
+   "mode": "fixture",
+   "fixture_counts": {
+    "invoices": 42,
+    "bills": 31,
+    "counterparties": 18
+   }
+  },
+  {
+   "id": "busy-accounting",
+   "name": "Busy Accounting",
+   "category": "books",
+   "category_label": "Accounting",
+   "mode": "fixture",
+   "fixture_counts": {
+    "invoices": 42,
+    "bills": 31,
+    "counterparties": 18
+   }
+  },
+  {
+   "id": "marg-erp",
+   "name": "Marg ERP",
+   "category": "books",
+   "category_label": "Accounting",
+   "mode": "fixture",
+   "fixture_counts": {
+    "invoices": 42,
+    "bills": 31,
+    "counterparties": 18
+   }
+  },
+  {
+   "id": "vyapar",
+   "name": "Vyapar",
+   "category": "books",
+   "category_label": "Accounting",
+   "mode": "fixture",
+   "fixture_counts": {
+    "invoices": 42,
+    "bills": 31,
+    "counterparties": 18
+   }
+  },
+  {
+   "id": "xero",
+   "name": "Xero",
+   "category": "books",
+   "category_label": "Accounting",
+   "mode": "fixture",
+   "fixture_counts": {
+    "invoices": 42,
+    "bills": 31,
+    "counterparties": 18
+   }
+  },
+  {
+   "id": "razorpay",
+   "name": "Razorpay",
+   "category": "payments",
+   "category_label": "Payments",
+   "mode": "fixture",
+   "fixture_counts": {
+    "payments": 64
+   }
+  },
+  {
+   "id": "cashfree",
+   "name": "Cashfree",
+   "category": "payments",
+   "category_label": "Payments",
+   "mode": "fixture",
+   "fixture_counts": {
+    "payments": 64
+   }
+  },
+  {
+   "id": "payu",
+   "name": "PayU",
+   "category": "payments",
+   "category_label": "Payments",
+   "mode": "fixture",
+   "fixture_counts": {
+    "payments": 64
+   }
+  },
+  {
+   "id": "paytm-for-business",
+   "name": "Paytm for Business",
+   "category": "payments",
+   "category_label": "Payments",
+   "mode": "fixture",
+   "fixture_counts": {
+    "payments": 64
+   }
+  },
+  {
+   "id": "phonepe-business",
+   "name": "PhonePe Business",
+   "category": "payments",
+   "category_label": "Payments",
+   "mode": "fixture",
+   "fixture_counts": {
+    "payments": 64
+   }
+  },
+  {
+   "id": "stripe",
+   "name": "Stripe",
+   "category": "payments",
+   "category_label": "Payments",
+   "mode": "fixture",
+   "fixture_counts": {
+    "payments": 64
+   }
+  },
+  {
+   "id": "instamojo",
+   "name": "Instamojo",
+   "category": "payments",
+   "category_label": "Payments",
+   "mode": "fixture",
+   "fixture_counts": {
+    "payments": 64
+   }
+  },
+  {
+   "id": "razorpayx-payroll",
+   "name": "RazorpayX Payroll",
+   "category": "payroll",
+   "category_label": "Payroll & HR",
+   "mode": "fixture",
+   "fixture_counts": {
+    "employees": 23,
+    "pay_runs": 6
+   }
+  },
+  {
+   "id": "keka",
+   "name": "Keka",
+   "category": "payroll",
+   "category_label": "Payroll & HR",
+   "mode": "fixture",
+   "fixture_counts": {
+    "employees": 23,
+    "pay_runs": 6
+   }
+  },
+  {
+   "id": "greythr",
+   "name": "greytHR",
+   "category": "payroll",
+   "category_label": "Payroll & HR",
+   "mode": "fixture",
+   "fixture_counts": {
+    "employees": 23,
+    "pay_runs": 6
+   }
+  },
+  {
+   "id": "zoho-payroll",
+   "name": "Zoho Payroll",
+   "category": "payroll",
+   "category_label": "Payroll & HR",
+   "mode": "fixture",
+   "fixture_counts": {
+    "employees": 23,
+    "pay_runs": 6
+   }
+  },
+  {
+   "id": "darwinbox",
+   "name": "Darwinbox",
+   "category": "payroll",
+   "category_label": "Payroll & HR",
+   "mode": "fixture",
+   "fixture_counts": {
+    "employees": 23,
+    "pay_runs": 6
+   }
+  },
+  {
+   "id": "sumhr",
+   "name": "sumHR",
+   "category": "payroll",
+   "category_label": "Payroll & HR",
+   "mode": "fixture",
+   "fixture_counts": {
+    "employees": 23,
+    "pay_runs": 6
+   }
+  },
+  {
+   "id": "hrone",
+   "name": "HRone",
+   "category": "payroll",
+   "category_label": "Payroll & HR",
+   "mode": "fixture",
+   "fixture_counts": {
+    "employees": 23,
+    "pay_runs": 6
+   }
+  },
+  {
+   "id": "whatsapp-business",
+   "name": "WhatsApp Business",
+   "category": "chat",
+   "category_label": "Chat & messaging",
+   "mode": "fixture",
+   "fixture_counts": {
+    "messages": 0
+   }
+  },
+  {
+   "id": "slack",
+   "name": "Slack",
+   "category": "chat",
+   "category_label": "Chat & messaging",
+   "mode": "fixture",
+   "fixture_counts": {
+    "messages": 0
+   }
+  },
+  {
+   "id": "microsoft-teams",
+   "name": "Microsoft Teams",
+   "category": "chat",
+   "category_label": "Chat & messaging",
+   "mode": "fixture",
+   "fixture_counts": {
+    "messages": 0
+   }
+  },
+  {
+   "id": "google-chat",
+   "name": "Google Chat",
+   "category": "chat",
+   "category_label": "Chat & messaging",
+   "mode": "fixture",
+   "fixture_counts": {
+    "messages": 0
+   }
+  },
+  {
+   "id": "telegram",
+   "name": "Telegram",
+   "category": "chat",
+   "category_label": "Chat & messaging",
+   "mode": "fixture",
+   "fixture_counts": {
+    "messages": 0
+   }
+  },
+  {
+   "id": "gupshup",
+   "name": "Gupshup",
+   "category": "chat",
+   "category_label": "Chat & messaging",
+   "mode": "fixture",
+   "fixture_counts": {
+    "messages": 0
+   }
+  },
+  {
+   "id": "interakt",
+   "name": "Interakt",
+   "category": "chat",
+   "category_label": "Chat & messaging",
+   "mode": "fixture",
+   "fixture_counts": {
+    "messages": 0
+   }
+  },
+  {
+   "id": "zoho-crm",
+   "name": "Zoho CRM",
+   "category": "sales",
+   "category_label": "Sales & CRM",
+   "mode": "fixture",
+   "fixture_counts": {
+    "deals": 12,
+    "customers": 9
+   }
+  },
+  {
+   "id": "salesforce",
+   "name": "Salesforce",
+   "category": "sales",
+   "category_label": "Sales & CRM",
+   "mode": "fixture",
+   "fixture_counts": {
+    "deals": 12,
+    "customers": 9
+   }
+  },
+  {
+   "id": "hubspot",
+   "name": "HubSpot",
+   "category": "sales",
+   "category_label": "Sales & CRM",
+   "mode": "fixture",
+   "fixture_counts": {
+    "deals": 12,
+    "customers": 9
+   }
+  },
+  {
+   "id": "freshsales",
+   "name": "Freshsales",
+   "category": "sales",
+   "category_label": "Sales & CRM",
+   "mode": "fixture",
+   "fixture_counts": {
+    "deals": 12,
+    "customers": 9
+   }
+  },
+  {
+   "id": "leadsquared",
+   "name": "LeadSquared",
+   "category": "sales",
+   "category_label": "Sales & CRM",
+   "mode": "fixture",
+   "fixture_counts": {
+    "deals": 12,
+    "customers": 9
+   }
+  },
+  {
+   "id": "pipedrive",
+   "name": "Pipedrive",
+   "category": "sales",
+   "category_label": "Sales & CRM",
+   "mode": "fixture",
+   "fixture_counts": {
+    "deals": 12,
+    "customers": 9
+   }
+  },
+  {
+   "id": "indiamart-lead-manager",
+   "name": "IndiaMART Lead Manager",
+   "category": "sales",
+   "category_label": "Sales & CRM",
+   "mode": "fixture",
+   "fixture_counts": {
+    "deals": 12,
+    "customers": 9
+   }
+  },
+  {
+   "id": "google-drive",
+   "name": "Google Drive",
+   "category": "cloud",
+   "category_label": "Cloud storage",
+   "mode": "fixture",
+   "fixture_counts": {
+    "documents": 27
+   }
+  },
+  {
+   "id": "microsoft-onedrive",
+   "name": "Microsoft OneDrive",
+   "category": "cloud",
+   "category_label": "Cloud storage",
+   "mode": "fixture",
+   "fixture_counts": {
+    "documents": 27
+   }
+  },
+  {
+   "id": "dropbox",
+   "name": "Dropbox",
+   "category": "cloud",
+   "category_label": "Cloud storage",
+   "mode": "fixture",
+   "fixture_counts": {
+    "documents": 27
+   }
+  },
+  {
+   "id": "box",
+   "name": "Box",
+   "category": "cloud",
+   "category_label": "Cloud storage",
+   "mode": "fixture",
+   "fixture_counts": {
+    "documents": 27
+   }
+  },
+  {
+   "id": "zoho-workdrive",
+   "name": "Zoho WorkDrive",
+   "category": "cloud",
+   "category_label": "Cloud storage",
+   "mode": "fixture",
+   "fixture_counts": {
+    "documents": 27
+   }
+  },
+  {
+   "id": "amazon-s3",
+   "name": "Amazon S3",
+   "category": "cloud",
+   "category_label": "Cloud storage",
+   "mode": "fixture",
+   "fixture_counts": {
+    "documents": 27
+   }
+  },
+  {
+   "id": "digilocker",
+   "name": "DigiLocker",
+   "category": "cloud",
+   "category_label": "Cloud storage",
+   "mode": "fixture",
+   "fixture_counts": {
+    "documents": 27
+   }
+  },
+  {
+   "id": "gst-portal-gstn",
+   "name": "GST Portal (GSTN)",
+   "category": "popular",
+   "category_label": "Popular in India",
+   "mode": "fixture",
+   "fixture_counts": {
+    "records": 15
+   }
+  },
+  {
+   "id": "udyam-registration",
+   "name": "Udyam Registration",
+   "category": "popular",
+   "category_label": "Popular in India",
+   "mode": "fixture",
+   "fixture_counts": {
+    "records": 15
+   }
+  },
+  {
+   "id": "treds-rxil",
+   "name": "TReDS (RXIL)",
+   "category": "popular",
+   "category_label": "Popular in India",
+   "mode": "fixture",
+   "fixture_counts": {
+    "records": 15
+   }
+  },
+  {
+   "id": "income-tax-e-filing",
+   "name": "Income Tax e-Filing",
+   "category": "popular",
+   "category_label": "Popular in India",
+   "mode": "fixture",
+   "fixture_counts": {
+    "records": 15
+   }
+  },
+  {
+   "id": "epfo",
+   "name": "EPFO",
+   "category": "popular",
+   "category_label": "Popular in India",
+   "mode": "fixture",
+   "fixture_counts": {
+    "records": 15
+   }
+  },
+  {
+   "id": "account-aggregator-sahamati",
+   "name": "Account Aggregator (Sahamati)",
+   "category": "popular",
+   "category_label": "Popular in India",
+   "mode": "fixture",
+   "fixture_counts": {
+    "records": 15
+   }
+  },
+  {
+   "id": "cleartax",
+   "name": "ClearTax",
+   "category": "popular",
+   "category_label": "Popular in India",
+   "mode": "fixture",
+   "fixture_counts": {
+    "records": 15
+   }
+  }
+ ]
+}

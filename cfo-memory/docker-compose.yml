@@ -34,6 +34,12 @@ services:
       # Hindsight's embedded Postgres; memories survive restarts.
       - hindsight_data:/home/hindsight/.pg0
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8888/health >/dev/null 2>&1 || python3 -c \"import urllib.request; urllib.request.urlopen('http://localhost:8888/health', timeout=3)\" || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
 
   backend:
     build:
@@ -45,13 +51,18 @@ services:
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-cfo}:${POSTGRES_PASSWORD:-cfo_dev_password}@postgres:5432/${POSTGRES_DB:-cfo_memory}
       HINDSIGHT_BASE_URL: http://hindsight:8888
       HINDSIGHT_API_ENABLED: "true"
+      # The new API reads these (spec §24); without them it silently runs on FakeMemory with no workers.
+      HINDSIGHT_ENABLED: ${HINDSIGHT_ENABLED:-true}
+      WORKERS_ENABLED: ${WORKERS_ENABLED:-true}
+      # Demo seed/login/reset and the legacy playground; off by default in code, on for this demo stack.
+      DEMO_MODE: ${DEMO_MODE:-true}
     ports:
       - "8000:8000"
     depends_on:
       postgres:
         condition: service_healthy
       hindsight:
-        condition: service_started
+        condition: service_healthy
 
   frontend:
     build:

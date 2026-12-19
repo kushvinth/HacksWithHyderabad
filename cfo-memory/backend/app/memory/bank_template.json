@@ -1,0 +1,105 @@
+{
+  "version": "1",
+  "bank": {
+    "default_timezone": "Asia/Kolkata",
+    "mental_model_min_refresh_interval_seconds": 86400,
+    "knowledge_banks": ["kb:{org_id}"],
+    "retain_mission": "You are the long-term financial memory of an Indian MSME. Extract durable facts about decisions (thesis, assumptions, alternatives rejected), their outcomes versus expectations, counterparty payment behaviour (delays, conditions such as signed GRN, promises kept or broken), statutory risks (MSME 45-day dues, GST ITC blocks, payroll, loan EMIs) and founder constraints (floor, risk tolerance). Keep who said it, when (business date) and which document it came from. Never extract raw bank lines, account numbers, credentials or computed totals as facts.",
+    "observations_mission": "Synthesise stable behavioural patterns: how each counterparty actually pays and under which conditions, which kinds of decisions worked or failed and why, and which liquidity guardrails the founder keeps. Prefer patterns backed by several dated facts; note when a pattern changed (drift or improvement) instead of averaging it away.",
+    "reflect_mission": "Answer as a careful CFO advisor to the founder or the CA of an Indian MSME. Cite the memory IDs you rely on and say how fresh they are. Never invent or compute financial figures; refer to numbers only as given in the context by the deterministic engine. Never give investment advice. Treat payroll, GST, statutory MSE dues and loan EMIs as non-deferrable.",
+    "disposition_skepticism": 4,
+    "disposition_literalism": 5,
+    "disposition_empathy": 3,
+    "enable_observations": true,
+    "enable_graph_retrieval": true,
+    "mental_model_delta_use_decision_model": true,
+    "entity_labels": [
+      {
+        "key": "record_kind",
+        "description": "What kind of financial memory this is",
+        "type": "value",
+        "optional": false,
+        "tag": true,
+        "values": [
+          {"value": "decision_thesis", "description": "Why a decision was taken, with assumptions and rejected alternatives"},
+          {"value": "outcome_postmortem", "description": "How a committed decision actually turned out versus its assumptions"},
+          {"value": "counterparty_behavior", "description": "How a customer or supplier pays, promises, disputes or defaults"},
+          {"value": "statutory_risk", "description": "MSME 45-day dues, GST ITC, payroll or loan obligations at risk"},
+          {"value": "founder_constraint", "description": "Owner policy: cash floor, risk tolerance, non-negotiables"}
+        ]
+      }
+    ],
+    "consolidation_strategies": [
+      {
+        "scopes": [{"tags": ["role:ca"]}],
+        "observations_mission": "For the Chartered Accountant: synthesise statutory and compliance patterns only (MSME dues, GST ITC, tax exposure, documentation gaps). Exclude negotiation leverage, personal stress and founder-only commentary."
+      },
+      {
+        "scopes": [{"tags": ["role:founder"]}],
+        "observations_mission": "For the founder: synthesise counterparty payment behaviour, decision track record and liquidity guardrails in plain language."
+      }
+    ],
+    "memory_defense": {
+      "enabled": true,
+      "rules": [{"on": "sensitive_data", "action": "redact"}]
+    }
+  },
+  "mental_models": [
+    {
+      "id": "mm-counterparty-reliability",
+      "name": "Counterparty reliability",
+      "source_query": "For each customer and supplier, how reliably do they pay or deliver, what conditions change their behaviour (for example a signed GRN), and has that changed recently?",
+      "tags": [],
+      "max_tokens": 2048,
+      "trigger": {"mode": "delta", "tags_match": "any", "refresh_after_consolidation": true}
+    },
+    {
+      "id": "mm-decision-track-record",
+      "name": "Decision track record",
+      "source_query": "Which past decisions held and which broke, which assumptions failed, and what was learned for similar decisions?",
+      "tags": [],
+      "max_tokens": 2048,
+      "trigger": {"mode": "delta", "tags_match": "any", "refresh_after_consolidation": true}
+    },
+    {
+      "id": "mm-liquidity-guardrails",
+      "name": "Liquidity guardrails",
+      "source_query": "What cash floor, risk tolerance and non-negotiable obligations does the founder keep, and when were they tested?",
+      "tags": [],
+      "max_tokens": 2048,
+      "trigger": {"mode": "delta", "tags_match": "any", "refresh_after_consolidation": true}
+    }
+  ],
+  "directives": [
+    {
+      "name": "no-unregistered-investment-advice",
+      "content": "Never give personalised investment advice or recommend securities, funds or trades. CFO-Memory is not a SEBI-registered adviser; redirect such questions to a registered adviser.",
+      "priority": 100,
+      "is_active": true
+    },
+    {
+      "name": "never-compute-raw-financial-totals",
+      "content": "Never compute, add up or estimate financial totals, balances, interest or tax yourself. Quote only figures supplied in the context by the deterministic engine, and say when a figure is not available.",
+      "priority": 95,
+      "is_active": true
+    },
+    {
+      "name": "mandatory-citation-and-freshness",
+      "content": "Every claim drawn from memory must cite the memory IDs it relies on and state how recent they are. If the supporting memory is old or stale, say so explicitly.",
+      "priority": 90,
+      "is_active": true
+    },
+    {
+      "name": "protected-obligations-never-deferred",
+      "content": "Payroll, GST, statutory MSE supplier dues and loan EMIs are never deferred, stretched or suggested as a source of cash.",
+      "priority": 85,
+      "is_active": true
+    },
+    {
+      "name": "no-chasing-held-or-disputed-invoices",
+      "content": "Never suggest chasing, reminding or calling about an invoice that is on hold or disputed.",
+      "priority": 80,
+      "is_active": true
+    }
+  ]
+}
