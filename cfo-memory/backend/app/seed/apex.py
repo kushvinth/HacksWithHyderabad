@@ -299,9 +299,17 @@ def _seed_history(session: Session, org: Org, cps: dict[str, str]) -> None:
     derived = derive_profile(metro, payments)
     median_delay = D(derived.median_delay_days) if derived else D(33)
     p75 = D(derived.p75_delay_days) if derived else D(33)
+    # v1: the owner's original belief (pays on terms), replaced once reconciled payments disagreed.
+    owner_v1 = PaymentProfile(
+        id=new_id("pp"), org_id=org.id, counterparty_id=metro, version=1, status="replaced",
+        median_delay_days=D(0), p75_delay_days=D(0), source="owner_set", sample=[],
+        statement="Pays on the 45-day terms",
+    )
+    session.add(owner_v1)
+    session.flush()
     session.add(PaymentProfile(
-        id=new_id("pp"), org_id=org.id, counterparty_id=metro, version=1, status="active",
-        median_delay_days=median_delay, p75_delay_days=p75, source="observed", confidence="2/2",
+        id=new_id("pp"), org_id=org.id, counterparty_id=metro, version=2, status="active",
+        replaces_id=owner_v1.id, median_delay_days=median_delay, p75_delay_days=p75, source="observed", confidence="2/2",
         sample=[{"invoice_id": p.invoice_id, "delay_days": p.delay} for p in payments],
         statement=f"Metro Auto's nominal 45-day terms mask ~{45 + int(median_delay)} days: "
                   f"median delay {int(median_delay)} days past due across reconciled payments.",

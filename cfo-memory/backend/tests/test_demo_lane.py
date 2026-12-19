@@ -61,7 +61,8 @@ class SeedTests(unittest.TestCase):
             self.assertEqual(dec.status, "verified")
             out = s.scalar(select(DecisionOutcome).where(DecisionOutcome.decision_id == dec.id))
             self.assertEqual(out.variances["metro_collection_day"]["delta_days"], 33)
-            prof = s.scalar(select(PaymentProfile).where(PaymentProfile.counterparty_id == tags["metro-auto"].id))
+            prof = s.scalar(select(PaymentProfile).where(PaymentProfile.counterparty_id == tags["metro-auto"].id,
+                                                    PaymentProfile.status == "active"))
             self.assertEqual(int(prof.median_delay_days), 33)
             occ = s.scalars(select(ScheduledOccurrence).where(ScheduledOccurrence.org_id == org_id)).all()
             self.assertIn("ca_correction", {o.kind for o in occ})

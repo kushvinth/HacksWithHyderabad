@@ -30,7 +30,7 @@ from app.db.models import (
 )
 from app.memory import templates as T
 from app.memory.port import MemoryHit, MemoryPort, MemoryUnavailable
-from app.services.common import audit, enqueue_memory, jsonable, memory_status, notify
+from app.services.common import add_feed, audit, enqueue_memory, jsonable, memory_status, notify
 from app.services.action_registry import register
 
 CITATION_TYPES = ["world", "experience", "observation"]
@@ -225,12 +225,18 @@ def belief_card(session: Session, org: Org, memory: MemoryPort, cp_ref: str, len
     except MemoryUnavailable:
         failed = True
     prof = active_profile(session, org, cp.id)
-    versions = [profile_dict(p) for p in profile_versions(session, org, cp.id)]
+    all_versions = profile_versions(session, org, cp.id)
+    versions = [profile_dict(p) for p in all_versions]
+    versions_history = [
+        {"version": p.version, "statement": p.statement or profile_statement(p), "status": p.status,
+         "source": p.source, "created_at": p.created_at.isoformat() if p.created_at else None}
+        for p in sorted(all_versions, key=lambda x: x.version)
+    ]
     if observations:
         top = observations[0]
         belief = {
-            "source": "hindsight", "statement": top.text, "memory_id": top.id,
-            "proof_count": top.proof_count, "occurred": top.occurred_start,
+            "source": "hindsight", "label": "from memory", "statement": top.text or "", "memory_id": top.id,
+            "proof_count": top.proof_count or 0, "occurred": top.occurred_start,
         }
     else:
         belief = {
@@ -247,6 +253,7 @@ def belief_card(session: Session, org: Org, memory: MemoryPort, cp_ref: str, len
         "history": jsonable(history),
         "profile": profile_dict(prof),
         "versions": versions,
+        "versions_history": versions_history,
         "memory_status": _status(session, org, memory, failed),
     }
 
@@ -437,6 +444,8 @@ def apply_correction(
     session.add(action)
 
     subject = cp.name if cp else "a memory"
+    add_feed(session, org.id, "memory", f"{by_name} corrected what we believe about {subject}", reason,
+             ref_type="correction", ref_id=corr.id)
     for m in _other_audience(session, org, by_role):
         notify(session, org.id, m.user_id, f"{by_name} corrected what we believe about {subject}", reason,
                ref_type="correction", ref_id=corr.id)

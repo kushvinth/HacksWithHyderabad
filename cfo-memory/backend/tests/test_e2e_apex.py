@@ -168,8 +168,11 @@ class ApexEndToEnd(unittest.TestCase):
         # Belief card for Metro (founder lens) cites the Q1 lesson.
         belief = self.get("/counterparties/metro-auto/belief")
         self.assertEqual(belief["lens"], "founder")
-        self.assertEqual(belief["profile"]["version"], 1)
+        self.assertEqual(belief["profile"]["version"], 2)
         self.assertEqual(belief["profile"]["median_delay_days"], 33)
+        self.assertEqual([v["version"] for v in belief["versions_history"]], [1, 2])
+        self.assertEqual(belief["versions_history"][0]["status"], "replaced")
+        self.assertEqual(belief["versions_history"][0]["statement"], "Pays on the 45-day terms")
         self.assertIn("33 days", belief["belief"]["statement"])
 
         # Q5: advance the demo clock; ERP invoices and payments land, the CA correction applies,
@@ -191,18 +194,21 @@ class ApexEndToEnd(unittest.TestCase):
 
         # The Metro profile changed and the old version is kept.
         after = self.get("/counterparties/metro-auto/belief")
-        self.assertEqual(after["profile"]["version"], 2)
+        self.assertEqual(after["profile"]["version"], 3)
         self.assertEqual(after["profile"]["source"], "observed")
         self.assertLess(after["profile"]["median_delay_days"], 33)
         versions = {v["version"]: v for v in after["versions"]}
         self.assertEqual(versions[1]["status"], "replaced")
-        self.assertEqual(versions[1]["median_delay_days"], 33)
+        self.assertEqual(versions[1]["source"], "owner_set")
+        self.assertEqual(versions[2]["status"], "replaced")
+        self.assertEqual(versions[2]["median_delay_days"], 33)
         self.assertEqual(versions[2]["replaces_id"], versions[1]["id"])
+        self.assertEqual(versions[3]["replaces_id"], versions[2]["id"])
         with self.sf() as s:
             n = len(s.scalars(select(PaymentProfile).where(
                 PaymentProfile.org_id == self.org_id,
                 PaymentProfile.counterparty_id == after["counterparty"]["id"])).all())
-        self.assertEqual(n, 2)
+        self.assertEqual(n, 3)
 
         # CA correction on Kaveri's GST holdback applied.
         kaveri = self.get("/counterparties/kaveri-polymers/belief", headers=self.CA)
