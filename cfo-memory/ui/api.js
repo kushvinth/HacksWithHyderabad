@@ -20,14 +20,27 @@
     return data;
   }
 
-  // "Use sample books": seed the Apex demo org once and keep the founder session.
+  async function raw(path) {
+    const s = load();
+    const res = await fetch(BASE + path, { headers: s && s.token ? { Authorization: 'Bearer ' + s.token } : {} });
+    if (!res.ok) throw Object.assign(new Error(res.statusText), { status: res.status });
+    return res.text();
+  }
+
+  // "Use sample books": reuse a working session, else log in to the Apex demo org, else seed it once.
   async function useSampleBooks(member = 'founder') {
     let s = load();
-    if (!s || !s.orgId) {
-      const seeded = await call('POST', '/demo/seed');
-      s = { orgId: seeded.org_id, tokens: seeded.tokens };
+    if (s && s.orgId && s.token && s.member === member) {
+      try { await call('GET', `/orgs/${s.orgId}/home`); return s; } catch (e) { /* stale session: log in again */ }
     }
-    s.token = s.tokens[member];
+    try {
+      const r = await call('POST', '/demo/login', { member });
+      s = { orgId: r.org_id, token: r.token, member };
+    } catch (e) {
+      if (e.status !== 404) throw e;
+      const seeded = await call('POST', '/demo/seed');
+      s = { orgId: seeded.org_id, tokens: seeded.tokens, token: seeded.tokens[member], member };
+    }
     save(s);
     return s;
   }
@@ -55,6 +68,14 @@
     feed: () => call('GET', org('/feed')),
     plans: () => call('GET', org('/plans')),
     advanceClock: (body) => call('POST', org('/clock/advance'), body),
+    decision: (id) => call('GET', org(`/decisions/${id}`)),
+    alerts: () => call('GET', org('/statutory/alerts')),
+    createPlan: (body = {}) => call('POST', org('/plans'), body),
+    sendPlan: (id) => call('POST', org(`/plans/${id}/send`)),
+    // day-by-day closing balance (rupees, as strings) for one option of an evaluated decision
+    planSeries: (id, option, mode = 'memory') => raw(org(`/decisions/${id}/plan.csv?option_id=${encodeURIComponent(option)}&mode=${mode}`))
+      .then((t) => t.trim().split('\n').slice(1).map((l) => l.split(',')[4])),
     call,
+    raw,
   };
 })();

@@ -636,7 +636,7 @@
         </div>
         <div class="chat-foot" id="chatFoot">
           <div class="ask">Ask MANI</div>
-          <button class="primary" type="button" data-go="journal">Save to decision journal</button>
+          <button class="primary" type="button" data-go="journal" id="saveJournal">Save to decision journal</button>
         </div>
       </section>
 
@@ -745,7 +745,8 @@
 
 <script>
   // ---------- scenario: every figure is computed ----------
-  const OPENING = 6.5, FLOOR = 1.5;
+  const OPENING = 6.5; let FLOOR = 1.5;
+  let LIVE = null; // filled from the CFO-Memory API when it is reachable; null keeps the built-in demo
   const FIXED = [{ day: 5, amt: 2.5 }, { day: 15, amt: -3 }, { day: 20, amt: -2 }, { day: 25, amt: -1 }];
   const ORDER = { now: [{ day: 8, amt: -4 }], split: [{ day: 8, amt: -2 }, { day: 30, amt: -2 }], defer: [{ day: 30, amt: -4 }] };
   function balances(memory, plan) {
@@ -755,7 +756,7 @@
     return out;
   }
   const lowest = (bal) => { let lo = Infinity, day = 0; bal.forEach((b, d) => { if (b < lo) { lo = b; day = d; } }); return { lo, day, under: bal.filter((b) => b < FLOOR).length }; };
-  const L = (n) => (n < 0 ? '-₹' : '₹') + Math.abs(n).toFixed(1) + 'L';
+  const L = (n) => (n < 0 ? '-₹' : '₹') + (LIVE ? String(Math.round(Math.abs(n) * 100) / 100) : Math.abs(n).toFixed(1)) + 'L';
   const tone = (lo) => (lo < 0 ? 'neg' : lo < FLOOR ? 'warn' : 'pos');
 
   // ---------- mascots ----------
@@ -839,17 +840,17 @@
   const mascot = (a) => `<svg viewBox="0 0 100 100" aria-hidden="true">${inner(a)}</svg>`;
 
   // ---------- the wire ----------
-  function makeWire(svg, { w, h, pad = 12, top = 10, min = -1.5, max = 9.5, ticks = false, label = true, perches }) {
-    const X = (d) => pad + ((w - pad * 2) * d) / 30;
+  function makeWire(svg, { w, h, pad = 12, top = 10, min = -1.5, max = 9.5, ticks = false, label = true, perches, days = 30, floor = FLOOR, tickDays = [1, 8, 15, 20, 25, 30], clamp = false }) {
+    const X = (d) => pad + ((w - pad * 2) * d) / days;
     const Y = (b) => top + (h - top - (ticks ? 20 : 8)) * (1 - (b - min) / (max - min));
     const id = svg.id || 'w' + Math.random().toString(36).slice(2, 7);
     svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
-    svg.innerHTML = `<defs><clipPath id="${id}-w"><rect x="0" y="${Y(FLOOR)}" width="${w}" height="${h}"/></clipPath><clipPath id="${id}-n"><rect x="0" y="${Y(0)}" width="${w}" height="${h}"/></clipPath></defs>
+    svg.innerHTML = `<defs><clipPath id="${id}-w"><rect x="0" y="${Y(floor)}" width="${w}" height="${h}"/></clipPath><clipPath id="${id}-n"><rect x="0" y="${Y(0)}" width="${w}" height="${h}"/></clipPath></defs>
       <line class="zero" x1="${pad}" x2="${w - pad}" y1="${Y(0)}" y2="${Y(0)}"/>
-      <line class="floor" x1="${pad}" x2="${w - pad}" y1="${Y(FLOOR)}" y2="${Y(FLOOR)}"/>
-      ${label ? `<text class="floor-label" x="${pad}" y="${Y(FLOOR) + 14}">₹1.5L floor</text>` : ''}
+      <line class="floor" x1="${pad}" x2="${w - pad}" y1="${Y(floor)}" y2="${Y(floor)}"/>
+      ${label ? `<text class="floor-label" x="${pad}" y="${Y(floor) + 14}">${L(floor)} floor</text>` : ''}
       <path class="wire"/><path class="wire w-warn" clip-path="url(#${id}-w)"/><path class="wire w-neg" clip-path="url(#${id}-n)"/>
-      ${ticks ? [1, 8, 15, 20, 25, 30].map((d) => `<text class="tick" x="${X(d)}" y="${h - 4}" text-anchor="middle">D${d}</text>`).join('') : ''}
+      ${ticks ? tickDays.map((d) => `<text class="tick" x="${X(d)}" y="${h - 4}" text-anchor="middle">D${d}</text>`).join('') : ''}
       <g class="perches"></g>`;
     const ns = 'http://www.w3.org/2000/svg', pg = svg.querySelector('.perches');
     const els = perches.map((p) => {
@@ -869,8 +870,11 @@
         const lo = lowest(bal);
         els.forEach(({ g, i, p }) => {
           const day = p.day === 'low' ? lo.day : typeof p.day === 'function' ? p.day(bal) : p.day;
-          g.style.transform = `translate(${X(day) - p.size / 2}px, ${Y(bal[day]) - p.size * 0.93}px)`;
-          i.classList.toggle('low', bal[day] < FLOOR);
+          g.style.display = day == null || bal[day] == null ? 'none' : '';
+          if (day == null || bal[day] == null) return;
+          const x = X(day) - p.size / 2;
+          g.style.transform = `translate(${clamp ? Math.max(0, Math.min(w - p.size, x)) : x}px, ${Y(bal[day]) - p.size * 0.93}px)`;
+          i.classList.toggle('low', bal[day] < floor);
         });
       },
     };
@@ -881,11 +885,12 @@
     .map(([id, sz]) => mascot(A[id]).replace('<svg ', `<svg width="${sz}" height="${sz}" `)).join('');
 
 
-  const w3 = makeWire(document.getElementById('w3'), {
+  let w3 = makeWire(document.getElementById('w3'), {
     w: 284, h: 188, pad: 12, top: 32, ticks: true,
     perches: [{ agent: 'cash', day: 'low', size: 32 }, { agent: 'collect', day: (bal) => (bal[10] > bal[9] ? 10 : 30), size: 26 }, { agent: 'decide', day: 8, size: 26 }],
   });
   function setMemory(on) {
+    if (LIVE && LIVE.today) return liveMemory(on);
     const lo = lowest(balances(on, 'now'));
     w3.update(balances(on, 'now'));
     document.querySelectorAll('.seg button').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.mem === +on)));
@@ -910,7 +915,7 @@
   // memory: correct
   document.getElementById('correct').addEventListener('click', (e) => { const n = document.getElementById('correctNote'); n.hidden = !n.hidden; e.currentTarget.textContent = n.hidden ? 'Correct a belief' : 'Done'; });
   // CA: send
-  document.getElementById('sendCa').addEventListener('click', (e) => { e.currentTarget.disabled = true; e.currentTarget.textContent = 'Sent to your CA'; const st = document.getElementById('decStatus'); st.textContent = 'Waiting for review'; st.className = 'pill-s warn'; });
+  document.getElementById('sendCa').addEventListener('click', (e) => { if (LIVE) liveSendPlan(); e.currentTarget.disabled = true; e.currentTarget.textContent = 'Sent to your CA'; const st = document.getElementById('decStatus'); st.textContent = 'Waiting for review'; st.className = 'pill-s warn'; });
 
   document.getElementById('chatWho').innerHTML = mascot(A.decide) + '<span>Decision Lab<small>Uses your books and memory</small></span>';
   const R = { now: lowest(balances(true, 'now')), split: lowest(balances(true, 'split')), defer: lowest(balances(true, 'defer')) };
@@ -929,17 +934,21 @@
     choice = b.dataset.id;
     optsEl.querySelectorAll('.opt').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
     chat.querySelectorAll('.reply').forEach((n) => n.remove());
-    const me = document.createElement('div'); me.className = 'msg me enter reply'; me.textContent = OPTS.find((o) => o.id === choice).text; chat.appendChild(me);
+    const me = document.createElement('div'); me.className = 'msg me enter reply'; me.textContent = LIVE && LIVE.opts ? LIVE.opts[choice].label : OPTS.find((o) => o.id === choice).text; chat.appendChild(me);
     const bot = document.createElement('div'); bot.className = 'msg enter reply'; bot.innerHTML = '<span class="typing" aria-label="Typing"><i></i><i></i><i></i></span>'; chat.appendChild(bot);
     chatScroll.scrollTop = chatScroll.scrollHeight;
     setTimeout(() => {
+      if (LIVE && LIVE.opts) liveReply(bot, choice);
+      else {
       bot.innerHTML = `${SAY[choice](R[choice])}<svg class="wire-svg" width="270" height="92" style="margin:8px -4px 0"></svg><span class="src">Exact maths · nothing is sent without you</span>`;
       makeWire(bot.querySelector('svg'), { w: 270, h: 92, pad: 4, top: 28, label: false, perches: [{ agent: 'decide', day: 'low', size: 26 }] }).update(balances(true, choice));
+      }
       foot.classList.add('ready');
       chatScroll.scrollTop = chatScroll.scrollHeight; busy = false;
     }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 600);
   });
   function fillJournal() {
+    if (LIVE && LIVE.opts) return liveJournal();
     const c = choice || 'split', r = R[c];
     const chosen = { now: 'Buy all ₹4.0L now', split: '₹2.0L now, ₹2.0L on Day 30', defer: 'Wait until Apex pays' }[c];
     document.getElementById('entry').innerHTML = `
@@ -1053,7 +1062,7 @@
   document.getElementById('sso').addEventListener('click', (e) => {
     const b = e.target.closest('[data-sso]'); if (!b) return;
     const how = b.dataset.sso;
-    loading(how === 'email' || how === 'phone' ? `Sending a code to your ${how}` : `Signing in with ${how}`, 1200, () => go('onb'));
+    loading(how === 'email' || how === 'phone' ? `Sending a code to your ${how}` : `Signing in with ${how}`, 1200, () => liveReady.then(() => go('onb')));
   });
 
   // ---------- onboarding ----------
@@ -1243,7 +1252,7 @@
   }
   document.getElementById('orgName').addEventListener('input', (e) => { document.getElementById('invLink').textContent = `mani.app/join/${slug(e.target.value)}-7f3k`; });
   document.getElementById('finishSetup').addEventListener('click', () => loading('Your team is getting to work', 1500, () => { paintHome(); go('home'); trail.length = 0; }));
-  document.getElementById('skipToHome').addEventListener('click', () => loading('Opening the sample books', 1100, () => { applyAnswers(); go('home'); trail.length = 0; }));
+  document.getElementById('skipToHome').addEventListener('click', () => loading('Opening the sample books', 1100, () => liveReady.then(() => { applyAnswers(); go('home'); trail.length = 0; })));
 
   // ---------- home: every agent, side by side ----------
   const WORK = [
@@ -1254,15 +1263,17 @@
     { a: 'ca', go: 'ca', mood: '', st: 'Ready', cls: '', now: 'December plan is ready for your CA', next: 'Send it once you pick the stock plan', done: ['November plan signed off', 'Shared books with S. Iyer & Co'] },
   ];
   const agentsEl = document.getElementById('agents'), dotsEl = document.getElementById('agDots');
-  agentsEl.innerHTML = WORK.map((w) => `<button type="button" class="ag" data-go="${w.go}">
+  const renderAgents = (WORK) => { agentsEl.innerHTML = WORK.map((w) => `<button type="button" class="ag" data-go="${w.go}">
       <span class="hd">${mz(A[w.a], w.mood)}<span><b>${A[w.a].name}</b><span class="st-pill ${w.cls}">${w.st}</span></span></span>
       <span><span class="k">Doing now</span><span class="v" style="display:block">${w.now}</span></span>
       <span><span class="k">Next</span><span class="v" style="display:block;color:var(--text-2)">${w.next}</span></span>
       <span><span class="k">Done</span><ul>${w.done.map((d) => `<li>${d}</li>`).join('')}</ul></span>
       <span class="open">Open ${A[w.a].name}</span></button>`).join('');
-  dotsEl.innerHTML = WORK.map(() => '<i></i>').join('');
-  const paintDots = () => { const i = Math.round(agentsEl.scrollLeft / 268); dotsEl.querySelectorAll('i').forEach((d, k) => d.classList.toggle('on', k === Math.min(i, WORK.length - 1))); };
+  dotsEl.innerHTML = WORK.map(() => '<i></i>').join(''); };
+  renderAgents(WORK);
+  const paintDots = () => { const i = Math.round(agentsEl.scrollLeft / 268), n = dotsEl.children.length; dotsEl.querySelectorAll('i').forEach((d, k) => d.classList.toggle('on', k === Math.min(i, n - 1))); };
   agentsEl.addEventListener('scroll', () => requestAnimationFrame(paintDots), { passive: true }); paintDots();
+  const renderNeeds = (list) => (document.getElementById('needList').innerHTML = list.map((n) => `<li><button type="button" data-go="${n.go}">${mz(A[n.a])}<span>${n.t}<small>${n.s}</small></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></li>`).join(''));
   document.getElementById('needList').innerHTML = [
     { a: 'decide', go: 'chat', t: 'Decide the ₹4.0L stock order', s: 'Buying now leaves you ₹1.0L short' },
     { a: 'collect', go: 'collect', t: 'Approve a call to Apex Retail', s: 'Ask for the signed GRN' },
@@ -1321,6 +1332,320 @@
     device.style.zoom = Math.min(1, (innerHeight - 48) / 760).toFixed(3);
   }
   addEventListener('resize', fit); fit();
+
+  // ---------- live data: the CFO-Memory API through window.ManiAPI ----------
+  // Every figure below comes from the API; the UI only formats it. If the API is unreachable, LIVE stays
+  // null and the built-in demo above keeps running unchanged.
+  const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const LK = (r) => L(+r / 1e5); // "1620000.00" -> ₹16.2L
+  const INR = (r) => (+r < 0 ? '-₹' : '₹') + Math.abs(Math.round(+r)).toLocaleString('en-IN'); // -> ₹5,53,696
+  const lakhs = (arr) => arr.map((r) => +r / 1e5); // chart units
+  const short = (n) => String(n || '').replace(/\s+(Pvt\.?\s+)?(Ltd\.?|Limited|LLP)$/i, '').trim();
+  const nodot = (t) => String(t || '').trim().replace(/\.$/, '');
+  const clip = (t, n = 90) => { t = String(t || '').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1).replace(/\s+\S*$/, '') + '…' : t; };
+  const sentence1 = (t) => String(t || '').replace(/\s+/g, ' ').split(/(?<=\.)\s/)[0];
+  const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const monthOf = (iso) => { if (!iso) return ''; const [y, m] = String(iso).split('-'); return `${MON[+m - 1]} ${y}`; };
+  const dayMon = (iso) => { const [, m, d] = String(iso).slice(0, 10).split('-'); return `${+d} ${MON[+m - 1]}`; };
+  const VTONE = { unsafe: 'neg', tight: 'warn', safe: 'pos' };
+  const toneR = (r) => (+r < 0 ? 'neg' : +r < +LIVE.home.floor ? 'warn' : 'pos');
+  const boldMoney = (t) => esc(t).replace(/-?₹[\d,]+(\.\d+)?/g, (m) => `<b class="num">${m}</b>`);
+  function scaleOf(series) {
+    const all = series.flat().concat([0, FLOOR]);
+    const lo = Math.min(...all), hi = Math.max(...all), pad = (hi - lo) * 0.06 || 1;
+    return { min: lo - pad, max: hi + pad };
+  }
+  function ticksFor(n) { const st = Math.max(1, Math.round(n / 30) * 5), out = [1]; for (let d = st; d < n - st / 2; d += st) out.push(d); return [...out, n]; }
+  const CRITERIA = {
+    thesis: 'Metro is our anchor OEM; the rush order keeps the line full in March.',
+    assumptions: [{ key: 'collection_day', value: 45, unit: 'day' }],
+    alternatives: ['decline', 'ask for an advance'],
+    urgency_context: 'Metro needs confirmation by Friday.',
+  };
+  const CLOSED = ['verified', 'partially_verified', 'not_verified', 'unverified', 'failed', 'cancelled', 'superseded'];
+
+  // Q4: the Metro Auto rush order. Reuse the open decision if there is one, else create, fill criteria, evaluate.
+  async function ensureDecision(st) {
+    const api = window.ManiAPI, cp = st.belief.counterparty;
+    const open = st.decisions.items.find((x) => x.category === 'credit_order' && x.counterparty_id === cp.id && !CLOSED.includes(x.status));
+    let d = open ? await api.decision(open.id) : null;
+    if (!d) {
+      const ev = (st.alerts.items || []).find((a) => a.kind === 'msme_year_end_exposure');
+      d = await api.createDecision({
+        category: 'credit_order', title: `${short(cp.name)} Q4 rush order`, counterparty_id: cp.id,
+        inputs: { customer_id: cp.id, amount: '3500000', terms_days: 45, ...(ev ? { costs: [{ event_id: ev.event_id }] } : {}) },
+      });
+    }
+    if (d.missing_info && d.missing_info.length) d = await api.updateDecision(d.id, { criteria: CRITERIA });
+    const evaluation = d.evaluation && d.evaluation.options ? d.evaluation : await api.evaluate(d.id);
+    const opts = {};
+    const series = (o, mode) => api.planSeries(d.id, o.option_id, mode).then(lakhs).catch(() => null);
+    await Promise.all(evaluation.options.map(async (o, i) => {
+      opts[o.option_id] = { ...o, series: await series(o, 'memory'), booksSeries: i === 0 ? await series(o, 'books') : null };
+    }));
+    return { d, evaluation, opts, order: evaluation.options.map((o) => o.option_id) };
+  }
+
+  const liveReady = (async () => {
+    const api = window.ManiAPI;
+    if (!api || (!location.protocol.startsWith('http') && !new URLSearchParams(location.search).get('api'))) return;
+    try {
+      await api.useSampleBooks('founder');
+      const [home, compare, books, memory, rec, belief, agents, feed, plans, decisions, alerts] = await Promise.all([
+        api.home(), api.compare(91), api.forecast('books', 91), api.forecast('memory', 91), api.receivables(), api.belief('metro-auto'),
+        api.agents(), api.feed(), api.plans(), api.decisions(), api.alerts().catch(() => ({ items: [] })),
+      ]);
+      const st = { home, compare, books, memory, rec, belief, agents, feed, plans, decisions, alerts, dec: null };
+      try {
+        st.dec = await ensureDecision(st);
+        [st.home, st.agents, st.decisions] = await Promise.all([api.home(), api.agents(), api.decisions()]);
+      } catch (e) { console.warn('MANI: decision flow unavailable, chat stays on the built-in demo', e); }
+      LIVE = st;
+      applyLive();
+    } catch (e) {
+      LIVE = null;
+      console.warn('MANI: API unreachable, using the built-in demo', e);
+    }
+  })();
+
+  function applyLive() {
+    const { home, belief, dec } = LIVE, cp = belief.counterparty, cpS = short(cp.name), org = home.org;
+    FLOOR = +home.floor / 1e5;
+    const ev = dec && dec.evaluation, first = ev && dec.opts[dec.order[0]];
+    const rec = ev && dec.opts[ev.recommended_option_id];
+    const shiftedOf = (o) => { const s = (o && o.memory.shifted) || []; return s.find((x) => x.counterparty_id === cp.id) || s[0] || null; };
+    const sh = shiftedOf(first);
+    const amount = dec && dec.d.inputs.amount, terms = dec && dec.d.inputs.terms_days;
+    const alerts = LIVE.alerts.items || [];
+    const cites = (first && first.citations) || [];
+    const exp = cites.find((c) => c.type === 'experience'), obs = cites.find((c) => c.type === 'observation');
+    const past = LIVE.decisions.items.filter((x) => !dec || x.id !== dec.d.id);
+    LIVE.opts = ev ? dec.opts : null;
+    LIVE.shiftedOf = shiftedOf; LIVE.cpS = cpS;
+    const orderName = amount ? `${LK(amount)} ${cpS} order` : `${cpS} order`;
+
+    // org, dates, onboarding defaults
+    document.querySelectorAll('#s-home .date, #s-today .date').forEach((el) => (el.textContent = dayMon(home.as_of)));
+    if (ans.company === 'Vardhan Precision') ans.company = org.name;
+    const dom = slug(org.name).split('-')[0] + '.in';
+    people.forEach((p) => (p.email = p.email.replace('@vardhan.in', '@' + dom)));
+    A.cash.desc = `Watches the line and tells you before it dips under the ${LK(home.floor)} you keep aside`;
+    applyAnswers();
+
+    // home: agent cards from /agents
+    const AG = { cash_watch: ['cash', 'today'], decision_lab: ['decide', 'chat'], collections: ['collect', 'collect'], memory: ['memory', 'memory'], ca_review: ['ca', 'ca'] };
+    const STATE = { needs_you: ['sad', 'Needs you', 'need'], working: ['load', 'Working', ''], done: ['happy', 'All clear', 'ok'] };
+    const plans = LIVE.plans.items || [];
+    const NOW = { cash: +home.lowest.amount < +home.floor ? LIVE.compare.memory.reason : null };
+    const NEXT = {
+      cash: alerts[0] ? nodot(alerts[0].title) : 'Re-check the forecast after each payment',
+      decide: rec ? `MANI suggests: ${rec.label}` : 'Your pick goes in the decision journal',
+      collect: sh ? `Expect ${cpS} near Day ${sh.expected_day}, not Day ${sh.nominal_day}` : 'Draft a call for your approval',
+      memory: sh ? `Check the ${cpS} rule on Day ${sh.expected_day}` : 'Learn from the next payment',
+      ca: 'Send the plan once you pick an option',
+    };
+    const DONE = {
+      cash: [`Cash today ${LK(home.cash_today)} from your ${home.cash_source}`, `Floor set at ${LK(home.floor)}, ${home.floor_days} days of costs`],
+      decide: [...(ev ? [`Priced ${ev.options.map((o) => o.label.toLowerCase()).join(', ')}`] : []), `${LIVE.decisions.items.length} decisions in the journal`],
+      collect: [`${(LIVE.rec.items || []).length} open receivables tracked`, clip(nodot(belief.belief.statement), 60)],
+      memory: [`${belief.belief.proof_count} payment${belief.belief.proof_count === 1 ? '' : 's'} behind the ${cpS} belief`, `Memory ${home.memory_status === 'ok' ? 'is in sync' : home.memory_status}`],
+      ca: [`${plans.length} monthly plans so far`, `${plans.filter((p) => p.status === 'signed_off').length} signed off by your CA`],
+    };
+    const recent = (r) => (typeof r === 'string' ? r : r.title || r.summary || r.text || r.line || '');
+    renderAgents((LIVE.agents.items || []).filter((g) => AG[g.agent]).map((g) => {
+      const [a, go] = AG[g.agent], [mood, stt, cls] = STATE[g.state] || ['', 'Ready', ''];
+      return { a, go, mood, st: stt, cls, now: esc(nodot(NOW[a] || g.summary)), next: esc(NEXT[a]),
+        done: (g.recent && g.recent.length ? g.recent.map(recent) : DONE[a]).slice(0, 2).map(esc) };
+    }));
+    paintDots();
+
+    // home: needs you
+    const needs = [];
+    (home.needs_you || []).forEach((n) => {
+      if (n.type === 'decision') needs.push({ a: 'decide', go: 'chat', t: esc(amount ? `Decide the ${orderName}` : n.title), s: esc(first ? `${first.label} leaves you at ${LK(first.memory.lowest)} on Day ${first.memory.lowest_day}` : n.kind) });
+      else needs.push({ a: 'cash', go: 'today', t: esc(n.title), s: esc(n.kind || '') });
+    });
+    alerts.forEach((al) => needs.push({ a: 'cash', go: 'today', t: esc(nodot(al.title)), s: esc(clip(nodot(al.body), 60)) }));
+    const caAg = (LIVE.agents.items || []).find((g) => g.agent === 'ca_review');
+    if (caAg) needs.push({ a: 'ca', go: 'ca', t: 'Send this month\'s plan to your CA', s: esc(nodot(caAg.summary)) });
+    renderNeeds(needs.slice(0, 3));
+
+    // home: cash tile
+    const cm = document.querySelector('#s-home .cashmini');
+    cm.querySelector('.k').textContent = `Lowest in the next ${LIVE.compare.horizon_days} days`;
+    const cmv = cm.querySelector('.v'); cmv.textContent = `${LK(home.lowest.amount)} on Day ${home.lowest.day}`; cmv.className = 'v ' + toneR(home.lowest.amount);
+
+    // today: books vs memory for taking the order as-is (falls back to the plain forecast series)
+    const ser = (f) => lakhs(f.series.map((x) => x.closing));
+    LIVE.today = first && first.series && first.booksSeries
+      ? { books: first.booksSeries, memory: first.series, opt: first, sh }
+      : { books: ser(LIVE.books), memory: ser(LIVE.memory), opt: null, sh: null };
+    const T = LIVE.today, n = T.memory.length - 1, sc = scaleOf([T.books, T.memory]);
+    const costDay = first && first.memory.protected_at_risk[0] ? first.memory.protected_at_risk[0].day : null;
+    w3 = makeWire(document.getElementById('w3'), {
+      w: 284, h: 188, pad: 12, top: 32, ticks: true, days: n, tickDays: ticksFor(n), min: sc.min, max: sc.max, clamp: true,
+      perches: [
+        { agent: 'cash', day: 'low', size: 32 },
+        { agent: 'collect', day: () => (T.sh ? (T.on ? T.sh.expected_day : T.sh.nominal_day) : null), size: 26 },
+        { agent: 'decide', day: (bal) => (costDay != null && lowest(bal).day !== costDay ? costDay : null), size: 26 },
+      ],
+    });
+    document.getElementById('w3').setAttribute('aria-label', `Cash for the next ${n} days`);
+    document.querySelector('#s-today .decide').textContent = `Decide the ${orderName}`;
+    const AGF = Object.fromEntries(Object.entries(AG).map(([k, v]) => [k, v[0]]));
+    const feedItems = (LIVE.feed.items || []).slice(0, 3).map((f) => ({ a: AGF[f.agent] || 'memory', t: f.at || f.created_at ? dayMon(f.at || f.created_at) : 'Today', line: f.summary || f.title || f.text || '' }));
+    if (!feedItems.length) {
+      if (sh) feedItems.push({ a: 'collect', t: 'Today', line: `${cpS} pays near Day ${sh.expected_day}, not Day ${sh.nominal_day}` });
+      feedItems.push({ a: 'memory', t: obs ? monthOf(obs.occurred) : 'Today', line: clip(nodot(belief.belief.statement), 70) });
+      if (caAg) feedItems.push({ a: 'ca', t: 'Today', line: nodot(caAg.summary) });
+    }
+    const GO = { cash: 'today', decide: 'chat', collect: 'collect', memory: 'memory', ca: 'ca' };
+    document.getElementById('feed').innerHTML = feedItems.map((f) => `<li><button type="button" data-go="${GO[f.a]}">${mascot(A[f.a])}<span class="t"><b>${A[f.a].name}<small>${esc(f.t)}</small></b><span>${esc(f.line)}</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></li>`).join('');
+    setMemory(document.querySelector('.seg [data-mem="1"]').getAttribute('aria-pressed') === 'true');
+
+    // intro slides
+    if (first && first.series) {
+      document.querySelector('.art-card .k').textContent = `Lowest cash if you ${first.label.toLowerCase()}`;
+      const av = document.querySelector('.art-card .v'); av.textContent = `${LK(first.memory.lowest)} on Day ${first.memory.lowest_day}`; av.className = 'v ' + (VTONE[first.verdict] || toneR(first.memory.lowest));
+      const s2 = scaleOf([first.series]);
+      makeWire(document.getElementById('artWire'), { w: 224, h: 104, pad: 4, top: 30, label: false, days: first.series.length - 1, min: s2.min, max: s2.max, clamp: true, perches: [{ agent: 'cash', day: 'low', size: 30 }] }).update(first.series);
+    }
+    const jc = document.querySelectorAll('.art-journal .jc');
+    if (past[0] && sh && jc.length === 3) {
+      jc[0].innerHTML = `<b>${monthOf(past[0].committed_at || past[0].created_at)}</b>${esc(clip(nodot(past[0].title), 52))}`;
+      jc[1].innerHTML = `<b>${monthOf(exp ? exp.occurred : obs && obs.occurred)}</b>${esc(cpS)} paid on Day ${sh.expected_day}, not Day ${sh.nominal_day}`;
+      jc[2].innerHTML = `<b>${monthOf(home.as_of)}</b><s>${esc(cpS)} pays on Day ${sh.nominal_day}</s> replaced with a better rule`;
+    }
+
+    // decision chat
+    if (ev && sh) {
+      const msgs = document.querySelectorAll('#chat > .msg');
+      msgs[0].innerHTML = `${esc(cpS)} wants a ${LK(amount)} order on ${terms}-day terms. On paper you stay above <span class="num">${LK(first.books.lowest)}</span>`;
+      const prof = belief.profile;
+      msgs[1].innerHTML = `${esc(nodot(belief.belief.statement))}. So I expect the ${LK(amount)} near Day ${sh.expected_day}<span class="src">memory · ${esc(cp.kind)}:${esc(cp.name)}:payment_profile${prof ? ' v' + prof.version : ''}</span>`;
+    }
+    if (ev) optsEl.innerHTML = dec.order.map((id) => { const o = dec.opts[id]; return `<button type="button" class="opt" aria-pressed="false" data-id="${id}">${esc(o.label)}<span class="r ${VTONE[o.verdict] || toneR(o.memory.lowest)}">${LK(o.memory.lowest)}</span></button>`; }).join('');
+
+    // collections
+    const col = document.getElementById('s-collect'), ccard = col.querySelector('.card');
+    const items = LIVE.rec.items || [], top = items.find((r) => r.risk === 'late_risk' || r.risk === 'overdue') || items[0];
+    const RISK = { late_risk: ['Late risk', 'warn'], overdue: ['Overdue', 'warn'], on_track: ['On time', 'pos'] };
+    let who = cpS, draftText = '';
+    if (top) {
+      who = short(top.counterparty_name);
+      const [rt, rc] = RISK[top.risk] || [top.risk, ''];
+      ccard.querySelector('.row-h').innerHTML = `<b>${esc(top.counterparty_name)}</b><span class="pill-s ${rc}">${esc(rt)}</span>`;
+      ccard.querySelector('.kv').innerHTML = `<dt>Invoice</dt><dd>${esc(top.number)}</dd><dt>Amount</dt><dd class="num">${INR(top.outstanding)}</dd><dt>Due</dt><dd>Day ${top.due_day}</dd><dt>Expected</dt><dd class="warn">${top.expected_day != null ? 'Day ' + top.expected_day : 'Not scheduled'}</dd><dt>Why</dt><dd>${esc(nodot(top.reason))}</dd>`;
+      draftText = `Namaste, this is ${short(org.name)}. A reminder about ${top.number} for ${INR(top.outstanding)}, due on Day ${top.due_day}. Can you confirm the payment date?`;
+    } else if (ev && sh) {
+      const risky = VTONE[first.verdict] !== 'pos';
+      ccard.querySelector('.row-h').innerHTML = `<b>${esc(cp.name)}</b><span class="pill-s ${risky ? 'warn' : 'pos'}">${risky ? 'Late risk' : 'On time'}</span>`;
+      ccard.querySelector('.kv').innerHTML = `<dt>Order</dt><dd>${esc(dec.d.title)}</dd><dt>Amount</dt><dd class="num">${INR(amount)}</dd><dt>Due</dt><dd>Day ${sh.nominal_day}</dd><dt>Expected</dt><dd class="warn">Day ${sh.expected_day}</dd><dt>Why</dt><dd>${esc(nodot(belief.belief.statement))}</dd>`;
+      draftText = `Namaste, this is ${short(org.name)}. About the ${LK(amount)} order on ${terms}-day terms: can you confirm payment by Day ${sh.nominal_day}?`;
+    }
+    if (draftText) col.querySelector('#draft > p').textContent = draftText;
+    document.getElementById('draftCall').textContent = `Draft a call to ${who}`;
+    const others = items.filter((r) => r !== top);
+    col.querySelector('.list').innerHTML = others.length
+      ? others.slice(0, 4).map((r) => { const [rt, rc] = RISK[r.risk] || [r.on_hold ? 'On hold' : r.risk, r.on_hold ? 'muted' : '']; return `<li><span>${esc(r.counterparty_name)}<small>${INR(r.outstanding)} · Day ${r.due_day}</small></span><span class="${rc || 'muted'}">${esc(r.on_hold ? 'On hold' : rt)}</span></li>`; }).join('')
+      : `<li><span>No other open invoices<small>As of ${dayMon(LIVE.rec.as_of || home.as_of)}</small></span><span class="pos">Clear</span></li>`;
+
+    // memory
+    const mem = document.getElementById('s-memory'), mc = mem.querySelectorAll('.card');
+    mem.querySelector('.sec').textContent = `What it believes about ${cpS}`;
+    mc[0].querySelector('.belief').textContent = nodot(belief.belief.statement);
+    const pc = belief.belief.proof_count, blabel = belief.belief.label || (belief.belief.source === 'hindsight' ? 'from memory' : belief.belief.source);
+    mc[0].querySelector('.meta').textContent = `From ${pc} payment${pc === 1 ? '' : 's'} · ${blabel}${obs || belief.belief.occurred ? ' · ' + monthOf(obs ? obs.occurred : belief.belief.occurred) : ''}`;
+    const htext = (h) => nodot(h.statement || h.text || '');
+    const h0 = (belief.history || []).find((h) => h.event !== 'retain' && htext(h) && htext(h) !== nodot(belief.belief.statement)) || (belief.versions || []).find((v) => v.status === 'replaced');
+    if (h0) {
+      mc[1].querySelector('.belief').innerHTML = `<s>${esc(nodot(h0.statement || h0.text))}</s>`;
+      mc[1].querySelector('.meta').textContent = `Replaced${h0.replaced_at || h0.created_at ? ' ' + dayMon(h0.replaced_at || h0.created_at) : ''} · kept in history`;
+    } else mc[1].style.display = 'none';
+    const seen = new Set(), recall = [];
+    cites.forEach((c) => { const t = c.source === 'kb' ? `Document on file: ${c.document}` : sentence1(c.text); if (t && !seen.has(t) && c !== obs) { seen.add(t); recall.push(t); } });
+    alerts.forEach((a) => recall.push(nodot(a.title)));
+    if (recall.length) mem.querySelector('.list').innerHTML = recall.slice(0, 3).map((t) => `<li><span>${esc(clip(nodot(t), 90))}</span></li>`).join('');
+
+    // CA review
+    const ca = document.getElementById('s-ca'), cc = ca.querySelectorAll('.card');
+    const monthName = (iso) => new Date(String(iso).slice(0, 7) + '-01T00:00:00').toLocaleString('en-IN', { month: 'long' });
+    const PST = { not_sent: ['Not sent', ''], waiting_review: ['Waiting for review', 'warn'], changes_requested: ['Changes requested', 'warn'], signed_off: ['Signed off', 'pos'] };
+    const cur = plans.find((p) => p.month === home.as_of.slice(0, 7));
+    cc[0].querySelector('.row-h b').textContent = `${monthName(home.as_of)} plan`;
+    if (cur) {
+      const [t, c] = PST[cur.status] || [cur.status, '']; const s = document.getElementById('decStatus'); s.textContent = t; s.className = 'pill-s ' + c;
+      if (cur.status !== 'not_sent') { const b = document.getElementById('sendCa'); b.disabled = true; b.textContent = 'Sent to your CA'; }
+    }
+    const checks = cur && cur.items && cur.items.length ? cur.items.map((i) => i.title || i.label || String(i))
+      : [...(ev ? [`${dec.d.title}: ${(rec || first).label}`] : []), ...alerts.map((a) => nodot(a.title))];
+    if (checks.length) cc[0].querySelector('.checks').innerHTML = checks.slice(0, 3).map((t) => `<li>${esc(clip(t, 60))}</li>`).join('');
+    const prev = plans.filter((p) => p !== cur)[0];
+    if (prev) {
+      const [t, c] = PST[prev.status] || [prev.status, ''];
+      cc[1].querySelector('.row-h').innerHTML = `<b>${monthName(prev.month)} plan</b><span class="pill-s ${c}">${esc(t)}</span>`;
+      cc[1].querySelector('.meta').textContent = prev.reviewed_at ? `Reviewed ${dayMon(prev.reviewed_at)}${prev.review_notes ? ' · ' + prev.review_notes : ''}` : prev.sent_at ? `Sent ${dayMon(prev.sent_at)}` : 'Not sent yet';
+    } else cc[1].style.display = 'none';
+
+    // journal: past decisions, the outcome that taught it, the belief it keeps now
+    document.querySelector('#s-journal .past-h').textContent = `How it learned about ${cpS}`;
+    const dv = (first && first.deja_vu) || [];
+    const pastLi = [
+      ...past.map((x) => `<li><b>${monthOf(x.committed_at || x.created_at)}</b>${esc(nodot(x.title))}</li>`),
+      ...dv.slice(0, 1).map((x) => `<li><b>${monthOf(exp ? exp.occurred : x.month)}</b>${boldMoney(clip(nodot(x.summary), 150))}</li>`),
+      `<li class="keep"><b>${monthOf(obs ? obs.occurred : home.as_of)}</b>${esc(nodot(belief.belief.statement))}${h0 ? ` <s>${esc(nodot(h0.statement || h0.text))}</s> replaced, history kept` : ''}</li>`,
+    ];
+    document.querySelector('#s-journal .past').innerHTML = pastLi.join('');
+  }
+
+  function liveMemory(on) {
+    const T = LIVE.today, o = T.opt;
+    T.on = on;
+    w3.update(on ? T.memory : T.books);
+    document.querySelectorAll('.seg button').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.mem === +on)));
+    const lo = o ? (on ? o.memory : o.books) : (on ? LIVE.memory : LIVE.books);
+    document.getElementById('v3lbl').textContent = on ? (o ? `Lowest cash if you ${o.label.toLowerCase()}` : 'Lowest cash, with memory') : 'Lowest cash, books only';
+    const fig = document.getElementById('v3fig');
+    fig.textContent = `${LK(lo.lowest)} on Day ${lo.lowest_day}`; fig.className = 'fig ' + (on ? toneR(lo.lowest) : '');
+    const fine = +lo.lowest >= +LIVE.home.floor;
+    document.getElementById('v3why').textContent = on
+      ? nodot(o ? o.reason : LIVE.memory.reason)
+      : T.sh ? `Your books trust the Day ${T.sh.nominal_day} due date and ${fine ? 'say you are fine' : 'still dip under the floor'}` : nodot(LIVE.books.reason);
+  }
+
+  function liveReply(bot, id) {
+    const o = LIVE.opts[id], m = o.memory, t = VTONE[o.verdict] || toneR(m.lowest);
+    const dv = (o.deja_vu || [])[0];
+    const docs = [...new Set((o.citations || []).map((c) => c.document_id).filter(Boolean))];
+    bot.innerHTML = `Lowest is <b class="num ${t}">${LK(m.lowest)}</b> on Day ${m.lowest_day}. ${(o.reasons || [o.reason]).map(boldMoney).join(' ')}${dv ? ` Last time (${monthOf(dv.month)}): ${boldMoney(clip(sentence1(dv.summary), 110))}` : ''}`
+      + `${o.series ? '<svg class="wire-svg" width="270" height="92" style="margin:8px -4px 0"></svg>' : ''}<span class="src">Exact maths${docs.length ? ' · memory · ' + docs.slice(0, 2).map(esc).join(' · ') : ' · nothing is sent without you'}</span>`;
+    if (o.series) {
+      const sc = scaleOf([o.series]);
+      makeWire(bot.querySelector('svg'), { w: 270, h: 92, pad: 4, top: 28, label: false, days: o.series.length - 1, min: sc.min, max: sc.max, clamp: true, perches: [{ agent: 'decide', day: 'low', size: 26 }] }).update(o.series);
+    }
+  }
+
+  function liveJournal() {
+    const dec = LIVE.dec, c = choice || dec.evaluation.recommended_option_id || dec.order[0], o = LIVE.opts[c], m = o.memory, s = LIVE.shiftedOf(o);
+    document.querySelector('#s-journal .entry .top b').textContent = dec.d.title;
+    document.querySelector('#s-journal .entry .top small').textContent = LIVE.committed ? 'Waiting for your OK' : 'Open';
+    document.getElementById('entry').innerHTML = `
+      <dt>Chosen</dt><dd>${esc(o.label)}${o.meta && o.meta.advance_amount ? `, ${INR(o.meta.advance_amount)} up front` : ''}</dd>
+      <dt>Why</dt><dd>${esc(nodot(o.reason))}</dd>
+      <dt>Expected</dt><dd><span class="num ${VTONE[o.verdict] || toneR(m.lowest)}">${LK(m.lowest)}</span> lowest, Day ${m.lowest_day}</dd>
+      <dt>Check on</dt><dd>${s ? `Day ${s.expected_day}, when ${esc(LIVE.cpS)} pays` : 'The Day 30, 60 and 90 reviews'}</dd>`;
+  }
+
+  // Save to decision journal = commit the chosen option (the API turns it into an action you approve)
+  document.getElementById('saveJournal').addEventListener('click', () => {
+    if (!LIVE || !LIVE.opts || !choice || LIVE.committed) return;
+    window.ManiAPI.commit(LIVE.dec.d.id, { option_id: choice })
+      .then((r) => { LIVE.committed = r; if (now === 'journal') liveJournal(); })
+      .catch((e) => console.warn('MANI: commit failed', e));
+  });
+  function liveSendPlan() {
+    window.ManiAPI.createPlan({}).then((p) => window.ManiAPI.sendPlan(p.id)).catch((e) => console.warn('MANI: plan send failed', e));
+  }
 
   history.replaceState(null, '', location.pathname + location.search);
   show('welcome', 1);
