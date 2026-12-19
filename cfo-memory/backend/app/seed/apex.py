@@ -236,7 +236,7 @@ def _seed_history(session: Session, org: Org, cps: dict[str, str]) -> None:
     # Q3: Kaveri Rs 25L + 4.5L GST, supplier missed GSTR-1 -> GSTR-2B missing, ITC blocked.
     k1 = _invoice(org, kaveri, "KP/26/3341", "AP", date(2026, 10, 15), date(2026, 11, 14), "2950000.00",
                   subtotal="2500000.00", tax="450000.00", acceptance_date=date(2026, 10, 15),
-                  paid_amount=D("2950000.00"), paid_date=date(2026, 11, 10), gstr2b_status="missing",
+                  paid_amount=D("2950000.00"), paid_date=date(2026, 11, 10), gstr2b_status="reversed",
                   itc_claimed=D("0.00"), documents={"po": True, "grn_signed": True})
     session.add_all([m0, m1, s1, t1, k1])
     session.flush()

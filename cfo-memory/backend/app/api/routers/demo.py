@@ -45,6 +45,29 @@ def demo_seed(
     session: Session = Depends(get_session),
     memory: MemoryPort = Depends(get_memory),
 ) -> dict[str, Any]:
+    existing = _existing_demo_org(session)
+    if existing is not None:
+        # Seeding is idempotent: the seeded decision ids are global, so a second seed would collide.
+        tokens, members = {}, {}
+        for role in ("founder", "ca"):
+            member = session.scalar(
+                select(Member).where(Member.org_id == existing.id, Member.role == role, Member.status == "active")
+            )
+            if member is not None:
+                auth = AuthSession(user_id=member.user_id, org_id=existing.id, member_id=member.id)
+                session.add(auth)
+                session.flush()
+                tokens[role], members[role] = auth.token, member.id
+        return {
+            "org_id": existing.id,
+            "tokens": tokens,
+            "members": members,
+            "business_date": existing.business_date.isoformat(),
+            "outbox_rows": 0,
+            "memory_synced": 0,
+            "memory_status": memory_status(session, existing, memory),
+            "reused": True,
+        }
     result = seed_apex(session, memory, sync_memory=(body.sync_memory if body else True))
     org = session.get(Org, result.org_id)
     return {
@@ -56,6 +79,13 @@ def demo_seed(
         "memory_synced": result.memory_synced,
         "memory_status": memory_status(session, org, memory) if org else "degraded",
     }
+
+
+def _existing_demo_org(session: Session) -> Optional[Org]:
+    candidates = session.scalars(
+        select(Org).where(Org.slug == "apex-precision", Org.status == "active").order_by(Org.created_at.desc())
+    )
+    return next((o for o in candidates if is_demo_org(o)), None)
 
 
 @router.post("/demo/login", dependencies=[Depends(_require_demo)])
