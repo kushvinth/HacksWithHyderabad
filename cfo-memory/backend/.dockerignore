@@ -1,0 +1,10 @@
+# Build context is cfo-memory/ (see docker-compose.yml); this file is read as backend/Dockerfile.dockerignore
+.venv
+**/__pycache__
+**/*.pyc
+*.db
+*.db-*
+.env
+.env.*
+tests
+data

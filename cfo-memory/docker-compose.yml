@@ -43,7 +43,9 @@ services:
 
   backend:
     build:
-      context: ./backend
+      # Context is cfo-memory/ so the image can include ../ui (served at /app via UI_DIR).
+      context: .
+      dockerfile: backend/Dockerfile
     env_file:
       - path: .env
         required: false
@@ -56,8 +58,13 @@ services:
       WORKERS_ENABLED: ${WORKERS_ENABLED:-true}
       # Demo seed/login/reset and the legacy playground; off by default in code, on for this demo stack.
       DEMO_MODE: ${DEMO_MODE:-true}
+      # Schema is owned by Alembic: the entrypoint runs `alembic upgrade head`, and init_db re-checks.
+      DB_AUTO_MIGRATE: ${DB_AUTO_MIGRATE:-true}
+      WORKERS: ${BACKEND_WORKERS:-2}
+      UI_DIR: /app/ui
     ports:
       - "8000:8000"
+    restart: unless-stopped
     depends_on:
       postgres:
         condition: service_healthy

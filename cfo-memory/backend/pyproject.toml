@@ -10,9 +10,12 @@ dependencies = [
   "pydantic-settings>=2.6.0",
   "sqlalchemy>=2.0.36",
   "httpx>=0.28.0",
+  "alembic>=1.14.0",
+  "psycopg[binary]>=3.2.3",
 ]
 
 [project.optional-dependencies]
+# Kept for compatibility: psycopg and alembic are now core runtime deps (see requirements.txt).
 postgres = ["psycopg[binary]>=3.2.3", "alembic>=1.14.0"]
 agent = ["langgraph>=0.2.50"]
 mcp = ["langchain[mcp]>=0.3.0"]

@@ -1,0 +1,14 @@
+# BuildKit uses this (not cfo-memory/.dockerignore) for backend/Dockerfile. Paths are relative
+# to the build context, which is cfo-memory/.
+**/.venv
+**/__pycache__
+**/*.pyc
+**/*.db
+**/*.db-*
+**/.env
+**/.env.*
+**/node_modules
+frontend
+backend/tests
+backend/data
+*.md

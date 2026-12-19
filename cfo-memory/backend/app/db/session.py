@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import json
+import os
 import warnings
 from collections.abc import Iterator
 from datetime import date, datetime
 from decimal import Decimal
+from pathlib import Path
 from typing import Any
 
 from fastapi import Request
@@ -55,14 +57,47 @@ SessionLocal: sessionmaker[Session] = sessionmaker(expire_on_commit=False, autof
 
 
 def init_db(engine: Engine) -> None:
-    """Create all tables (idempotent). Alembic migrations are out of scope for the hackathon build.
+    """Prepare the schema (idempotent).
 
-    Also adds nullable columns that newer models gained to existing tables, and installs the §20
-    database triggers that make decision_expectations / decision_outcomes append-only.
+    With DB_AUTO_MIGRATE=true (the Docker/Postgres deployment) the schema is owned by Alembic and
+    this runs ``alembic upgrade head``. Otherwise (tests, local SQLite) it falls back to
+    create_all, adds nullable columns that newer models gained to existing tables, and installs the
+    §20 database triggers that make decision_expectations / decision_outcomes append-only.
     """
+    if _auto_migrate_enabled() and not _is_in_memory(engine):
+        run_migrations(engine)
+        return
     Base.metadata.create_all(engine)
     _add_missing_columns(engine)
     install_immutability_triggers(engine)
+
+
+BACKEND_ROOT = Path(__file__).resolve().parents[2]
+
+
+def _auto_migrate_enabled() -> bool:
+    return os.getenv("DB_AUTO_MIGRATE", "false").strip().lower() in {"1", "true", "yes", "on"}
+
+
+def _is_in_memory(engine: Engine) -> bool:
+    return engine.dialect.name == "sqlite" and engine.url.database in (None, "", ":memory:")
+
+
+def run_migrations(engine: Engine, revision: str = "head") -> None:
+    """Run ``alembic upgrade <revision>`` against ``engine`` using backend/alembic.ini.
+
+    Used when DB_AUTO_MIGRATE=true. Alembic's version table makes this a no-op once the database
+    is at head, so it is safe after the container entrypoint has already migrated.
+    """
+    from alembic import command
+    from alembic.config import Config
+
+    cfg = Config(str(BACKEND_ROOT / "alembic.ini"))
+    cfg.set_main_option("script_location", str(BACKEND_ROOT / "alembic"))
+    cfg.attributes["skip_logging_config"] = True
+    with engine.begin() as conn:
+        cfg.attributes["connection"] = conn
+        command.upgrade(cfg, revision)
 
 
 def _add_missing_columns(engine: Engine) -> None:
