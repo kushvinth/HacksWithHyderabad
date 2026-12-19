@@ -1251,7 +1251,7 @@
     renderPeople(); paintHome();
   }
   document.getElementById('orgName').addEventListener('input', (e) => { document.getElementById('invLink').textContent = `mani.app/join/${slug(e.target.value)}-7f3k`; });
-  document.getElementById('finishSetup').addEventListener('click', () => loading('Your team is getting to work', 1500, () => { paintHome(); go('home'); trail.length = 0; }));
+  document.getElementById('finishSetup').addEventListener('click', () => loading('Your team is getting to work', 1500, () => signUpLive().finally(() => { paintHome(); go('home'); trail.length = 0; })));
   document.getElementById('skipToHome').addEventListener('click', () => loading('Opening the sample books', 1100, () => liveReady.then(() => { applyAnswers(); go('home'); trail.length = 0; })));
 
   // ---------- home: every agent, side by side ----------
@@ -1386,27 +1386,52 @@
     return { d, evaluation, opts, order: evaluation.options.map((o) => o.option_id) };
   }
 
-  const liveReady = (async () => {
+  const apiOn = () => !!window.ManiAPI && (location.protocol.startsWith('http') || !!new URLSearchParams(location.search).get('api'));
+  // A brand-new org has no counterparty history yet; this placeholder keeps every screen renderable.
+  const noBelief = (home) => ({
+    counterparty: { id: null, name: 'your customers', kind: 'customer' },
+    belief: { statement: 'Not enough payment history yet', label: 'from records', proof_count: 0, source: 'records', occurred: null },
+    profile: null, history: [], versions: [], org: home.org,
+  });
+  // Loads every screen's data for the signed-in org. demo=true also opens the Apex Q4 decision.
+  async function loadLive(demo) {
     const api = window.ManiAPI;
-    if (!api || (!location.protocol.startsWith('http') && !new URLSearchParams(location.search).get('api'))) return;
-    try {
-      await api.useSampleBooks('founder');
-      const [home, compare, books, memory, rec, belief, agents, feed, plans, decisions, alerts] = await Promise.all([
-        api.home(), api.compare(91), api.forecast('books', 91), api.forecast('memory', 91), api.receivables(), api.belief('metro-auto'),
-        api.agents(), api.feed(), api.plans(), api.decisions(), api.alerts().catch(() => ({ items: [] })),
-      ]);
-      const st = { home, compare, books, memory, rec, belief, agents, feed, plans, decisions, alerts, dec: null };
+    const [home, compare, books, memory, rec, belief, agents, feed, plans, decisions, alerts] = await Promise.all([
+      api.home(), api.compare(91), api.forecast('books', 91), api.forecast('memory', 91), api.receivables(),
+      demo ? api.belief('metro-auto') : Promise.resolve(null),
+      api.agents(), api.feed(), api.plans(), api.decisions(), api.alerts().catch(() => ({ items: [] })),
+    ]);
+    const st = { home, compare, books, memory, rec, belief: belief || noBelief(home), agents, feed, plans, decisions, alerts, dec: null };
+    if (demo) {
       try {
         st.dec = await ensureDecision(st);
         [st.home, st.agents, st.decisions] = await Promise.all([api.home(), api.agents(), api.decisions()]);
       } catch (e) { console.warn('MANI: decision flow unavailable, chat stays on the built-in demo', e); }
-      LIVE = st;
-      applyLive();
+    }
+    LIVE = st;
+    applyLive();
+  }
+  const liveReady = (async () => {
+    if (!apiOn()) return;
+    try {
+      await window.ManiAPI.useSampleBooks('founder');
+      await loadLive(true);
     } catch (e) {
       LIVE = null;
       console.warn('MANI: API unreachable, using the built-in demo', e);
     }
   })();
+  // "Finish setup": create a real org from the onboarding answers, then show its own (empty) books.
+  async function signUpLive() {
+    if (!apiOn()) return;
+    try {
+      const company = document.getElementById('orgName').value || ans.company || 'My company';
+      await window.ManiAPI.signUp(ans, company);
+      await loadLive(false);
+    } catch (e) {
+      console.warn('MANI: sign-up failed, staying on the sample books', e);
+    }
+  }
 
   function applyLive() {
     const { home, belief, dec } = LIVE, cp = belief.counterparty, cpS = short(cp.name), org = home.org;

@@ -45,11 +45,37 @@
     return s;
   }
 
+  // "Finish setup": create a real org from the onboarding answers (wheel values are in lakh).
+  const LAKH = 100000;
+  const rupees = (lakh) => (lakh == null ? undefined : (Number(lakh) * LAKH).toFixed(2));
+  const TERMS = { Upfront: 'upfront', 'In 30 days': '30', 'In 60 days': '60', 'It varies': 'varies' };
+  async function signUp(ans, company) {
+    const body = {
+      name: ans.name || 'Founder',
+      company: company || ans.company || 'My company',
+      sells: ans.sell ? String(ans.sell).toLowerCase().replace(/\s+brand$/, '') : undefined,
+      stage: ans.stage,
+      team_size: ans.team,
+      cash: rupees(ans.cash),
+      monthly_spend: rupees(ans.spend),
+      monthly_revenue: rupees(ans.revenue),
+      customer_terms: TERMS[ans.pays],
+      floor: ans.floor == null ? undefined : { amount: rupees(ans.floor) },
+      worries: ans.worries,
+      consent: true,
+    };
+    const r = await call('POST', '/orgs', body);
+    const s = { orgId: r.org.id, token: r.token, member: 'founder', real: true };
+    save(s);
+    return r;
+  }
+
   const org = (p) => `/orgs/${load().orgId}${p}`;
   window.ManiAPI = {
     base: BASE,
     session: load,
     useSampleBooks,
+    signUp,
     reset() { localStorage.removeItem(KEY); },
     health: () => fetch(BASE.replace(/\/api\/v1$/, '') + '/health').then((r) => r.json()),
     home: () => call('GET', org('/home')),
