@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import importlib
 import inspect
 import logging
@@ -172,7 +173,19 @@ def create_app(settings: Optional[Settings] = None, memory: Optional[MemoryPort]
 
     app.include_router(legacy_router)
     include_discovered_routers(app)
+    _mount_ui(app)
     return app
+
+
+def _mount_ui(app: FastAPI) -> None:
+    """Serve the MANI app (cfo-memory/ui) at /app when it is present (UI_DIR overrides)."""
+    from pathlib import Path
+
+    from fastapi.staticfiles import StaticFiles
+
+    ui_dir = Path(os.getenv("UI_DIR", Path(__file__).resolve().parents[2] / "ui"))
+    if (ui_dir / "index.html").is_file():
+        app.mount("/app", StaticFiles(directory=ui_dir, html=True), name="ui")
 
 
 app = create_app()
