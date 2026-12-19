@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from decimal import Decimal, InvalidOperation
 from typing import Any
 
 from sqlalchemy import select
@@ -17,6 +18,31 @@ DRAFT_DECISION_STATUSES = ("draft", "evaluating")
 OPEN_REVIEW_JOB_STATUSES = ("queued", "retry_wait", "leased")
 
 
+def _decision_amount(d: Decision) -> str | None:
+    """Order value / amount from the decision inputs as a 2-dp string, or None."""
+    inputs = d.inputs or {}
+    for key in ("order_value", "amount", "order_amount", "value"):
+        raw = inputs.get(key)
+        if raw in (None, ""):
+            continue
+        try:
+            return money_str(abs(Decimal(str(raw))))
+        except (InvalidOperation, ValueError, TypeError):
+            continue
+    return None
+
+
+def _recommended_lowest(d: Decision) -> str | None:
+    """Memory-view lowest cash of the recommended option, if the decision was evaluated."""
+    ev = d.evaluation or {}
+    rec = ev.get("recommended_option_id")
+    for opt in ev.get("options") or []:
+        if isinstance(opt, dict) and rec is not None and opt.get("option_id") == rec:
+            memory = opt.get("memory") or {}
+            return memory.get("lowest") if isinstance(memory, dict) else None
+    return None
+
+
 def needs_you(session: Session, org: Org) -> list[dict[str, Any]]:
     """Pending actions, draft decisions, an unsent plan and overdue reviews, most urgent first."""
     out: list[dict[str, Any]] = []
@@ -30,7 +56,8 @@ def needs_you(session: Session, org: Org) -> list[dict[str, Any]]:
         .order_by(Decision.created_at)
     ):
         out.append({"type": "decision", "id": d.id, "kind": d.status, "title": d.title,
-                    "ref_type": "decision", "ref_id": d.id})
+                    "ref_type": "decision", "ref_id": d.id, "status": d.status,
+                    "amount": _decision_amount(d), "recommended_lowest": _recommended_lowest(d)})
     plan = latest_plan(session, org)
     if plan is not None and plan.status in ("not_sent", "changes_requested"):
         label = "Send" if plan.status == "not_sent" else "Revise and resend"

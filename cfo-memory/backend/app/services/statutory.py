@@ -218,8 +218,13 @@ def gst_alerts(session: Session, org: Org) -> list[dict[str, Any]]:
         base = {"counterparty_id": inv.counterparty_id, "supplier": name, "invoice_id": inv.id,
                 "invoice_number": inv.number}
         itc = q2(inv.itc_claimed if inv.itc_claimed and inv.itc_claimed > 0 else (inv.tax or 0))
+        fully_paid = bool(inv.total and inv.total > 0 and (inv.total - (inv.paid_amount or 0)) <= 0)
         if inv.gstr2b_status == "missing" and itc > 0 and monthly > 0:
             impact = gst_rules.blocked_itc_impact(itc, inv.issue_date, monthly)
+            # Blocked ITC is a cash hit even on a paid invoice, but a past GSTR-3B date is only
+            # shown while the invoice is unpaid (then flagged overdue in statutory_alerts).
+            if fully_paid and impact.payment_date < org.business_date:
+                continue
             alerts.append(_alert(
                 "gst_itc_blocked", inv.id, "critical",
                 f"ITC blocked on {name} invoice {inv.number}",
@@ -233,7 +238,7 @@ def gst_alerts(session: Session, org: Org) -> list[dict[str, Any]]:
                 gst_holdback_recommended=impact.gst_holdback,
                 po_check_rate=format(impact.po_check_rate, "f"),
             ))
-        elif inv.gstr2b_status == "ims_pending":
+        elif inv.gstr2b_status == "ims_pending" and not fully_paid:
             alerts.append(_alert(
                 "gst_ims_pending", inv.id, "info",
                 f"IMS action pending on {name} invoice {inv.number}",
@@ -264,6 +269,23 @@ def gst_alerts(session: Session, org: Org) -> list[dict[str, Any]]:
 
 # ---- public entry points ----------------------------------------------------------------------
 
+_DUE_KEYS = ("due_date", "payment_date", "deadline")
+
+
+def _is_overdue(alert: Mapping[str, Any], today: date) -> bool:
+    """True when the alert's due date is before the business date (alerts only exist while unpaid)."""
+    if alert.get("overdue_days"):
+        return True
+    for key in _DUE_KEYS:
+        value = alert.get(key)
+        if value:
+            try:
+                return date.fromisoformat(str(value)) < today
+            except ValueError:
+                return False
+    return False
+
+
 def statutory_alerts(session: Session, org: Org) -> dict[str, Any]:
     """All current statutory alerts for the org, most severe first."""
     regime = org_regime(session, org)
@@ -274,6 +296,8 @@ def statutory_alerts(session: Session, org: Org) -> dict[str, Any]:
     except AppError as exc:
         projection_error = exc.code
     alerts = msme_alerts(session, org, projection, regime) + gst_alerts(session, org)
+    for a in alerts:
+        a["overdue"] = _is_overdue(a, org.business_date)
     alerts.sort(key=lambda a: (_SEVERITY_ORDER.get(a["severity"], 9), a.get("due_day") or 0, a["id"]))
     return {
         "as_of": org.business_date.isoformat(),

@@ -29,10 +29,24 @@ PLAN_STATE_TO_CARD = {
 }
 
 
+# Feed writers that are not one of the five cards, folded into the closest card so its
+# "recent" list fills (e.g. the weekly brief and bank/books connectors are Cash Watch work).
+EXTRA_FEED_AGENTS: dict[str, tuple[str, ...]] = {
+    "cash_watch": ("brief", "weekly_brief", "connectors", "connector", "imports", "statutory", "gst", "msme",
+                   "cash", "system"),
+    "decision_lab": ("decision", "decisions", "deep_review"),
+    "collections": ("collection", "receivables"),
+    "memory": ("outbox", "memory_sync"),
+    "ca_review": ("plan", "plans", "ca"),
+}
+
+
 def agent_aliases(agent_id: str) -> tuple[str, ...]:
-    """Feed rows may name the agent by id ('cash_watch') or display name ('Cash Watch')."""
+    """Feed rows may name the agent by id ('cash_watch'), display name ('Cash Watch') or a
+    non-card writer ('brief', 'connectors') mapped onto the closest card."""
     name = AGENT_NAMES.get(agent_id, agent_id)
-    return tuple({agent_id, name, name.lower(), agent_id.replace("_", "-")})
+    return tuple(sorted({agent_id, name, name.lower(), agent_id.replace("_", "-"),
+                         *EXTRA_FEED_AGENTS.get(agent_id, ())}))
 
 
 def feed_item_dict(item: FeedItem) -> dict[str, Any]:
