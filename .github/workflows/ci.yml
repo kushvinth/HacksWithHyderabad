@@ -1,0 +1,86 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend tests (Python 3.12)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: cfo-memory/backend
+    env:
+      # Tests run on in-memory SQLite with FakeMemory; no Postgres, Hindsight or Ollama.
+      DEMO_MODE: "true"
+      HINDSIGHT_ENABLED: "false"
+      WORKERS_ENABLED: "false"
+      ENVIRONMENT: dev
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            cfo-memory/backend/requirements*.txt
+            cfo-memory/backend/pyproject.toml
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then
+            pip install -r requirements.txt
+            if [ -f requirements-dev.txt ]; then pip install -r requirements-dev.txt; fi
+          else
+            pip install fastapi uvicorn pydantic pydantic-settings sqlalchemy httpx python-multipart
+          fi
+
+      - name: Import check
+        run: python -c "from app.main import app; print(len(app.routes), 'routes')"
+
+      - name: Unit tests
+        run: python -m unittest discover -s tests -p 'test_*.py'
+
+  ui:
+    name: UI syntax check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: node --check api.js
+        run: node --check cfo-memory/ui/api.js
+
+  compose:
+    name: docker compose config
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: cfo-memory
+    env:
+      # Dummy values; compose only validates and interpolates, nothing starts.
+      POSTGRES_USER: ci
+      POSTGRES_PASSWORD: ci-dummy-password
+      POSTGRES_DB: cfo_memory
+      HINDSIGHT_API_LLM_PROVIDER: ollama
+      HINDSIGHT_API_LLM_API_KEY: not-needed
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate docker-compose.yml
+        run: docker compose -f docker-compose.yml config -q
+      - name: Validate docker-compose.yml + Ollama override
+        run: docker compose -f docker-compose.yml -f docker-compose.ollama.yml config -q

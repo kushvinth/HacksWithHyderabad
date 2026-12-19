@@ -2,6 +2,9 @@
 
 Hackathon repository for **CFO-Memory** (`cfo-memory/`), the master coding-agent build prompt (`CFO_AGENT_PROMPT.md`), reference cloner (`scripts/clone_references.sh`), and pitch videos (`burnwise-video/`, `my-video/`).
 
+## CFO-Memory (product)
+The product lives in [`cfo-memory/`](./cfo-memory). Start with [`cfo-memory/README.md`](./cfo-memory/README.md) for setup, configuration and architecture; see [`cfo-memory/SECURITY.md`](./cfo-memory/SECURITY.md) and [`cfo-memory/RUNBOOK.md`](./cfo-memory/RUNBOOK.md) for security and operations. CI runs from [`.github/workflows/ci.yml`](./.github/workflows/ci.yml).
+
 ## Contents
 - [`ARTHAMIND_PRODUCT_AND_ENGINEERING_PLAN.md`](./ARTHAMIND_PRODUCT_AND_ENGINEERING_PLAN.md) — **ArthaMind ("The CFO that learns with your business") Blueprint** (market research `[1]`–`[16]`, Indian B2B MSME personas, Numbro/AskMyCFO/CredFlow/Clockwork positioning, Vardhan Precision Components twin, ₹4.0L Decision Lab scenario, Baseline A/B/C benchmark).
 - [`ARCHITECTURE_AND_EXECUTION_PLAN.md`](./ARCHITECTURE_AND_EXECUTION_PLAN.md) — **Revised 2-Ring Architecture, Scope Reduction & 3-Track Multi-Agent Plan** (frozen API contract, counterfactual survival playbooks, stale-fact superseding, Track A/B/C boundaries).
