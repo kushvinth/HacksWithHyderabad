@@ -1,200 +1,266 @@
-# CFO-Memory Backend — Design Spec
+# CFO-Memory Backend — Design Spec (v2, reconciled)
 
-**Status:** Draft v1 for team review · **Branch:** `backend-core` · **Date:** 19 Dec 2026
+**Status:** Draft v2 for team review · **Branch:** `backend-core` · **Date:** 19 Dec 2026
 
-This spec is the build reference for the backend. [`BACKEND_PLAN.md`](./BACKEND_PLAN.md) has the analysis behind it: what the screens need, problems in the current code, and Hindsight measurements. Where the two disagree, this spec wins.
+v2 merges four sources into one build reference:
+- **`CFO-Memory Product Design Research.pdf`** — product source of truth: features, the Apex scenario, the Hindsight template.
+- **`CFO_MEMORY_BACKEND_ARCHITECTURE.md`** — nitilvijay's architecture plan, produced with Gemini from the PDF.
+- **v1 of this spec** — engine, API, seed and demo design.
+- **[`BACKEND_PLAN.md`](./BACKEND_PLAN.md)** — screen analysis, code review, Hindsight measurements.
+
+Every disagreement between them is listed in §0 with the choice made. Where this spec and the other documents differ, this spec wins until the team changes it.
 
 **Contents**
+0. Reconciliation log
 1. Product loop and principles
-2. Scope
-3. Decisions taken and assumptions
+2. Feature scope
+3. Decisions and assumptions
 4. Architecture
 5. Code layout
 6. Data model
 7. Cash engine
-8. Payment rules
-9. Decisions, journal and outcomes
-10. Memory (Hindsight)
-11. Collections and approvals
-12. CA review
-13. Agents, feed and notifications
-14. Demo clock
-15. Onboarding, organisation and connectors
-16. Narration and chat
-17. Auth and access
-18. API reference
-19. Safety invariants
-20. Seed data (Vardhan Precision)
-21. Evaluation
-22. Testing
-23. Configuration and running
-24. Milestones
-25. Open questions
+8. Statutory and working-capital calculators
+9. Payment profiles and drift
+10. Decisions: capture, evaluation, review and outcomes
+11. Memory (Hindsight)
+12. Collections, approvals and channels
+13. CA review and the two-audience memory
+14. Agents, feed, alerts and the weekly brief
+15. Demo clock and seed scenario (Apex Precision Components)
+16. Onboarding, organisation, connectors and imports
+17. Narration, deep reviews and chat
+18. Auth, access, privacy and compliance
+19. API (draft for the joint frontend review)
+20. Safety invariants
+21. Golden tests
+22. Evaluation
+23. Testing
+24. Configuration and running
+25. Milestones
+26. Open questions
 
 ---
 
+## 0. Reconciliation log
+
+**Sources:** P = product PDF · A = architecture doc (nitilvijay) · S1 = this spec, v1 · M = mockups (MANI, `landing-lab`) · U = decision by the user in the build session.
+
+| # | Topic | Conflict | Resolution in v2 | Status |
+|---|---|---|---|---|
+| R1 | Demo company and story | P/A: **Apex Precision Components Pvt Ltd** (₹8 Cr, Chennai), Q1–Q4. S1/M: Vardhan Precision (₹4L stock order, Apex Retail GRN) | **Apex Precision Components** is the seed and the centerpiece. Its Q1 story (₹35L order on 45-day terms, paid on Day 78) is the product-intent story. Vardhan stays only as an engine golden test (G9). The MANI mockup copy needs migrating — a frontend task | Chosen, **team to confirm** |
+| R2 | Hindsight hosting and LLM | A rejects local CPU Ollama for the judged demo and picks Hindsight Cloud. U chose self-hosted Hindsight with local Ollama, designed around the slowness | **Self-hosted Hindsight with local Ollama (U).** Every judged fast path works without an LLM call (§11.6). Pre-mortem and regret-panel run as background "deep reviews" that finish in minutes on CPU. Switching Hindsight's LLM to a hosted provider is an env change that makes them finish in seconds | Decided (U); demo-day LLM is **open question Q1** |
+| R3 | Forecast horizon | P/A: 13 weeks. S1: 30 days daily, up to 90 | **91 days daily** with a 13-week roll-up. The UI may show 30 / 60 / 91-day windows of the same series | Taken |
+| R4 | Bank IDs | P/A: `msme:{org}` + `kb:{org}`. S1: `cfo-memory-{org}` | **`msme:{org_id}` and `kb:{org_id}`.** Colons verified to work on Hindsight 1.3.3 (19 Dec) | Taken, verified |
+| R5 | Bank template field names | P/A manifest uses `timezone` and `min_refresh_interval_seconds` | **Both are silently ignored** by 1.3.3's import (verified: timezone stayed UTC, refresh floor stayed 0). Use `default_timezone` and `mental_model_min_refresh_interval_seconds`. Validate every template with `dry_run` before use | Taken, verified |
+| R6 | Knowledge Banks | P/A: linked KB for Udyam PDFs, agreements, loan letters. S1: none | **Adopted.** Linked via bank config `knowledge_banks: ["kb:{org}"]`. Only `reflect` reads it automatically, so fast paths call KB search explicitly | Taken |
+| R7 | Stores | A: Postgres 16 + blob store. S1: SQLite by default | **Postgres for run time and the demo** (already in compose). SQLite is allowed for unit tests only. Raw files go to a local content-addressed blob folder | Taken |
+| R8 | Orchestration | A: LangGraph with interrupts for approvals. S1: none | **No LangGraph in the core.** Decisions, approvals, review jobs and the outbox are database state machines: restart-safe and testable. The conversational router (§10.6) is a small explicit module. LangGraph can wrap it later if it earns its place | **Team to confirm** |
+| R9 | Decision record | A: frozen expectation snapshot + append-only outcomes, stable `decision-{yyyy}-{mm}-{slug}`, 30/60/90 jobs. S1: `expected` JSON + one `check_on` | **Adopted from A.** Immutable snapshot, append-only outcome records, three review jobs, stable ID shared with Hindsight `document_id` | Taken |
+| R10 | Payment behaviour model | A: profile with median and p75. S1: rule with a document condition (GRN) | **Merged:** median, p75, optional document condition, version history, drift flag; promises stored separately with expiry | Taken |
+| R11 | Memory tags | S1: `counterparty:`, `kind:`. P/A: `role:`, `record_kind:`, `cp:`, `source:` | **P/A vocabulary.** Every write carries at least one `role:` tag (required by consolidation strategies) | Taken |
+| R12 | Mental models | S1: one per counterparty. P/A: three org-wide | **P/A's three.** Per-counterparty beliefs use native observations (they carry proof counts and history) instead of extra mental models, which keeps refresh cost down | Taken |
+| R13 | Anti-echo rule | A: never retain briefs, reflect answers or simulations | **Adopted.** Only primary events are retained (§11.4) | Taken |
+| R14 | Statutory calculators | P/A: Sec 37(2)(g)/43B(h), GST 16(2)(aa)/Rule 37, Labour Code, arbitrage, buffer days. S1: none | **Adopted** with A's formulas (re-verified numerically). Sec 37(2)(g) and buffer days are P0 (centerpiece); the rest P1/P2 | Taken |
+| R15 | Reasoning levels | P/A: L1 fast check, L2 pre-mortem, L3 regret panel with two dispositions | **Adopted with one change:** Hindsight 1.3 has **no per-request disposition**. The bank disposition stays fixed (4/5/3), and the two L3 postures are expressed through the query framing and a response schema. Recorded in §11.7 | Taken, verified |
+| R16 | Action channel | P: WhatsApp text and voice notes first. S1/M: outbound call drafts | **Channel-agnostic adapter.** Demo uses an uploaded voice note or text through a labelled fixture. Call drafts and reminders are outbound actions behind the same approval gate | Taken |
+| R17 | Overdue receivables | A: books mode puts overdue AR in an unscheduled bucket. S1: as-of + known delay | **Both:** books mode lists them unscheduled; memory mode schedules them at as-of + remaining profile delay | Taken |
+| R18 | API | A: none (deferred to a joint review). S1: full draft | **S1's draft, extended.** Marked "draft for joint review" | Taken |
+| R19 | Evaluation | A: 5 dimensions + LLM ablation (40–60 scenarios). S1: deterministic payment-day replay | **Both, tiered:** deterministic replay and isolation/security tests are required; the LLM ablation is P2 because of local LLM time | Taken |
+| R20 | Product name | MANI (M), ArthaMind, CFO-Memory (P/A/code) | Code and API use `cfo-memory`; display name is open | **Open question Q2** |
+
 ## 1. Product loop and principles
 
-The product helps a small Indian business owner avoid repeating cash mistakes. Everything serves one loop:
+CFO-Memory is an **experiential decision layer** for cash-constrained Indian MSMEs. It runs on top of their existing books (Tally, Zoho, bank statements) and never replaces the ledger.
 
 ```
-decide ──► track the outcome ──► remember (why + what happened) ──► warn next time
+capture the decision (criteria first) ──► check it against numbers and memory
+      ▲                                                  │
+      │                                                  ▼
+warn and adapt next time ◄── remember the verified outcome ◄── review at 30/60/90 days
 ```
 
 **Principles**
-1. **Numbers are deterministic.** All money maths is Python `Decimal` in the cash engine. No LLM ever produces, edits or rounds a figure shown to the user.
-2. **Memory explains, rules calculate.** Hindsight stores the story: decisions, reasons, outcomes, corrections. Payment rules the engine uses are calculated from payment history and stored with versions in our database (§8).
-3. **Nothing moves money.** No payments, transfers, payouts or accounting writes. Every outbound action (call, reminder, message to the CA) waits for explicit approval.
-4. **Every warning has evidence.** Each figure traces to records (invoice, bank line, rule), and each memory claim to a Hindsight memory or our own evidence.
-5. **Fast paths never wait on an LLM.** The LLM runs on a laptop CPU (§3). Every screen loads from the database and Hindsight recall only; LLM work happens in the background.
+1. **Neuro-symbolic split.** Deterministic Python `Decimal` code owns every rupee, day, rate and penalty. Hindsight owns behaviour, reasons, outcomes and beliefs. No LLM computes, edits or rounds a figure the user sees.
+2. **Ledger in Postgres, experience in Hindsight.** Raw bank lines and invoices are never retained into Hindsight. Only distilled decisions, outcomes, behaviours and corrections are.
+3. **Nothing moves money.** No payments, transfers, filings or accounting writes. Every outbound action waits for explicit approval.
+4. **Every claim has evidence.** Figures trace to records and formulas; memory claims trace to Hindsight memory IDs or Knowledge Bank documents.
+5. **Fast paths never wait on an LLM.** Screens and the 60-second demo run on the database, the engine, Hindsight recall and KB search. LLM work runs in the background (R2).
+6. **No echo chamber.** Summaries, briefs, reflect answers and simulations are never written back into memory as evidence.
 
-## 2. Scope
+## 2. Feature scope
 
-**In scope (hackathon build)**
-- One business per org; INR only; 30-day daily view (up to 90 days); weekly roll-up.
-- Demo org "Vardhan Precision Components" seeded with history from Sep to Dec 2026.
-- Decision Lab for: purchase, accept order, early-pay discount, supplier split.
-- Decision journal with outcome checks; payment rules learned from history.
-- Collections: expected dates, holds, call drafts, promise capture.
-- Memory screen, corrections, CA monthly plan, agent cards, feed.
-- Onboarding answers, runway, members and roles, mock connectors, CSV import.
-- Demo clock to show the loop live.
-- Fair replay evaluation.
+Feature IDs follow the architecture doc (from the PDF's five tiers). Priority: **P0** = needed for the centerpiece demo, **P1** = shown in the walkthrough, **P2** = designed, built if time allows.
 
-**Out of scope**
-- Real bank, Tally or Zoho connections (mock and CSV only).
-- Real phone calls (scripted call results).
-- Push notifications, morning audio brief, WhatsApp bot.
-- Multi-currency, GST filing, payroll runs, lending, investment or tax advice.
-- Production-grade sign-in (demo token only; §17).
+| ID | Feature | P | Section | Demo mode |
+|---|---|---|---|---|
+| T1.1 | Criteria-first decision capture (thesis, numeric assumptions, alternatives rejected, urgency, review dates) | P0 | §10.1 | Live |
+| T1.2 | Memory-grounded pre-mortem | P1 | §10.6, §17.2 | Background deep review |
+| T1.3 | Automated 30/60/90-day outcome attribution and belief revision | P0 | §10.5 | Live via demo clock |
+| T2.1 | Counterparty payment drift radar | P0 | §9 | Live |
+| T2.2 | GST filing reliability and check-and-hold | P1 | §8.4 | Live with GSTR-2B fixture |
+| T2.3 | Informal commercial nuance memory (grace windows, price tolerance) | P2 | §11.4 | Live |
+| T3.1 | Level 1 fast cash check (< 1 s) | P0 | §10.6 | Live |
+| T3.2 | Level 2 skeptical pre-mortem | P1 | §10.6 | Background deep review |
+| T3.3 | Level 3 regret panel (Liquidity Guardian vs Growth Operator) | P1 | §10.6 | Background deep review |
+| T4.1 | Sec 43B(h) / 37(2)(g) MSME payables shield | P0 | §8.2 | Live |
+| T4.2 | GST IMS, GSTR-2B, Rule 37, Sec 16(4) guardian | P1 | §8.4 | Live with fixture |
+| T4.3 | Labour Code 50%-basic hiring simulator | P2 | §8.5 | Live |
+| T4.4 | 91-day / 13-week cash forecast and true buffer days | P0 | §7, §8.1 | Live |
+| T4.5 | Working-capital arbitrage calculator | P1 | §8.3 | Live (Q2) |
+| T4.6 | Lender negotiation context packet | P2 | §17.3 | Export |
+| T5.1 | WhatsApp text and voice-note channel | P2 | §12.5 | Labelled fixture |
+| T5.2 | Weekly "8 numbers + 1 anomaly" brief | P1 | §14.3 | Live |
+| T5.3 | One bank, two audiences (founder vs CA) | P1 | §13 | Live |
+| M-1 | Mockup screens: home agents, Today, collections, memory, CA plan, onboarding, connectors | P0–P1 | §12–§16 | Live |
+| SEC-1 | Tenant isolation, Memory Defense, SEBI directive, DPDP erasure | P0 (isolation, directive) / P1 (erasure) | §18 | Live + CI |
+| EVAL-1 | Evaluation harness | P1 / P2 | §22 | Report |
 
-## 3. Decisions taken and assumptions
+**Out of scope:** real bank, Account Aggregator or Tally connections (fixtures and CSV only); real WhatsApp or phone delivery; multi-currency; filing returns; payroll runs; lending; investment, tax or legal advice.
+
+## 3. Decisions and assumptions
 
 | # | Decision | Status |
 |---|---|---|
-| D1 | Daily engine; 30-day default, up to 90; weekly is a roll-up | Taken |
-| D2 | Self-hosted Hindsight with local Ollama (`qwen3 8B`, CPU). Design around the slowness: pre-seeded memories, recall and mental models for reads, async retain, no reflect in request paths | Taken (19 Dec) |
-| D3 | Payment rules in our DB with versions; Hindsight for narrative, citations and beliefs shown to the user | Taken |
-| D4 | SQLAlchemy over SQLite by default; Postgres via `DATABASE_URL` | Taken |
-| D5 | Demo story = mockups (₹4L stock order, Apex and the missing GRN). The ₹35L late-payer order is a supported decision type and a golden test (§7.6) | **Assumed** — confirm |
-| D6 | Narration by deterministic templates; LLM chat optional and asynchronous | **Assumed** — confirm |
-| D7 | API title and Hindsight bank prefix use `cfo-memory`; display name is a frontend concern | **Assumed** — confirm the product name |
-| D8 | Old `/api/v1/tenants/...` endpoints stay until the frontend moves to `/api/v1/orgs/...`, then are deleted | Taken |
+| D1 | 91-day daily engine, 13-week roll-up | Taken (R3) |
+| D2 | Self-hosted Hindsight 1.3.x on Docker; Hindsight's LLM is local Ollama `qwen3 8B` on CPU; design around the slowness | Taken by the user (R2) |
+| D3 | Postgres for ledger, decisions, jobs, outbox, audit; Hindsight for experience; blob folder for raw files | Taken (R7) |
+| D4 | Apex Precision Components as seed and centerpiece | Chosen; team to confirm (R1) |
+| D5 | Database state machines, no LangGraph in the core | Chosen; team to confirm (R8) |
+| D6 | Narration by deterministic templates; LLM text only from Hindsight reflect, shown with citations | Taken |
+| D7 | Old `/api/v1/tenants/...` endpoints stay until the frontend moves, then are deleted | Taken |
+| D8 | India jurisdiction only for statutory modules; `org.jurisdiction` switch reserved | Taken |
+
+**Assumptions carried over from the PDF and the architecture doc** (CA to validate before any real use):
+- **A1:** baseline recurring inflows cover fixed outflows in the Apex walkthrough, so the decision's own flows drive the trough. The engine still models baseline flows explicitly when they are seeded.
+- **A2:** all maths uses exact paise; whole-rupee rounding is display only.
+- **A3:** tax rates, the RBI bank rate (5.50%, Oct 2026) and statutory thresholds live in versioned configuration with effective dates, never constants.
+- **A4:** the Sec 37(2)(g) March-invoice proviso, Rule 37 interest start date, PF wage ceiling and state Labour Code rules are flagged for CA validation (§8).
 
 ## 4. Architecture
 
-```
- MANI app / Next.js dashboard
-            │  HTTPS JSON, Bearer token
-            ▼
- ┌──────────────────────── FastAPI (app/api) ─────────────────────────┐
- │ routers: demo, orgs, cash, decisions, collections, memory,         │
- │          actions, plans, agents, connectors, imports, clock, eval  │
- └───────────────┬─────────────────────────────────────────────────────┘
-                 ▼
- ┌──────────── services (app/services) ─────────────┐
- │ CashService · DecisionService · OutcomeService   │
- │ CollectionsService · MemoryService · PlanService │
- │ AgentService · ClockService · ImportService      │
- └──┬───────────────┬───────────────────┬───────────┘
-    ▼               ▼                   ▼
- engine (pure)   repository          memory adapter ───► Hindsight :8888 ───► Ollama :11434
- cash, rules,    (SQLAlchemy)        (hindsight-client)     (web UI :9999)
- options, rollup     │                   ▲
-                     ▼                   │ async retain
-                 SQLite/Postgres ──► memory_outbox ──► OutboxWorker (background thread)
+Three planes (from the PDF), with trust boundaries:
+
+```mermaid
+flowchart TB
+  subgraph EXT["Untrusted inputs"]
+    APP["MANI app / Next.js dashboard"]
+    FILES["Uploads: bank CSV/PDF, invoices, GSTR-2B JSON, Udyam PDFs, voice notes"]
+  end
+  subgraph EDGE["Edge: auth, tenant resolution, validation"]
+    API["FastAPI routers"]
+    ING["Ingestion: SHA-256, schema checks, PII scrub, STT (fixture)"]
+  end
+  subgraph CORE["Services (synchronous, < 300 ms)"]
+    SVC["Cash · Decisions · Outcomes · Collections · Statutory · Memory · Plans · Agents · Clock"]
+    ROUTER["Stakes router L1/L2/L3"]
+  end
+  subgraph MATH["Plane 1: deterministic engine (pure Decimal, no I/O)"]
+    ENG["Cash engine · scenario simulator · statutory calculators · arbitrage · reconciliation"]
+  end
+  subgraph BG["Background (in-process workers)"]
+    OUT["Memory outbox worker"]
+    JOBS["Review-job and sweep scheduler"]
+    DEEP["Deep-review worker (reflect)"]
+  end
+  subgraph STORE["Stores"]
+    PG[("Postgres: ledger, profiles, decisions, jobs, outbox, audit")]
+    BLOB[("Blob folder by SHA-256")]
+  end
+  subgraph MEM["Plane 2: Hindsight (self-hosted)"]
+    MB["Memory bank msme:{org}"]
+    KB["Knowledge bank kb:{org}"]
+    OLL["Ollama qwen3 8B (CPU)"]
+  end
+  APP --> API --> SVC
+  FILES --> ING --> PG & BLOB
+  SVC --> ENG
+  SVC --> PG
+  SVC -- "recall, KB search (2 s timeout)" --> MB & KB
+  SVC --> ROUTER --> DEEP
+  PG --> OUT -- "retain async" --> MB
+  BLOB --> OUT -- "KB ingest" --> KB
+  JOBS --> SVC
+  DEEP -- "reflect (minutes on CPU)" --> MB
+  MB --> OLL
 ```
 
-- **Engine** is pure functions over dataclasses. No I/O. Fully unit-tested.
-- **Services** load data through the repository, call the engine, write audit entries, and enqueue memories.
-- **Memory adapter** is the only code that talks to Hindsight. Reads (recall, mental models) are synchronous with a 2-second timeout and a fallback. Writes go through the outbox.
-- **OutboxWorker** runs inside the API process (started in FastAPI's lifespan). It sends pending memories to Hindsight with `async=true` and retries with backoff.
+- **Plane 1, deterministic engine:** pure functions over frozen dataclasses. No database, network or LLM.
+- **Plane 2, memory:** one memory bank and one linked knowledge bank per org. The memory adapter is the only code that talks to Hindsight.
+- **Plane 3, orchestration:** services, the stakes router and background workers. All long or LLM-dependent work runs in workers. Every worker is restart-safe: it leases rows in Postgres and expired leases return to the queue.
 
-**Performance budget:** every endpoint except `/chat` and `/eval/replay` responds in under 300 ms on a laptop, with Hindsight up or down.
+**Performance budget:** every endpoint except deep reviews, chat and evaluation responds in under 300 ms with Hindsight up or down.
 
 ## 5. Code layout
 
 ```
 backend/app/
-  main.py                 FastAPI app, lifespan (DB init, outbox worker), router registration
-  config.py               Settings from env (§23)
-  api/
-    deps.py               DB session, current user, access-tag checks
-    errors.py             Error model and handlers
-    routers/              one module per area (demo, orgs, cash, decisions, ...)
-    schemas/              Pydantic request/response models, money as strings
-    legacy.py             old /tenants endpoints (D8), unchanged behaviour
-  engine/
-    cash.py               daily projection (§7)
-    rules.py              payment-rule derivation and application (§8)
-    options.py            decision option builders and evaluation (§9)
-    rollup.py             weekly roll-up
-    money.py              q2, parsing, formatting helpers
-  services/               one module per service in §4
-  memory/
-    adapter.py            HindsightMemory: recall, mental models, curation, bank setup
-    outbox.py             enqueue + OutboxWorker
-    fake.py               FakeMemory with the real API's shapes, for tests
-    templates.py          retain content templates (§10.3)
-  db/
-    models.py             SQLAlchemy models (§6)
-    session.py            engine/session factory, create_all
-    repository.py         queries used by services
-  narrator/templates.py   reason lines and call scripts (§16)
-  seed/vardhan.py         demo org (§20)
-  eval/replay.py          evaluation (§21)
-  data/connectors.json    connector catalogue (§15)
-tests/                    unittest; engine golden tests, services, API, memory contract
+  main.py                FastAPI app; lifespan starts DB and workers
+  config.py              settings (§24)
+  api/                   deps (auth, org, access tags), errors, routers/, schemas/, legacy.py
+  engine/                money.py, cash.py, scenarios.py, profiles.py, statutory/{msme_payables,gst,labour}.py,
+                         arbitrage.py, buffer.py, rollup.py, reconcile.py
+  services/              one module per service in §4
+  memory/                adapter.py, outbox.py, templates.py (retain content), bank_template.json, fake.py
+  workers/               outbox_worker.py, scheduler.py (review jobs, sweeps, weekly brief), deep_review.py
+  narrator/              templates.py (reason lines, scripts, brief)
+  channels/              messaging.py (adapter), fixtures.py, stt.py (fixture)
+  db/                    models.py, session.py, repository.py, migrations/ (Alembic)
+  seed/                  apex.py, apex_bank_export.json, fixtures/ (GSTR-2B, Udyam PDF, voice note)
+  eval/                  replay.py, security.py, ablation.py
+  data/                  connectors.json, statutory_config.json
+tests/
 ```
 
-The current modules `finance/`, `workflows/`, `storage/`, `agent/` and `memory/hindsight_client.py` serve only the legacy endpoints. They are deleted together with `legacy.py` once the frontend moves.
+The legacy modules (`finance/`, `workflows/`, `storage/`, `agent/`, `memory/hindsight_client.py`) serve only `legacy.py` and are deleted with it.
 
 ## 6. Data model
 
-All tables have `id` (string, prefixed: `org_`, `cp_`, `ev_`, ...), `org_id` (except `orgs`, `users`), `created_at` and `updated_at`. Money columns are `Numeric(18,2)`; dates are `Date`; times are UTC `DateTime`. JSON columns use SQLAlchemy `JSON`.
+All tables have `id`, `org_id` (except `orgs`, `users`), `created_at` and `updated_at`. Money is `Numeric(18,2)`. Business dates are `Date` in the org's timezone (`Asia/Kolkata`); instants are UTC timestamps.
 
-### 6.1 Organisation and people
+### 6.1 Organisation, people, configuration
 
-| Table | Columns |
+| Table | Key columns |
 |---|---|
-| `orgs` | `name`, `slug`, `currency` (`INR`), `business_date` (the org's "today", moved by the demo clock), `cash_floor`, `profile` JSON (§15.1), `hindsight_bank_id` |
-| `users` | `name`, `email` (nullable), `phone` (nullable) |
-| `members` | `user_id`, `role` (`owner` / `admin` / `finance` / `viewer` / `custom`), `access_tags` JSON list, `status` (`active` / `invited`) |
-| `invites` | `email` (nullable), `token`, `role`, `expires_at`, `accepted_by` |
-| `sessions` | `user_id`, `token_hash`, `expires_at` |
+| `orgs` | `name`, `slug`, `legal_form` (`company` / `llp` / `partnership` / `proprietorship`), `jurisdiction` (`IN`), `sector` (for buffer-day medians), `currency` (`INR`), `timezone`, `business_date` (demo clock), `floor_days` (default 15), `fixed_monthly_outflow`, `credit_line_limit`, `credit_line_apr`, `tax_regime` (`sec115baa` / `legacy` / `unknown`), `profile` JSON (§16.1), `memory_bank_id`, `knowledge_bank_id`, `status` (`onboarding` / `active` / `erasure_pending` / `erased`) |
+| `users`, `members`, `invites`, `sessions` | Members have `role` (`founder` / `admin` / `ca` / `viewer` / `custom`) and `access_tags` (§18.2) |
+| `consents` | `user_id`, `purpose` (`financial_data`, `voice_notes`), `granted_at`, `withdrawn_at`, `text_version` |
+| `config_values` | `key` (e.g. `rbi_bank_rate`, `tax.sec115baa.base`), `value`, `effective_from`, `source` |
 
-### 6.2 Money records
+### 6.2 Money records and documents
 
-| Table | Columns |
+| Table | Key columns |
 |---|---|
-| `counterparties` | `name`, `kind` (`customer` / `supplier` / `employee_group` / `government` / `lender`), `tag` (e.g. `apex-retail`), `do_not_chase` bool, `hold_reason` |
-| `invoices` | `number`, `direction` (`AR` / `AP`), `counterparty_id`, `issue_date`, `due_date`, `subtotal`, `tax`, `total`, `paid_amount`, `paid_date` (nullable), `documents` JSON list (e.g. `["po", "grn_signed"]`), `status` (`open` / `paid` / `part_paid` / `on_hold` / `disputed`), `hold_reason`, `source` (`seed` / `csv` / `connector`), `source_file_id` |
-| `cash_events` | One expected or landed cash movement: `label`, `amount` (signed: + in, − out), `nominal_date`, `category` (`receivable` / `payable` / `payroll` / `tax` / `loan` / `rent` / `recurring` / `purchase` / `other`), `protected` bool, `discretionary` bool, `counterparty_id` (nullable), `invoice_id` (nullable), `status` (`expected` / `landed` / `on_hold` / `cancelled`), `landed_date`, `landed_amount`, `origin` (`invoice` / `recurring` / `decision` / `manual` / `import`), `origin_ref` |
-| `bank_lines` | `date`, `description`, `amount`, `balance_after` (nullable), `external_id` (unique per org), `matched_event_id`, `source_file_id` |
-| `import_files` | `kind` (`bank` / `invoices` / `bills`), `filename`, `sha256`, `rows_total`, `rows_ok`, `errors` JSON |
+| `counterparties` | `name`, `aliases`, `tag` (e.g. `metro-auto`), `kind` (`customer` / `supplier` / `lender` / `statutory`), `gstin`, `mse_category` (`micro` / `small` / `medium` / `non_mse` / `unknown`), `activity` (`manufacturer` / `service_provider` / `trader` / `unknown`), `udyam_document_id`, `written_agreement_days`, `do_not_chase`, `gst_holdback` (`none` / `recommended` / `hard_hold` / `verify_gstin`) |
+| `invoices` | `number`, `direction` (`AR` / `AP`), `counterparty_id`, `issue_date`, `acceptance_date` (AP), `due_date`, `subtotal`, `tax`, `total`, `paid_amount`, `paid_date`, `priority` (`statutory_protected` / `fixed_operating` / `discretionary`), `documents` JSON (`po`, `grn_signed`, ...), `dispute_status` (`none` / `on_hold` / `disputed`), `hold_reason`, `gstr2b_status` (`matched` / `missing` / `ims_pending` / `reversed` / `n_a`), `itc_claimed` |
+| `cash_events` | Expected or landed movement: `label`, `amount` (signed), `nominal_date`, `category` (`receivable` / `payable` / `payroll` / `tax` / `loan` / `rent` / `recurring` / `purchase` / `other`), `protected`, `discretionary`, `counterparty_id`, `invoice_id`, `status` (`expected` / `landed` / `on_hold` / `cancelled`), `landed_date`, `landed_amount`, `origin` (`invoice` / `recurring` / `decision` / `manual` / `import`), `origin_ref` |
+| `bank_lines` | `date`, `description`, `amount`, `balance_after`, `external_id` (unique per org), `matched_event_id`, `source_artifact_id` |
+| `encumbrances` | `kind` (`gst_liability` / `tds` / `pf_esi` / `payroll_escrow` / `debt_reserve`), `amount`, `as_of`, `source` |
+| `source_artifacts` | `sha256`, `kind` (`bank_csv` / `bank_pdf` / `invoices_csv` / `gstr2b_json` / `udyam_pdf` / `agreement_pdf` / `loan_letter` / `audio_opus`), `blob_path`, `channel_mode` (`live` / `fixture`), `kb_document_id`, `status` (`uploaded` / `validated` / `indexed` / `rejected` / `purged`), `errors` JSON |
+| `reconciliation_exceptions` | `kind`, `ref`, `detail`, `status` (`open` / `resolved`) |
 
-The org's opening cash is a `bank_lines` balance on `business_date`. If there are no bank lines, `profile.cash` from onboarding is used. Invoices create their `cash_events` (one per open invoice, `amount = total − paid_amount`, signed by direction). Recurring items expand into `cash_events` when seeded or imported.
+### 6.3 Learning, decisions, actions
 
-### 6.3 Learning and decisions
-
-| Table | Columns |
+| Table | Key columns |
 |---|---|
-| `payment_rules` | `counterparty_id`, `version`, `status` (`active` / `replaced`), `replaces_id`, `delay_days` int, `waived_if_document` (nullable, e.g. `grn_signed`), `waived_delay_days` int, `source` (`observed` / `promised` / `owner_set` / `ca_corrected`), `scope_invoice_id` (nullable; promises apply to one invoice), `expires_on` (nullable), `evidence` JSON (invoice IDs and per-invoice delays), `statement` (human sentence), `confidence` (e.g. `5/5`) |
-| `decisions` | `number` (`D-0042`), `type` (`purchase` / `accept_order` / `discount` / `supplier_split`), `title`, `inputs` JSON, `options` JSON (each with its events and computed result), `chosen_option_id`, `why`, `expected` JSON (§9.4), `check_on` date, `status` (`open` / `verified` / `disputed` / `abandoned`), `outcome` JSON (§9.5), `decided_by` |
-| `actions` | `kind` (`call` / `reminder` / `discount_offer` / `send_plan`), `title`, `payload` JSON, `status` (`pending` / `approved` / `rejected` / `edited` / `done` / `failed`), `idempotency_key` (unique), `requested_by_agent`, `decided_by`, `decided_at`, `reason` |
-| `call_results` | `action_id`, `language`, `outcome` (`promise` / `rule` / `dispute` / `no_answer`), `promised_date`, `stated_rule`, `notes` |
-| `plans` | `month` (`2026-12`), `items` JSON, `status` (`not_sent` / `waiting_review` / `changes_requested` / `signed_off`), `sent_at`, `signed_at`, `ca_changes` JSON |
-| `scheduled_occurrences` | Demo timeline (§14): `day_offset`, `type` (`payment_received` / `bill_paid` / `document_received` / `call_result`), `ref_id`, `amount`, `payload` JSON, `applied_at` |
+| `payment_profiles` | `counterparty_id`, `version`, `status` (`active` / `replaced`), `replaces_id`, `median_delay_days`, `p75_delay_days`, `condition_document` (nullable), `delay_with_document`, `delay_without_document`, `sample` JSON (invoice IDs and delays), `drift` JSON (§9.3), `source` (`observed` / `owner_set` / `ca_corrected`), `statement`, `confidence` |
+| `promises` | `counterparty_id`, `invoice_id`, `promised_date`, `source` (`call` / `message` / `owner`), `expires_on`, `status` (`open` / `kept` / `broken`) |
+| `decisions` | `id` = `decision-{yyyy}-{mm}-{slug}` (also the Hindsight `document_id`), `category` (`credit_order` / `purchase` / `capex` / `hire` / `debt` / `discount` / `supplier_stretch`), `title`, `status` (`draft` / `evaluating` / `committed` / `review_due` / `verified` / `partially_verified` / `superseded` / `abandoned`), `stakes_level` (1–3), `evaluation` JSON (options and results), `chosen_option_id`, `committed_by`, `committed_at` |
+| `decision_expectations` | **Immutable once committed:** `decision_id`, `thesis`, `assumptions` JSON (each `{key, value, unit, source}`), `alternatives_rejected`, `urgency_context`, `projected` JSON (lowest, trough day, breach day, statutory exposure), `agent_recommendation`, `review_dates` |
+| `decision_outcomes` | **Append-only:** `decision_id`, `review_kind` (`d30` / `d60` / `d90` / `manual`), `actuals` JSON, `variances` JSON, `verdict` per assumption (`held` / `broken_late` / `broken_early` / `pending`), `summary`, `source` (`bank_reconciled` / `founder_self_report` / `ca_override`), `created_at` |
+| `review_jobs` | `decision_id`, `kind`, `run_on` (business date), `status` (`queued` / `leased` / `done` / `retry_wait` / `dead`), `lease_until`, `attempts`, `idempotency_key` |
+| `corrections` | `target_type`, `target_id`, `by_role`, `old`, `new`, `reason`, `hindsight_action` |
+| `actions` | `kind` (`commit_decision` / `call` / `reminder` / `gst_holdback_notice` / `counter_offer` / `send_plan` / `belief_correction` / `lender_packet` / `dpdp_erasure`), `payload`, `preview` (before/after cash), `status` (`pending` / `approved` / `rejected` / `edited` / `executed` / `failed` / `expired`), `idempotency_key`, `decided_by`, `reason` |
+| `deep_reviews` | `decision_id` or `question`, `level` (2 / 3), `status` (`queued` / `running` / `done` / `failed`), `result` JSON (text, structured output, `based_on` IDs), `model`, `latency_ms` |
+| `plans` | CA monthly plan (§13.2) |
+| `scheduled_occurrences` | Demo timeline (§15.3) |
 
-### 6.4 Memory bookkeeping and audit
+### 6.4 Memory bookkeeping, feed, audit
 
-| Table | Columns |
+| Table | Key columns |
 |---|---|
-| `memory_outbox` | `kind`, `document_id`, `content`, `context`, `occurred_at`, `tags` JSON, `metadata` JSON, `status` (`pending` / `sent` / `failed`), `attempts`, `last_error`, `operation_id` |
-| `memory_links` | `record_type`, `record_id`, `hindsight_memory_id` or `mental_model_id` |
-| `feed_items` | `agent` (`cash_watch` / `decision_lab` / `collections` / `memory` / `ca_review`), `title`, `body`, `ref_type`, `ref_id`, `occurred_at` |
-| `notifications` | `user_id`, `title`, `body`, `ref_type`, `ref_id`, `read_at` |
-| `audit_log` | `actor` (user ID / `agent:<name>` / `system`), `action`, `target_type`, `target_id`, `summary`, `data` JSON |
+| `memory_outbox` | `op` (`retain` / `retain_append` / `curate` / `kb_ingest` / `reprocess`), `document_id`, `content`, `context`, `timestamp`, `tags`, `metadata`, `status` (`queued` / `leased` / `sent` / `confirmed` / `retry_wait` / `dead`), `attempts`, `operation_id`, `memory_unit_count`, `last_error` |
+| `memory_links` | local record ↔ Hindsight `document_id` / `memory_id` / KB document ID |
+| `feed_items`, `notifications`, `audit_log` | As v1, plus `audit_log.data` holds formula inputs and outputs for every displayed calculation |
 
 ## 7. Cash engine
 
@@ -203,670 +269,742 @@ The org's opening cash is a `bank_lines` balance on `business_date`. If there ar
 ```python
 @dataclass(frozen=True)
 class EngineEvent:
-    event_id: str
-    label: str
-    amount: Decimal              # + in, − out; already q2
-    nominal_date: date           # the date on paper
+    event_id: str; label: str
+    amount: Decimal            # + in, − out, q2
+    nominal_date: date
     category: str
-    protected: bool = False      # payroll, GST/tax, loan EMI, rent
+    protected: bool = False    # payroll, GST/tax, statutory MSE dues, EMI, rent
     discretionary: bool = False
     counterparty_id: str | None = None
     documents: frozenset[str] = frozenset()
-    on_hold: bool = False        # never counted (dispute, quality hold)
+    on_hold: bool = False
 
 @dataclass(frozen=True)
 class ProjectionInput:
-    as_of: date                  # org.business_date = Day 0
-    opening: Decimal             # cash at start of Day 0
-    floor: Decimal
-    horizon_days: int            # 1..90, default 30
-    events: tuple[EngineEvent, ...]
-    rules: Mapping[str, AppliedRule]   # counterparty_id -> rule (§8); empty in "books" mode
+    as_of: date                # org.business_date = Day 0
+    opening: Decimal           # reconciled cash at start of Day 0
+    floor: Decimal             # floor_days × daily fixed outflow
+    horizon_days: int = 91
+    events: tuple[EngineEvent, ...] = ()
+    profiles: Mapping[str, AppliedProfile] = {}   # empty in books mode
+    promises: Mapping[str, date] = {}             # invoice_id -> promised date
 ```
 
-### 7.2 Expected date
+### 7.2 Expected date of each event
+1. `on_hold` events are excluded and listed in `held`.
+2. **Books mode:** `expected = nominal_date`. Overdue receivables (nominal before Day 0, not landed) go to `overdue_unscheduled` and are not projected.
+3. **Memory mode** (inflows from a counterparty with a profile):
+   - an open, unexpired promise for that invoice sets `expected = promised_date`;
+   - otherwise `expected = nominal_date + delay`, where `delay` is the profile's delay for that event's documents (§9.1);
+   - if that date is before Day 0, `expected = as_of + max(0, delay − days already overdue)`;
+   - other events use the nominal date.
+4. Events beyond Day `horizon_days` are listed in `beyond_horizon`.
 
-For each event:
-1. If `on_hold`, it is excluded and reported in `held`.
-2. **Books mode:** `expected = nominal_date`.
-3. **Memory mode:** if it is an inflow and the counterparty has an applicable rule (§8.3), `expected = nominal_date + rule.delay_for(event)`. Otherwise `expected = nominal_date`.
-4. An expected date before `as_of` (overdue, not yet landed) becomes `as_of + rule.delay_for(event)` if a rule applies, otherwise `as_of`. Overdue money is never assumed to arrive earlier than today plus the customer's known delay. This fixes the old "all overdue lands in week 1" behaviour.
-5. Events with an expected date after `as_of + horizon_days` are listed in `beyond_horizon` and not projected.
-
-### 7.3 Daily projection
-
-```
-closing[d] = opening + Σ amount(e) for every counted event e with day(e) ≤ d,   d = 0..horizon
-day(e)     = (expected(e) − as_of).days
-```
-
-All events on the same day are summed before the closing balance is taken. The engine reports end-of-day balances only.
+### 7.3 Projection
+`closing[d] = opening + Σ amount(e)` for every counted event `e` with `day(e) ≤ d`, for `d = 0..horizon`. Same-day events are summed before the closing balance is taken.
 
 ### 7.4 Outputs
+- `series`: day, date, inflow, outflow, closing.
+- `lowest` (earliest day on ties), `first_breach_day` (closing < floor), `first_negative_day`, `days_under_floor`.
+- `protected_at_risk`: protected outflows on a day whose closing is negative.
+- `shifted`: inflows whose expected date ≠ nominal, with the profile or promise that moved them.
+- `held`, `overdue_unscheduled`, `beyond_horizon`.
 
-```python
-@dataclass(frozen=True)
-class Projection:
-    series: tuple[DayPoint, ...]        # day, date, inflow, outflow, closing
-    lowest: Amount                      # minimum closing; earliest day on ties
-    first_breach_day: int | None        # first day closing < floor
-    first_negative_day: int | None      # first day closing < 0
-    days_under_floor: int               # count of days with closing < floor
-    protected_at_risk: tuple[EventRef, ...]  # protected outflows on a day whose closing < 0
-    shifted: tuple[Shift, ...]          # inflows whose expected ≠ nominal, with rule_id
-    held: tuple[EventRef, ...]
-    beyond_horizon: tuple[EventRef, ...]
+### 7.5 Comparison, scenarios, roll-up
+- `compare()` runs books and memory modes and returns both plus the difference (lowest, breach, shifts responsible).
+- **Scenario simulation:** every option is a set of added, removed or replaced events. It always re-runs the full 91-day curve; impact is never added to a single number.
+- `weekly()` gives 13 buckets of 7 days: sum of inflows and outflows, closing balance of the bucket's last day.
+
+## 8. Statutory and working-capital calculators
+
+All functions are pure. They take values from `config_values` with effective dates, return results with their formula inputs for the audit log, and **fail closed** on missing critical inputs (§8.6). Rates use `Decimal` with ≥ 28 digits of precision; money is quantised to `0.01` half-up; percentages are displayed to `0.01%`; day counts are Actual/365.
+
+### 8.1 True cash buffer days (T4.4)
+```
+encumbered       = Σ encumbrances (GST liability, TDS, PF/ESI, payroll escrow, debt reserve)
+unencumbered     = reconciled_cash − encumbered     (a negative value is reported as a deficit)
+daily_fixed      = fixed_monthly_outflow / 30        (or trailing 90-day essential outflows / 90, tagged)
+buffer_days      = max(0, unencumbered) / daily_fixed, quantised to 0.1
+```
+Compared with a sector median table (restaurants 16, retail 19, general/manufacturing 27, professional services 33 days). The floor is `floor_days × daily_fixed` (Apex: 15 × ₹60,000 = ₹9,00,000).
+
+### 8.2 MSME payables shield, Sec 43B(h) / Sec 37(2)(g) (T4.1)
+- **Applies when** the supplier's `mse_category ∈ {micro, small}` and `activity ∈ {manufacturer, service_provider}`. Traders and medium enterprises are excluded. Unknown classification → `unverified` (§8.6).
+- **Statutory due date:**
+  - `acceptance_date + min(written_agreement_days, 45)` if a written agreement exists in the KB;
+  - otherwise `acceptance_date + 15`.
+- **Year-end exposure:** if, in a scenario, the payment cannot be made by the statutory due date and remains unpaid on 31 March after that date, then:
+  - `disallowed = unpaid_base (+ GST if ITC not claimed)`;
+  - `effective_rate = base × (1 + surcharge) × (1 + cess)`, e.g. Sec 115BAA `0.22 × 1.10 × 1.04 = 0.25168`, legacy `0.30 × 1.00 × 1.04 = 0.312`;
+  - `tax_hit = q2(disallowed × effective_rate)`.
+  - "Cannot be made" means the memory-mode closing balance on the due date would be negative after the payment.
+- **Interest:** `annual = 3 × rbi_bank_rate` (16.5% at 5.50%), compounded monthly from the day after the statutory due date: `interest = q2(P × ((1 + annual/12)^(overdue_days/30) − 1))`. *The exact monthly-rest convention is flagged for CA validation.*
+- **MCA MSME Form 1 exposure:** `min(3,00,000, 20,000 + 1,000 × delay_days)` per company and per officer.
+- **Alerts:** 14 days before each statutory due date, and on any scenario that creates year-end exposure.
+- *CA validation flag:* invoices whose 15/45-day window ends in April of the next year.
+
+### 8.3 Working-capital arbitrage (T4.5)
+Given discount `d`, discount window `Dd`, net window `Dn`, amount `A`, credit line APR `r`:
+```
+implied_apr  = d/(1−d) × 365/(Dn−Dd)
+saving       = q2(A × d)
+net_payable  = q2(A − saving)
+draw_cost    = q2(net_payable × r × (Dn−Dd)/365)
+net_gain     = q2(saving − draw_cost)
+spread       = implied_apr − r
+```
+Recommend only if the credit line headroom is at least `net_payable` and the memory-mode curve stays above the floor after the draw.
+
+### 8.4 GST guardian (T2.2, T4.2)
+- **Sec 16(2)(aa):** ITC on invoices missing from GSTR-2B is blocked.
+  - `blocked_itc` becomes a cash outflow on the GSTR-3B payment date (20th of the next month).
+  - `buffer_days_impact = blocked_itc / daily_fixed`.
+  - The supplier's `gst_holdback` moves to `recommended`, and new POs to them get an 18% GST check-and-hold suggestion.
+- **Rule 37:** `deadline = invoice_date + 180 days`, which vendor advances do not reset. On an unpaid invoice past the deadline, `reversal = unpaid_share × itc_claimed` and `interest = q2(reversal × 0.18 × days_since_utilisation / 365)`. Alerts at Day 166. *Interest start date flagged for CA validation.*
+- **Sec 16(4) cut-off** (earlier of 30 November or the GSTR-9 date), **IMS** pending items (inaction = acceptance from 1 April 2026) and **Rule 88D** 7-day notices: reported as dated alerts only.
+
+### 8.5 Labour Code hiring simulator (T4.3)
+```
+basic_da   = max(proposed_basic_da, 0.50 × annual_ctc)
+employer_pf = q2(0.12 × basic_da)            (policy flag: ₹15,000/month wage ceiling)
+gratuity    = q2((15/26)/12 × basic_da)       (≈ 4.81%)
+```
+Outputs the monthly cash delta against a 30%-basic structure and feeds it to the 91-day curve as recurring events. *State rules and the PF ceiling flagged for CA validation.*
+
+### 8.6 Missing data: fail closed
+- **No opening balance:** no forecast; the API asks for a bank balance.
+- **Supplier MSE status unknown:** `unverified`; the pre-check asks for the Udyam PDF and never states "no risk".
+- **Tax regime unknown:** show the range (25.168%–31.2%) and ask.
+- **MSE supplier without a written agreement:** use the 15-day cap.
+
+## 9. Payment profiles and drift
+
+### 9.1 Profile shape
+```
+delay(event) = delay_with_document     if condition_document ∈ event.documents
+               delay_without_document  if condition_document is set
+               median_delay_days       otherwise
+p75_delay_days is used by the downside scenario.
 ```
 
-"Can't be paid" means the closing balance on that day is negative. Under the floor but positive is reported as a breach, not as a payment at risk.
+### 9.2 Derivation (from reconciled payments only)
+Input: the counterparty's paid AR invoices, newest first, at most 12. `delay = max(0, paid_date − due_date)` in days.
+1. **Conditional rule:** if at least 2 invoices have a document (`grn_signed` or `po`) and at least 2 do not, and the two medians differ by ≥ 7 days, set the condition and both delays.
+2. **Otherwise:** median and p75 of all delays, rounded half-up to whole days.
+3. **Confidence:** `matching/total` (within ±5 days of the prediction).
+4. **Fewer than 2 payments:** no observed profile; the UI shows "not enough history".
+5. **Promises** never change a profile. A kept or broken promise is just another data point once the payment lands.
 
-### 7.5 Comparison and roll-up
-- `compare(input)` runs books mode and memory mode and returns both, plus `difference`: lowest, first breach and the shifts that caused it.
-- `weekly(projection)` sums inflow and outflow into 7-day buckets from Day 0 and takes the closing balance of each bucket's last day.
+**Precedence:** an open promise for that invoice, then `ca_corrected`, then `owner_set`, then `observed`. A changed derivation writes a new version and marks the old one `replaced`; an unchanged one only refreshes the sample and confidence. Each new version enqueues a `counterparty_behavior` memory (§11.4).
 
-### 7.6 Golden tests (must pass exactly)
+### 9.3 Drift radar (T2.1)
+Drift is flagged when the median of the last 3 delays is ≥ 10 days above the median of the previous up-to-6 delays. Improvement is flagged when it is ≥ 10 days below. The profile stores both windows, so the UI and memory can say "moved from 25 to 70 days" rather than an average. Drift creates a feed item and a `counterparty_behavior` memory.
 
-**G1 — Vardhan stock order** (amounts in ₹ lakh in this table; tests use rupees)
+## 10. Decisions: capture, evaluation, review and outcomes
 
-| Day | Event |
+### 10.1 Criteria-first capture (T1.1)
+`POST /decisions` creates a **draft** with the category and inputs. Before evaluation is allowed, the draft must hold:
+- the **thesis** (why);
+- **numeric assumptions** (expected collection day, margin, ramp);
+- **alternatives considered**;
+- **urgency context**;
+- the **floor** in force.
+
+Missing fields are returned as `missing_info` questions for the UI or chat to ask. Criteria are captured before options are shown, to avoid anchoring.
+
+### 10.2 Option builders
+
+| Category | Options generated |
 |---|---|
-| 0 | Opening ₹6.5L; floor ₹1.5L |
-| 5 | Metro Mart +2.5 |
-| 10 | Apex Retail +4.0 (INV-2026-089, no signed GRN; rule: +20 days without GRN, so Day 30 in memory mode) |
-| 15 | Payroll −3.0 (protected) |
-| 20 | Cloud GPU −2.0 (discretionary) |
-| 25 | GST −1.0 (protected) |
+| `credit_order` | accept as-is · accept with advance (default 35% when the stakes are level 3, else 30%) · accept with invoice discounting at a given APR (`proceeds = A × (1 − r × days/365)` where days runs to the memory-expected settlement) · shorter terms · decline |
+| `purchase` | buy now · split 50/50 (second half on the expected day of the largest shifted inflow) · wait for that inflow |
+| `discount` (AR) | offer `d%` early-pay (inflow moves to the pay-by day at `A × (1 − d)`) · don't |
+| `supplier_stretch` (AP) | split/defer a discretionary bill · pay in full. Statutory MSE dues can't be stretched past their due date |
+| `early_pay` (AP discount) | take the discount using the credit line (§8.3) · pay on net terms |
+| `hire` | hire at the proposed CTC (§8.5 recurring events) · defer |
 
-| Case | Lowest | Day | First breach | Under floor | Protected at risk |
-|---|---|---|---|---|---|
-| No decision, books | 6.5 | 0 | — | 0 | — |
-| No decision, memory | 3.0 | 25 | — | 0 | — |
-| Buy now (−4.0 on Day 8), books | 3.0 | 25 | — | 0 | — |
-| Buy now, memory | **−1.0** | 25 | 20 | 10 | GST (Day 25) |
-| Split (−2.0 on Day 8, −2.0 on Day 30), memory | 1.0 | 25 | 25 | 5 | — |
-| Wait (−4.0 on Day 30), memory | 3.0 | 25 | — | 0 | — |
+Custom options with explicit events are also accepted.
 
-**G2 — ₹35L order from a late payer** (`accept_order`; 90-day horizon; ₹ lakh)
+### 10.3 Evaluation
+Each option runs through `compare()` and the statutory calculators. It returns:
+- **both modes:** lowest, breach, days under floor, protected payments at risk;
+- **statutory exposure** (§8.2–§8.4);
+- **verdict:**
+  - `unsafe` — a negative day, a protected payment at risk, or statutory exposure;
+  - `tight` — under the floor but none of the above;
+  - `safe` — otherwise;
+- **reason line** (§17.1);
+- **citations** (§11.6);
+- **déjà vu** matches (§10.7).
 
-Opening 35.0, floor 5.0. Materials −18.0 on Day 3. Payroll −8.0 on Days 30, 60 and 90. Order +35.0 on 45-day terms (nominal Day 45). Rule: this customer pays 33 days late (paid on Day 78 last time).
+The recommended option is the safe option with the highest lowest balance. If there is none, it is the tight option with the highest lowest balance. If there is no tight option either, it is "decline / defer".
 
-| Case | Lowest | Day | First breach | Under floor |
-|---|---|---|---|---|
-| Accept as-is, books (paid Day 45) | 9.0 | 30 | — | 0 |
-| Accept as-is, memory (paid Day 78) | **1.0** | 60 | 60 | 18 |
-| Accept with 30% advance (+10.5 Day 0, +24.5 Day 78), memory | 11.5 | 60 | — | 0 |
-| Decline | 11.0 | 90 | — | 0 |
+### 10.4 Commit
+Committing requires an approval (`commit_decision`) by the founder. The commit:
+1. freezes `decision_expectations` (immutable from here on);
+2. turns the chosen option's events into real `cash_events`;
+3. creates review jobs on Days 30, 60 and 90 (business dates);
+4. enqueues the `decision_thesis` memory.
 
-Plus property tests:
-- The sum of all counted amounts equals `closing[horizon] − opening`.
-- Books mode never depends on rules.
-- On-hold events never change the series.
+### 10.5 Outcome attribution (T1.3)
+A review job fires when the business date reaches `run_on`, with no user prompt:
+1. **Actuals:** landed dates and amounts of the events the assumptions refer to, plus the actual lowest balance from reconciled bank lines.
+2. **Variances:** for each assumption, expected vs actual (e.g. collection Day 45 vs Day 78, `+33`) and a verdict.
+3. **Append** a `decision_outcomes` row (never edit the expectation).
+4. **Re-derive** the affected payment profiles (§9.2).
+5. **Enqueue** an `outcome_postmortem` memory with `retain_append` on the decision's `document_id`, written as the agent speaking, including what the agent had recommended and whether it held up.
+6. **Notify** the founder and add a feed item (a proactive alert).
 
-## 8. Payment rules
+The decision status moves to `verified` when all assumptions are resolved. If evidence is still missing it becomes `partially_verified`, and the next job re-checks. After Day 90 with missing evidence, the owner is asked.
 
-### 8.1 Shape
+### 10.6 Stakes router and reasoning levels (T3.x)
+- **Level 1 (always, < 1 s):** engine + statutory checks + Hindsight recall + KB search. Produces the verdicts, citations and déjà vu.
+- **Level 2 (material decisions):** a pre-mortem deep review via `reflect` (§17.2).
+- **Level 3** when any of these hold:
+  - new debt > 15% of annual revenue;
+  - credit exposure > 50% of unencumbered cash;
+  - statutory year-end exposure;
+  - hiring ≥ 3 people.
 
-```
-delay_for(event) = waived_delay_days  if waived_if_document ∈ event.documents
-                   delay_days         otherwise
-```
+  Adds a two-posture regret panel via two `reflect` calls (§11.7).
+- Level 2 and 3 run **asynchronously**. The UI shows Level 1 immediately, and "deep review in progress" until the worker finishes (minutes on CPU, seconds with a hosted LLM). Results are stored in `deep_reviews` and never retained into Hindsight.
 
-Example: Apex Retail has `delay_days = 20`, `waived_if_document = grn_signed`, `waived_delay_days = 0`. Statement: "Pays on the due date with a signed GRN; without one, about 20 days late."
+### 10.7 Déjà vu
+A past decision matches when it is verified, its outcome broke an assumption or breached the floor, and it depended on the same counterparty (and the same document condition, if any) as the option's largest shifted inflow or at-risk outflow. The match returns the decision ID, title, month and outcome summary, with Hindsight citations.
 
-### 8.2 Derivation from history (`source = observed`)
+## 11. Memory (Hindsight)
 
-Input: paid AR invoices of the counterparty, newest first, at most the last 12. For each, `delay = paid_date − due_date` in days, floored at 0.
-1. If at least 2 invoices have a given document and at least 2 do not, and the two groups' medians differ by 7 days or more, create a conditional rule. `delay_days` is the median without the document, and `waived_delay_days` is the median with it. Only `grn_signed` and `po` are considered.
-2. Otherwise `delay_days` is the median of all delays (rounded half up to a whole day).
-3. `confidence` is `matching/total`, where matching means within ±5 days of the rule's prediction for that invoice.
-4. With fewer than 2 paid invoices there is no observed rule. The engine uses the due date and the UI says "not enough history".
+### 11.1 Banks (per org, idempotent)
+- **Memory bank `msme:{org_id}`** and **knowledge bank `kb:{org_id}`**, linked with bank config `knowledge_banks: ["kb:{org_id}"]`.
+- Provisioned by importing `memory/bank_template.json` (§11.2) after a successful `dry_run` import. Re-importing an unchanged template changes nothing.
+- `bank_id` is derived only from the authenticated org on the server, never from request input.
 
-### 8.3 Precedence and versioning
-- For an event, the applicable rule is the first active match in this order:
-  1. `promised` scoped to that invoice and not expired
-  2. `ca_corrected`
-  3. `owner_set`
-  4. `observed`
-- When a rule is re-derived (after a payment lands or an outcome check runs) and its values change, a new version is written. The old one is set to `replaced` with `replaces_id` linked. An unchanged result only refreshes `evidence` and `confidence`.
-- Every new version enqueues a memory (§10.3, `rule_changed`).
-- Corrections by the owner or CA (`PATCH /beliefs/{id}`) create a `ca_corrected` or `owner_set` version and curate the Hindsight memory (§10.6).
+### 11.2 Bank template (corrected from the PDF)
+Taken from the PDF manifest with these corrections, all verified against 1.3.3 on 19 Dec:
+- `timezone` → **`default_timezone`** (`Asia/Kolkata`);
+- `min_refresh_interval_seconds` → **`mental_model_min_refresh_interval_seconds`** (`86400`);
+- add **`knowledge_banks`**.
 
-## 9. Decisions, journal and outcomes
+Kept from the PDF:
+- `retain_mission`, `observations_mission`, `reflect_mission`;
+- dispositions 4/5/3;
+- `enable_observations`, `enable_graph_retrieval`, `mental_model_delta_use_decision_model`;
+- `entity_labels` (`record_kind`, with `tag: true`);
+- two `consolidation_strategies` (`role:ca`, `role:founder`);
+- `memory_defense` (redact sensitive data);
+- three mental models (`mm-counterparty-reliability`, `mm-decision-track-record`, `mm-liquidity-guardrails`), all with `trigger.mode: delta` and `tags_match: any`.
 
-### 9.1 Decision types and option builders
+**Directives** (the PDF's three plus two of ours):
+1. No unregistered investment advice (priority 100).
+2. Never compute raw financial totals (95).
+3. Mandatory citation and freshness disclosure (90).
+4. Payroll, GST, statutory MSE dues and loan EMIs are never deferred (85).
+5. Never suggest chasing an invoice that is on hold or disputed (80).
 
-| Type | Inputs | Options generated |
-|---|---|---|
-| `purchase` | amount, day, supplier, optional split day | buy now; split 50/50 (second half on the day the largest shifted inflow is expected); wait until that inflow |
-| `accept_order` | customer, order value, terms days, materials cost and day, optional advance % | accept as-is; accept with advance (default 30%); accept with shorter terms (30 days); decline |
-| `discount` | invoice, discount % (default 1.5) | offer the discount (inflow moves to the offer's pay-by day, amount × (1 − %)); don't offer |
-| `supplier_split` | bill, split % and delay days (default 50% by 21 days) | split; pay in full |
+A test validates the template against `/v1/bank-template-schema` and fails on unknown keys, because the import silently drops them.
 
-Each option is a list of extra or replaced `EngineEvent`s. Callers may also send custom options with explicit events.
+### 11.3 Tags and IDs
+- **Every write** carries at least one `role:founder` or `role:ca` tag (consolidation strategies need positive role tags) and exactly one or more `record_kind:` values: `decision_thesis` / `outcome_postmortem` / `counterparty_behavior` / `statutory_risk` / `founder_constraint`.
+- **Plus where relevant:** `cp:{counterparty tag}`, `source:{bank_reconciled | gstr2b_reconciled | founder | ca | call}`.
+- **`document_id`s:**
+  - `decision-{yyyy}-{mm}-{slug}`, with outcomes appended to it;
+  - `cp-{tag}-{yyyy}-{mm}` for behaviour updates;
+  - `gst-{yyyy}-{mm}-{tag}`;
+  - `correction-{id}`.
+- **`timestamp`** = the business date and time of the event, never wall-clock time.
+- **`context`** names the speaker: "Founder Rajesh speaking…", or "The CFO-Memory agent is speaking (automated 90-day outcome attribution)".
 
-### 9.2 Evaluation
+### 11.4 What gets retained (primary events only)
 
-`POST /decisions/evaluate` runs every option through `compare()` and returns, for each option:
-- lowest, first breach, days under floor and protected-at-risk, in both modes;
-- the change against "no decision";
-- a **verdict**:
-  - `safe` — no breach in memory mode;
-  - `tight` — a breach, but closing never below 0;
-  - `unsafe` — a negative day or a protected payment at risk;
-- a **reason line** (§16);
-- **citations** (§10.5);
-- **déjà vu** matches (§9.3).
-
-The recommended option is the safe option with the highest lowest balance. If none is safe, it is the option with the highest lowest balance. Ties go to the earliest option in the list.
-
-### 9.3 Déjà vu (repeat-mistake check)
-
-Deterministic: a past decision matches when
-- its status is `verified` and its outcome breached the floor, **and**
-- it relied on an inflow from the same counterparty as the option's largest shifted inflow, **and**
-- the same rule condition applies (for example, no signed GRN).
-
-Each match returns the past decision's number, title, month and outcome line ("Sep 2026: paid the supplier up front; Apex paid 18 days late; cash fell under the floor before payroll"). The matching Hindsight memories are attached as citations.
-
-### 9.4 Saving a decision
-
-`POST /decisions` stores the chosen option and `why`, plus `expected`:
-
-```json
-{
-  "lowest": "100000.00", "lowest_day": 25,
-  "key_assumption": {"type": "inflow_day", "event_id": "ev_apex_089", "expected_day": 30, "rule_id": "pr_apex_v3"},
-  "check_on": "2026-12-31"
-}
-```
-
-- `check_on` defaults to the expected day of the key assumption plus 1, or Day 30 if there is none.
-- The decision's option events become real `cash_events` with `origin = decision`.
-- A memory is enqueued (`decision_made`).
-
-### 9.5 Outcome check
-
-Runs for each open decision when the business date reaches `check_on` (via the demo clock or a daily job), or on demand with `POST /decisions/{id}/outcome`.
-1. Actual lowest: recompute the projection over the decision window using landed amounts and dates for landed events and expected values for the rest.
-2. Assumption check: for an `inflow_day` assumption, compare the expected day with the landed day. `held` if within ±3 days, otherwise `broken_late` or `broken_early`.
-3. Outcome JSON: `actual_lowest`, `actual_lowest_day`, `variance` (actual − expected lowest), `assumption` result, `breached_floor` bool, `summary` (template).
-4. Status becomes `verified`. If source data is missing (the assumed inflow has not landed and is still pending), the decision stays `open` and `check_on` moves by 7 days, up to 3 times. After that it becomes `disputed` and needs the owner.
-5. Re-derive the counterparty's payment rule (§8.2), then enqueue `outcome_verified` and, if the rule changed, `rule_changed`.
-6. Add a feed item and a notification to the decider.
-
-## 10. Memory (Hindsight)
-
-### 10.1 Bank setup (on org creation, idempotent)
-- Bank ID: `cfo-memory-{org_id}`.
-- Bank config:
-  - `reflect_mission`: "You are the cash memory of {org name}, an Indian MSME. Explain past decisions and counterparty behaviour. Never state amounts that are not in the memories."
-  - Memory Defense on.
-- **Directives:**
-  1. "Payroll, GST and loan EMIs are never deferred."
-  2. "Never suggest chasing an invoice that is on hold or disputed."
-  3. "Never state or calculate a cash figure; refer to the app's numbers."
-- **Mental models:**
-  - Per customer and supplier with history: "How and when does {name} pay us (or expect to be paid), and why?", tags `[counterparty:{tag}]`.
-  - Org-wide: "Which cash decisions went wrong before, and why?" and "What has the owner decided when cash was tight?".
-  - Refresh is triggered by consolidation, so it runs in the background.
-
-### 10.2 Write path: outbox
-
-Services never call Hindsight directly. They insert a `memory_outbox` row in the same transaction as the business change. `OutboxWorker`:
-- runs every 5 seconds;
-- sends up to 10 pending rows per batch as one `retain` with `async=true`;
-- stores the returned `operation_id` and marks the rows `sent`;
-- on failure, increments `attempts`, retries with backoff (5 s → 5 min), and marks the row `failed` after 10 attempts. Failed rows are visible in `GET /memory/status`.
-
-`document_id` is our record ID, so re-sending replaces rather than duplicates. Memories appear in Hindsight minutes later on CPU. The UI says "Memory is syncing" while an org has unsent or in-flight rows.
-
-### 10.3 What gets retained
-
-| Kind | When | Content template (abridged) | Tags |
+| Event | `record_kind` | Roles | When |
 |---|---|---|---|
-| `decision_made` | §9.4 | "{date}: {decider} chose '{option}' for '{title}' because {why}. Expected lowest ₹{x} on Day {d}, assuming {assumption}." | `kind:decision`, `decision:{number}`, `counterparty:{tag}` |
-| `outcome_verified` | §9.5 | "{date}: outcome of {number} '{title}': {summary}. Expected {assumption}; actually {actual}." | `kind:outcome`, `decision:{number}`, `counterparty:{tag}` |
-| `rule_changed` | §8.3 | "{date}: we now believe {statement} (from {n} invoices; replaces '{old statement}')." | `kind:belief`, `counterparty:{tag}` |
-| `payment_observed` | a payment lands ≥ 7 days from its due date | "{counterparty} paid {invoice} ₹{x} {n} days late on {date}; documents: {docs}." | `kind:payment`, `counterparty:{tag}` |
-| `call_result` | §11.4 | "{date}: call with {counterparty} about {invoice}: {outcome}." | `kind:call`, `counterparty:{tag}` |
-| `hold_set` | a hold is placed or released | "{date}: {invoice} from {counterparty} on hold: {reason}." | `kind:hold`, `counterparty:{tag}` |
-| `correction` | §10.6 | "{date}: {role} corrected: '{old}' → '{new}' because {reason}." | `kind:correction`, `counterparty:{tag}` |
-| `owner_policy` | onboarding or settings change | "Owner policy: {text}." | `kind:policy` |
+| Decision committed | `decision_thesis` | founder | §10.4 |
+| Outcome reviewed (append) | `outcome_postmortem` | founder | §10.5 |
+| Profile version changed / drift detected | `counterparty_behavior` | founder (+ ca if statutory) | §9 |
+| GST default / ITC blocked | `counterparty_behavior` + `statutory_risk` | founder + ca | §8.4 |
+| MSE due missed or at risk | `statutory_risk` | ca (+ founder) | §8.2 |
+| Call or message result (promise, rule, dispute) | `counterparty_behavior` | founder | §12 |
+| Correction by owner or CA | per target | the corrector's role | §11.8 |
+| Owner policy, floor, risk tolerance | `founder_constraint` | founder | onboarding, settings |
 
-Amounts may appear in memory text as history (what happened). They are never read back into calculations. `timestamp` is the business date of the event, never wall-clock time, so the replay (§21) is meaningful.
+**Never retained:**
+- raw bank lines or invoices;
+- simulations and rejected options (except as context inside the decision thesis);
+- briefs, reflect answers, deep reviews, chat replies;
+- secrets.
 
-### 10.4 Read path
+Memory Defense redacts on write as a second layer.
 
-| Use | Call | Timeout | Fallback |
+### 11.5 Write path: outbox
+1. Services insert `memory_outbox` rows in the same transaction as the business change.
+2. The outbox worker leases rows (`SELECT … FOR UPDATE SKIP LOCKED`) and sends `retain` with `async=true` (use `update_mode: append` for outcome postmortems), storing the `operation_id`.
+3. It confirms completion by polling operations or by a webhook. If a document extracted **zero facts** (`memory_unit_count == 0`), it enqueues one `reprocess` with an expanded structured header.
+4. Retries back off from 5 s to 10 min; after 8 attempts the row is `dead` and an alert is raised.
+5. While an org has unconfirmed rows, the UI shows "Syncing to memory".
+
+On CPU Ollama a retain takes about 4 minutes and consolidation several more. The demo seed therefore comes from a pre-built bank export (§15.4).
+
+### 11.6 Read paths (the judged fast paths)
+
+| Use | Call | Budget | Fallback |
 |---|---|---|---|
-| Memory screen statement and history | `GET mental-models/{id}` and `/history` | 2 s | The active `payment_rules.statement` and its version history |
-| Citations, timeline, déjà vu | `recall` with `tags=[counterparty:{tag}]`, `tags_match=any_strict`, `budget=low`, `max_tokens=1024` | 2 s | Our evidence: the rule's invoices and past decisions |
-| "Ask memory" | `reflect` | 600 s | Asynchronous only (§16.2), never on a request path |
+| Citations, déjà vu, Level 1 | `recall` with `tags=[cp:…]`, `tags_match=any_strict`, `types` world, experience, observation, `max_tokens 2048` | 2 s | Profile sample invoices and past decisions from Postgres, labelled "from records" |
+| Belief card ("what we believe about Metro Auto") | `recall` with `types=[observation]` for the counterparty + `GET memories/{id}/history` | 2 s | Active profile statement and its versions |
+| Contract and Udyam check | KB search on `kb:{org}` | 2 s | "Contract unverified — check the uploaded PDF"; MSE status `unverified` |
+| Org-level summaries | `GET mental-models/{id}` (database read; `is_stale` shown as "updating") | 1 s | Hidden |
+| CA lens | the same calls with `role:ca` tags and `tags_match=all_strict` | 2 s | As above |
 
-### 10.5 Citation object
+Measured locally: recall 0.35 s.
 
-```json
-{"source": "hindsight", "memory_id": "…", "text": "Apex Retail releases payment on Day 10 when a signed GRN is uploaded",
- "occurred": "2026-10-20", "tags": ["counterparty:apex-retail"], "record": {"type": "decision", "id": "dec_…"}}
-```
+### 11.7 Deep reviews (Levels 2 and 3)
+- **Level 2 pre-mortem:**
+  - `reflect` with `include.facts` on, a `response_schema` (failure modes, each with cited memory IDs), and the engine's numbers given as context text.
+  - The query states "assume this decision failed 60 days from now".
+- **Level 3 regret panel:** two `reflect` calls over the same context, with the same bank disposition (4/5/3).
+  - Hindsight 1.3 has no per-request disposition, so each posture is written into the query.
+  - **Liquidity Guardian:** "if this goes wrong, do we survive?"
+  - **Growth Operator:** "what does refusing an anchor customer cost?"
+  - The service then computes the **fault line** deterministically: the smallest advance percentage, or the highest discounting APR, at which the option turns `safe`. That figure is shown next to the two texts.
+- **Timeouts:** 600 s per call on CPU (configurable). A failure records `failed`, and the Level 1 result stands.
+- `is_stale` and `based_on` are stored with the result. Any figure that appears in the LLM text but not in the engine output is highlighted as "unverified".
 
-`source` is `hindsight` or `ledger` (fallback). `record` comes from `memory_links` / `document_id` when known.
+### 11.8 Corrections and conflicting outcomes
+- **Correction** (owner or CA, approval `belief_correction`):
+  1. writes a `corrections` row;
+  2. versions the profile (`owner_set` / `ca_corrected`) or the holdback flag;
+  3. outbox: `curate` (`PATCH memories/{id}` with the edited text, or `state=invalidated` plus a reason) when a memory was wrong, **or** a timestamped `retain` when the behaviour genuinely changed;
+  4. notifies the other audience.
+- **Conflicting outcome** (e.g. Metro Auto settling in 42 days after moving to ERP payables): handled by normal derivation (§9.2). Drift "improvement" is flagged, and the old behaviour stays in history. The next decision gets "cautious conditional check" instead of "decline".
 
-### 10.6 Corrections
-`PATCH /beliefs/{id}` with `{statement, delay_days?, waived_if_document?, reason}`:
-1. Writes a new `payment_rules` version (`owner_set` or `ca_corrected`).
-2. Invalidates the linked Hindsight memories (`PATCH memories/{id}` with `state=invalidated` and the reason).
-3. Enqueues a `correction` memory.
-4. Writes an audit entry and notifies the CA (if the owner corrected) or the owner (if the CA did).
+### 11.9 Failure behaviour
+- **Hindsight down:** circuit breaker after 3 failures. Cash and statutory maths stay live; banner: "Past-decision memory temporarily unavailable"; the outbox keeps queuing.
+- **Consolidation lag:** `is_stale` is shown as "Updating behavioural summary".
+- **KB ingest failure:** the file stays in the blob store (`index_retry`).
+- **No decision is ever blocked** because memory is unavailable.
 
-### 10.7 Failure behaviour
-- Hindsight down: every screen still works using the fallbacks, `/health` reports `memory: degraded`, and the outbox keeps queuing.
-- Recall returns nothing: the ledger citations are used.
-- The app never blocks a decision because memory is unavailable.
+## 12. Collections, approvals and channels
 
-## 11. Collections and approvals
+### 12.1 Receivables view
+Per open AR invoice:
+- **expected date** (memory mode);
+- **risk:** `on_hold` / `late_risk` (expected more than 7 days after due) / `overdue` / `on_time`;
+- **reason:** the profile statement or the hold reason;
+- **next step:** `request_document` / `call` / `message` / `none`.
 
-### 11.1 Receivable view
-For each open AR invoice:
-- **expected date** — memory mode, §7.2;
-- **risk**:
-  - `on_hold` if held or disputed;
-  - `late_risk` if the expected date is more than 7 days after the due date;
-  - `overdue` if past due and not held;
-  - `on_time` otherwise;
-- **reason** — the rule statement, or the hold reason;
-- **next step** — `request_document` (when the rule's waiver document is missing), `call`, or `none` (held / do-not-chase).
+### 12.2 Holds
+A hold sets the invoice and its event `on_hold` and `do_not_chase`; no outbound action can target it. Placing and releasing are both audited and retained (`counterparty_behavior`).
 
-### 11.2 Holds
-`POST /receivables/{invoice_id}/hold {reason}` sets the invoice and its cash event `on_hold` and sets `do_not_chase` on that invoice. No action can be created for a held invoice. Releasing reverses this. Both enqueue `hold_set`.
+### 12.3 Approvals
+All outbound kinds in §6.3 follow `pending → approved / rejected / edited → executed / failed / expired`:
+- an approval shows the deterministic before/after cash preview;
+- `edited` returns the action to `pending`;
+- idempotency keys prevent duplicates;
+- nothing is delivered externally in the hackathon build: "executed" means the message is rendered and logged.
 
-### 11.3 Call drafts
-`POST /receivables/{invoice_id}/call-drafts {language: "en" | "hi"}` creates an `actions` row (`kind = call`, `status = pending`) with a template script (§16.1). Drafting is blocked for held invoices.
+### 12.4 Call and message results
+- **Promise** → a `promises` row (expires 3 days after the promised date).
+- **Stated rule** → a pending `owner_set` profile suggestion.
+- **Dispute** → a hold.
 
-### 11.4 Approvals and call results
-- `POST /actions/{id}/decide {decision: approve | reject | edit, payload?, reason?}`.
-  - `approve` sets the action to `approved` and records the approver.
-  - `edit` stores the new payload and returns the action to `pending`.
-- Nothing is sent externally in the hackathon build. An approved call is "scheduled" and its result arrives through the demo timeline or `POST /calls/{action_id}/result`.
-- A call result with `promise` creates a `promised` rule scoped to the invoice that expires 3 days after the promised date. A result with `rule` creates an `owner_set` rule pending the owner's confirmation. A result with `dispute` places a hold.
-- Every state change writes `audit_log`. The idempotency key `"{action kind}:{invoice}:{date}"` prevents duplicate pending actions.
+All three are retained as `counterparty_behavior` with `source:call`.
 
-## 12. CA review
+### 12.5 Messaging adapter (T5.1)
+Interface: `receive(text | audio)` and `send(text)`. The fixture implementation:
+- accepts uploaded `.ogg` voice notes and text;
+- transcribes with a pluggable STT (fixture transcript by default);
+- runs the same pipeline as the app;
+- returns the reply.
 
-- `POST /plans {month}` builds the month's plan from:
-  - open and newly verified decisions;
-  - pending and approved actions;
-  - holds;
-  - rule changes and corrections;
-  - the month's projection summary.
-- Each item has `type`, `title`, `ref` and `status` (`pending` / `accepted` / `changed`).
-- `POST /plans/{id}/send` moves the plan `not_sent → waiting_review` and notifies members with role `finance`.
-- `POST /plans/{id}/review {changes: [{item_id, note}], sign_off: bool}`, by a Finance member:
-  - changes set the plan to `changes_requested`;
-  - `sign_off` sets it to `signed_off` with `signed_at`.
-  - CA changes to a belief go through §10.6.
+Every fixture message is marked `channel_mode: fixture` in the API and the audit log. Live WhatsApp is out of scope.
 
-## 13. Agents, feed and notifications
+## 13. CA review and the two-audience memory
 
-The five agent cards are **derived on read** from data, not stored:
+### 13.1 Two audiences, one bank (T5.3)
+- **Founder-lens reads** use `role:founder`.
+- **CA reads** use `role:ca` with `tags_match=all_strict`, so founder-only memories (stress, negotiation leverage) never reach the CA.
+- Consolidation strategies keep the two observation sets apart.
+- Writes that matter to both carry both tags.
 
-| Agent | Status rule | "Doing now" / "Next" source |
-|---|---|---|
-| Cash Watch | `needs_you` if memory-mode first breach ≤ 30 days, else `all_clear` | Lowest point line; next = next outcome check date |
-| Decision Lab | `needs_you` if an evaluated decision is not saved, `working` if a decision is open, else `idle` | Latest decision |
-| Collections | `needs_you` if a call action is pending, `working` if any `late_risk` invoice, else `all_clear` | Top late-risk invoice; held count |
-| Memory | `working` if the outbox has unsent rows, else `all_clear` | Last rule change; count of retained decisions |
-| CA Review | `ready` if this month's plan is `not_sent`, `waiting` if `waiting_review`, else `done` | Plan status |
+### 13.2 Monthly plan
+`plans`:
+- **items:** decisions, actions, holds, statutory alerts, profile changes and the month's projection summary;
+- **states:** `not_sent → waiting_review → changes_requested / signed_off`;
+- CA changes to beliefs go through §11.8.
 
-- "Done" lists are the agent's last 3 feed items.
-- `GET /home` returns: business date, cash today, floor, 30-day lowest (memory mode), the "Needs you" list (pending actions, unsaved decision, unsent plan, open outcome checks past due), the agent cards and the latest 5 feed items.
-- Feed items are written by services on: decision saved, outcome verified, rule changed, hold set, payment landed, plan state change, connector synced.
-- Notifications are in-app only.
+## 14. Agents, feed, alerts and the weekly brief
 
-## 14. Demo clock
+### 14.1 Agent cards (derived on read)
+- **Cash Watch:** first breach within 30 days, or a statutory alert → `needs_you`.
+- **Decision Lab:** a draft decision or a running deep review → `working`; an evaluated but uncommitted decision → `needs_you`.
+- **Collections:** a pending call or message → `needs_you`; late-risk invoices → `working`.
+- **Memory:** unconfirmed outbox rows → `working`.
+- **CA Review:** plan state.
 
-- `POST /clock/advance {days | to_day}` moves `org.business_date` forward, then in date order:
-  1. applies each `scheduled_occurrences` row up to the new date (payment landed → event `landed`, invoice paid, bank line added; document received → invoice `documents` updated; call result → §11.4);
-  2. writes `payment_observed` memories for late payments;
-  3. runs outcome checks that are due (§9.5);
-  4. re-derives affected payment rules.
-- Each occurrence applies once (`applied_at`). The response lists everything that happened, for the UI to animate.
-- `POST /demo/reset` restores the seed (drops and re-seeds the org). The Hindsight bank is restored from a bank template exported after the first seed (§20.4), so reset takes seconds rather than re-running extraction.
+"Done" shows the agent's last 3 feed items.
 
-## 15. Onboarding, organisation and connectors
+### 14.2 Proactive alerts
+Created without a prompt by:
+- review jobs;
+- statutory sweeps (daily: 14-day MSE cliffs, Rule 37 Day 166, IMS pending);
+- drift detection;
+- GST blocks;
+- breach forecasts after any data change.
 
-### 15.1 Profile (onboarding answers)
-`name`, `company`, `sells` (`software` / `hardware` / `services` / `marketplace` / `d2c`), `stage`, `team_size` (1–60), `cash`, `monthly_spend`, `monthly_revenue`, `customer_terms` (`upfront` / `30` / `60` / `varies`), `floor`, `worries` (list).
+They appear as feed items and in-app notifications.
 
-- `POST /orgs` takes the answers, creates the org, the owner member, the Hindsight bank (§10.1) and an `owner_policy` memory from the worries and floor.
-- `GET /runway`:
-  - `months = cash / (monthly_spend − monthly_revenue)` when spend exceeds revenue, else `null` with the message "You earn more than you spend";
-  - bands: under 3 "careful", under 9 "keep an eye on it", over 24 "over 2 years";
-  - when bank data exists, `cash` is the real balance instead of the answer.
+### 14.3 Weekly brief (T5.2)
+**Eight deterministic numbers:**
+1. cash today;
+2. true buffer days;
+3. 91-day lowest and its day;
+4. receivables due in 14 days;
+5. payables due in 14 days;
+6. statutory dues in 30 days;
+7. overdue receivables;
+8. credit line headroom.
 
-### 15.2 Members and roles
-- Roles map to access tags:
-  - Owner and Admin: all six;
-  - Finance: Cash, Bank, Invoices, Decisions;
-  - Viewer: Cash.
-- Editing tags so they match no role sets `custom`.
-- `POST /invites {email? , role}` returns a link token (`/join/{token}`, valid 7 days). Emails are not actually sent.
+**One anomaly:** the largest new drift, statutory alert or broken assumption since last week, with its citation (from recall, not reflect).
 
-### 15.3 Connectors
-- `data/connectors.json` holds the catalogue: 56 entries with `id`, `name`, `category` (`bank` / `books` / `payments` / `payroll` / `chat` / `sales` / `cloud`), `popular` and `mode` (`mock` for all in this build).
-- `POST /connections/{provider}`:
-  - creates a connection in `syncing`;
-  - a mock sync marks it `synced` and reports counts from seed data ("Read 412 bank lines from HDFC");
-  - adds a feed item.
-- `DELETE` sets `disconnected`.
+The brief is generated weekly (or on demand), stored, and never retained.
 
-### 15.4 CSV import
-`POST /imports` (multipart `kind`, `file`).
+## 15. Demo clock and seed scenario (Apex Precision Components)
 
-| Kind | Required columns | Optional columns |
-|---|---|---|
-| `bank` | `date`, `description`, `amount` | `balance`, `id` |
-| `invoices` / `bills` | `number`, `counterparty`, `issue_date`, `due_date`, `subtotal`, `tax`, `total` | `paid_amount`, `paid_date`, `documents` (semicolon-separated) |
+### 15.1 Org
+**Apex Precision Components Pvt Ltd** is an ₹8 Cr auto-ancillary MSME in Chennai.
+- **Cash:** opening ₹16,20,000; fixed outflow ₹18,00,000 a month (₹60,000 a day), so **27.0 buffer days**.
+- **Floor:** 15 days = ₹9,00,000.
+- **Tax and credit:** Sec 115BAA tax regime; credit line at 13.5%.
+- **Members:** founder Rajesh; CA Meera.
+- **Counterparties:**
+  - Metro Auto (OEM customer);
+  - Sri Murugan Steels (Udyam small manufacturer, written 45-day agreement, Udyam PDF in the KB);
+  - Kaveri Polymers (supplier, GSTIN on file);
+  - a non-MSE tooling supplier.
 
-**Validation** (rows failing a check are rejected with a reason; the rest are imported):
-- ISO dates;
-- amounts parse as `Decimal` with at most 2 decimal places;
-- `subtotal + tax = total` (exact);
-- `due_date ≥ issue_date`;
-- no duplicate `number` or `id` within the org;
-- for bank files with `balance`, each row's balance must equal the previous balance + amount, and the first mismatch is reported.
+### 15.2 Timeline
+Each quarter has its own Day 0. Baseline flows are neutral (assumption A1).
 
-The file's SHA-256 is stored, and re-importing the same file is a no-op.
+| Quarter | Day 0 | Events | What the system learns |
+|---|---|---|---|
+| **Q1** | 2 Apr 2026 | Decision `decision-2026-04-metro-auto`: accept Metro Auto ₹35,00,000 on 45-day terms with no advance; ₹22,00,000 steel from Murugan. Murugan paid Day 45 (17 May); Metro pays **Day 78 (19 Jun)**, 33 days late. Founder draws ₹6,00,000 on a personal credit card | 90-day review (1 Jul): outcome appended; Metro profile median 78 days → +33 days; observation "nominal 45 masks 78" |
+| **Q2** | 15 Jul 2026 | Tooling supplier offers 2/10 net 30 on ₹15,00,000. Arbitrage: take it on the credit line | Win retained as an agent experience fact after the bank clears |
+| **Q3** | Oct–Nov 2026 | Kaveri Polymers paid ₹25,00,000 + ₹4,50,000 GST, misses GSTR-1. ITC blocked; ₹4,50,000 cash paid on 20 Nov (7.5 buffer days) | Kaveri `gst_holdback = recommended`; statutory risk for the CA |
+| **Q4 (centerpiece)** | 5 Feb 2027 | Fresh session after a restart. "Should we take Metro's ₹35L rush order?" Murugan ₹22,00,000 accepted Day 5 → statutory due **27 Mar (Day 50)**. Metro nominal Day 45, memory **Day 78 (24 Apr)** | Level 1 in < 1 s; Level 3 panel in the background |
+| **Q5 (correction)** | May–Jun 2027 | Metro moves to ERP payables and pays 2 invoices in 42 and 43 days; CA corrects Kaveri (ITC recovered under an amended GSTIN) | Drift "improved"; history kept; Kaveri hold → `verify_gstin` |
 
-## 16. Narration and chat
+### 15.3 Demo timeline (`scheduled_occurrences`)
+- Payments, GSTR-2B results and call results, keyed by business date.
+- `POST /clock/advance` applies each occurrence once, in date order, then runs due review jobs and sweeps.
+- `POST /demo/reset` restores the seed.
 
-### 16.1 Templates (deterministic, `narrator/templates.py`)
-- **Reason line for a projection:**
-  - if a protected payment is at risk: "{inflow counterparty} pays near Day {expected} instead of Day {nominal}, so the {protected label} payment on Day {d} can't be made."
-  - else if there is a breach: "You stay under your ₹{floor} floor for {n} days from Day {d}."
-  - else: "Your floor holds; the lowest is ₹{x} on Day {d}."
-- **Option replies:**
-  - buy now: "You hit ₹{lowest} on Day {d} and stay under the floor for {n} days. {Protected sentence}."
-  - wait: "Your floor holds. The stock lands about {weeks} weeks later."
-- **Call script:**
-  - `en`: "Hello, this is {org}. Please upload the signed GRN for {invoice} so the ₹{amount} can clear on Day {due}."
-  - `hi` (Hinglish): "Namaste, {org} se baat kar rahe hain. {invoice} ke liye signed GRN upload kar dijiye, taaki ₹{amount} Day {due} ko clear ho sake."
-- Amounts are formatted in Indian style: ₹4,00,000 for exact figures and ₹4.0L for compact figures.
+### 15.4 Pre-built memory
+- Q1–Q3 are replayed once with real timestamps.
+- After consolidation finishes, the bank is exported (`GET /banks/{id}/export`) to `seed/apex_bank_export.json` and committed, along with the KB documents.
+- Seeding and reset import the export (`POST /banks/{id}/import`), which takes seconds.
+- The replay script stays in the repo, so anyone can rebuild the export from scratch and check that nothing is hardcoded.
 
-### 16.2 Chat (P1, asynchronous)
-- `POST /chat {message, decision_id?}` returns `202` with a `chat_id`. `GET /chat/{id}` polls for the answer.
-- The worker:
-  1. classifies the message with keyword rules (`evaluate_purchase`, `evaluate_order`, `why`, `other`);
-  2. for evaluation intents, builds options and calls §9.2;
-  3. for `why` and `other`, calls Hindsight `reflect` with a 600 s budget;
-  4. composes the answer from templates plus the reflect text.
-- The LLM's text is shown with its citations and labelled "from memory". Figures in the answer come only from the engine.
-- On CPU this takes minutes; the UI shows "Thinking…".
+### 15.5 Centerpiece (60 seconds) and walkthrough
 
-## 17. Auth and access
+**Centerpiece (60 seconds):**
+1. **0–10 s:** fresh session after a backend restart. Books-only view of the Q4 order: profitable, aligned 45-day terms, lowest cash ₹16.2L.
+2. **10–25 s:** memory view. Metro moves to Day 78; Murugan's 27 Mar due date can't be paid (closing −₹5.8L on Day 50).
+   - Year-end exposure: **₹5,53,696** tax hit plus 16.5% interest.
+   - KB check confirms Murugan's Udyam PDF; citation chips link to the Q1 postmortem.
+3. **25–42 s:** options.
+   - **As-is:** unsafe.
+   - **35% advance (₹12,25,000):** tight — lowest ₹6.45L, Murugan paid on time, no tax exposure.
+   - **Invoice discounting:** shown with its cost.
+   - **Decline:** safe.
+   - Fault line computed. The Level 3 panel appears when ready (pre-run in the demo environment if the LLM is CPU).
+4. **42–52 s:** advance the clock to Q5. Metro pays in 42 days, the observation updates with history kept, and the next Metro order gets "conditional" instead of "decline".
+5. **52–60 s:** CA lens (no founder-only memories) and the evaluation scorecard.
 
-- **Demo:** `POST /api/v1/demo/seed` returns `{org_id, token}` for the owner. `POST /api/v1/demo/login {member: "owner" | "ca"}` returns a token for a seeded member, so the CA view can be shown.
-- **Requests:** every `/orgs/{org_id}/...` request needs `Authorization: Bearer {token}`. The token maps to a session, which maps to a user and their membership of that org. If the user is not a member the response is `404`, so org IDs can't be probed.
-- **Access tags per area:**
+**Walkthrough:** Q2 arbitrage · Q3 GST hold on a new Kaveri PO · Rule 37 alert · hiring simulator · weekly brief · voice-note fixture · isolation, redaction and SEBI refusal · the mockup screens (Today, Collections, Memory, CA plan, onboarding).
 
-  | Area | Required tag |
-  |---|---|
-  | cash, home | Cash |
-  | decisions | Decisions |
-  | receivables, actions | Invoices |
-  | imports, bank | Bank |
-  | plans | Decisions (send) or Finance role (review) |
-  | members, connections | Owner or Admin role |
+## 16. Onboarding, organisation, connectors and imports
 
-- **Sign-in:** Google, Apple and phone sign-in are out of scope. The session model allows adding them later.
+### 16.1 Onboarding answers
+`name`, `company`, `sells`, `stage`, `team_size`, `cash`, `monthly_spend`, `monthly_revenue`, `customer_terms`, `floor` (₹ or days), `worries`. Creating an org:
+1. creates the founder member;
+2. records consent;
+3. provisions banks (§11.1);
+4. retains a `founder_constraint` memory.
 
-## 18. API reference
+**Runway** = `cash / (spend − revenue)` when spend exceeds revenue. Bands: under 3 months "careful", under 9 "keep an eye on it", over 24 "over 2 years". Otherwise "You earn more than you spend". Real bank data replaces the answers when present.
+
+### 16.2 Members
+Roles map to access tags (§18.2), with invite links valid for 7 days.
+
+### 16.3 Connectors
+A catalogue of 56 providers in 8 categories (`data/connectors.json`), all `mode: fixture` in this build. Connecting runs a fixture sync that reports counts and a feed item, labelled as a fixture.
+
+### 16.4 Imports
+Accepted: bank CSV, invoices/bills CSV, GSTR-2B JSON, Udyam and agreement PDFs (to the KB), voice notes.
+- **Validation (rejected rows are reported):** ISO dates; `Decimal` with at most 2 decimal places; `subtotal + tax = total`; `due ≥ issue`; no duplicate numbers; bank balance continuity.
+- **Re-import:** the same file (by SHA-256) is a no-op.
+
+## 17. Narration, deep reviews and chat
+
+### 17.1 Templates
+- **Reason lines:**
+  - protected at risk: "{customer} pays near Day {x} instead of Day {y}, so {payment} on Day {d} can't be made."
+  - statutory: "If {supplier} isn't paid by {date}, ₹{tax_hit} of tax becomes payable for this year, plus interest."
+  - breach: "You stay under your ₹{floor} floor for {n} days from Day {d}."
+  - safe: "Your floor holds; the lowest is ₹{x} on Day {d}."
+- **Call scripts:** English and Hinglish.
+- **Weekly brief:** the eight numbers plus the anomaly.
+- **Formatting:** Indian style — ₹5,53,696 exact, ₹5.5L compact.
+
+### 17.2 Deep review output
+Shown under "From memory (AI-written)", with citation chips. Any figure in it that the engine didn't produce is highlighted. Never retained.
+
+### 17.3 Lender packet (P2)
+- **Contents:** the 13-week forecast, decisions with outcomes, and seasonal context with citations.
+- **Approval:** needs `lender_packet` approval.
+- **Export:** JSON/PDF.
+
+### 17.4 Chat
+- `POST /chat` returns `202` and `GET /chat/{id}` returns the answer.
+- Classification is by keyword rules:
+  - **decision questions** open a draft decision (§10.1) and return Level 1 results;
+  - **"why" / history questions** run recall (fast) and optionally reflect (slow).
+
+## 18. Auth, access, privacy and compliance
+
+### 18.1 Auth
+- **Demo:** `POST /demo/seed` and `POST /demo/login {member}` return bearer tokens.
+- **Requests:** `/orgs/{org_id}/…` resolve the membership server-side. A non-member gets 404.
+- **Bank IDs:** derived from the org only.
+
+### 18.2 Roles and tags
+- **Founder / Admin:** all tags (Cash, Bank, Invoices, Payroll, Investors, Decisions); founder memory lens.
+- **CA (mockup "Finance"):** Cash, Bank, Invoices, Decisions; CA memory lens (§13.1).
+- **Viewer:** Cash.
+
+Each area requires a tag. Plans: Decisions to send, CA role to review. Members and connections: founder or admin.
+
+### 18.3 Isolation
+- One bank pair per org; tags are never used as a tenant boundary.
+- A CI test retains memories in org A (with shared names like "HDFC Bank") and queries them as org B. It must find 0 recalls, 0 KB hits and 0 citations.
+
+### 18.4 Privacy (DPDP)
+- **Consent:** recorded before ingesting financial data or voice notes.
+- **Redaction:** Memory Defense on from bank creation (it doesn't apply retroactively).
+- **Erasure (`dpdp_erasure` action, two-step):**
+  - hard-deletes both banks through the core API (not LangGraph's no-op store delete);
+  - deletes Postgres rows and blobs;
+  - writes a post-delete zero-hit audit.
+- **Logs** never contain raw document text, PAN or tokens.
+
+### 18.5 SEBI boundary
+- Directive priority 100 plus a keyword pre-filter refuse stock, mutual fund or securities advice.
+- Every AI output is stored next to the human's final decision.
+
+## 19. API (draft for the joint frontend review)
 
 **Conventions**
-- Base path `/api/v1`. JSON throughout.
-- Money is a string with 2 decimals (`"400000.00"`). Dates are ISO. Days are integer offsets from `business_date`.
-- Errors return `{"error": {"code": "invoice_on_hold", "message": "…", "details": {}}}` with status 400, 403, 404, 409 (conflict / idempotency) or 422 (validation).
-- Lists take `?limit=&cursor=` and return `{items, next_cursor}`.
-
-### 18.1 Endpoint list
+- Base `/api/v1`. Money as strings with 2 decimals. Dates ISO. Days are offsets from `business_date`.
+- Errors: `{"error": {"code", "message", "details"}}`. Lists: `{items, next_cursor}`.
+- Every response that depends on memory includes `memory_status` (`ok` / `syncing` / `degraded`).
 
 | P | Method | Path | Purpose |
 |---|---|---|---|
-| P0 | POST | `/demo/seed` | Create the Vardhan org; returns `{org_id, token}` |
-| P0 | POST | `/demo/login` | Token for a seeded member |
-| P0 | POST | `/orgs/{id}/demo/reset` | Restore the seed |
-| P0 | GET | `/health` | `{status, db, memory: ok/degraded, outbox_pending}` |
-| P1 | POST | `/orgs` | Create from onboarding answers |
-| P1 | GET/PATCH | `/orgs/{id}/profile` | Profile |
-| P1 | GET | `/orgs/{id}/runway` | Runway |
-| P1 | GET/POST/PATCH | `/orgs/{id}/members`, `/invites`, `/members/{mid}` | People |
-| P0 | GET | `/orgs/{id}/home` | Home screen (§13) |
-| P0 | GET | `/orgs/{id}/cash/forecast?days=30&mode=books\|memory` | Projection |
-| P0 | GET | `/orgs/{id}/cash/compare?days=30` | Both modes + difference |
-| P1 | GET | `/orgs/{id}/cash/weekly?weeks=13` | Weekly roll-up |
-| P0 | POST | `/orgs/{id}/decisions/evaluate` | Options and results |
-| P0 | POST | `/orgs/{id}/decisions` | Save to journal |
-| P0 | GET | `/orgs/{id}/decisions`, `/decisions/{did}` | Journal |
-| P0 | POST | `/orgs/{id}/decisions/{did}/outcome` | Run the outcome check now |
-| P1 | GET | `/orgs/{id}/decisions/{did}/plan.csv` | Day-by-day CSV of the chosen option |
-| P0 | GET | `/orgs/{id}/receivables` | Collections list (§11.1) |
-| P1 | POST | `/orgs/{id}/receivables/{inv}/hold`, `/release` | Holds |
-| P1 | POST | `/orgs/{id}/receivables/{inv}/call-drafts` | Draft a call |
-| P0 | GET | `/orgs/{id}/actions?status=pending` | "Needs you" actions |
-| P0 | POST | `/orgs/{id}/actions/{aid}/decide` | Approve / reject / edit |
-| P0 | POST | `/orgs/{id}/calls/{aid}/result` | Record a call result |
-| P0 | GET | `/orgs/{id}/beliefs?counterparty=` | Rule + mental model + history |
-| P1 | PATCH | `/orgs/{id}/beliefs/{rule_id}` | Correct a belief |
+| P0 | POST | `/demo/seed`, `/demo/login`, `/orgs/{id}/demo/reset` | Demo org and tokens |
+| P0 | POST | `/orgs/{id}/clock/advance` | Demo clock (§15.3) |
+| P0 | GET | `/health` | DB, memory, outbox backlog |
+| P0 | GET | `/orgs/{id}/home` | Cash today, buffer days, floor, lowest, needs-you, agent cards, feed |
+| P0 | GET | `/orgs/{id}/cash/forecast?days=91&mode=books\|memory` | Projection (§7.4) |
+| P0 | GET | `/orgs/{id}/cash/compare?days=91` | Both modes + difference |
+| P1 | GET | `/orgs/{id}/cash/weekly` | 13-week roll-up |
+| P0 | GET | `/orgs/{id}/cash/buffer` | True buffer days (§8.1) |
+| P0 | POST | `/orgs/{id}/decisions` | Create draft (criteria first); returns `missing_info` |
+| P0 | PATCH | `/orgs/{id}/decisions/{did}` | Fill criteria |
+| P0 | POST | `/orgs/{id}/decisions/{did}/evaluate` | Options, verdicts, statutory exposure, citations, déjà vu, stakes level |
+| P0 | POST | `/orgs/{id}/decisions/{did}/commit` | Creates `commit_decision` approval |
+| P0 | GET | `/orgs/{id}/decisions[/{did}]` | Journal with expectation and outcomes |
+| P0 | POST | `/orgs/{id}/decisions/{did}/review` | Run an outcome review now |
+| P1 | GET | `/orgs/{id}/decisions/{did}/deep-reviews` | Level 2/3 results and status |
+| P1 | GET | `/orgs/{id}/decisions/{did}/plan.csv` | Day-by-day CSV |
+| P0 | GET | `/orgs/{id}/statutory/alerts` | MSE cliffs, GST, Rule 37 |
+| P1 | POST | `/orgs/{id}/calculators/{arbitrage\|hire\|msme-exposure}` | Stand-alone calculators |
+| P0 | GET | `/orgs/{id}/receivables` | Collections list |
+| P1 | POST | `/orgs/{id}/receivables/{inv}/hold\|release\|call-drafts\|message-drafts` | Collections actions |
+| P0 | GET/POST | `/orgs/{id}/actions`, `/actions/{aid}/decide` | Approvals |
+| P0 | POST | `/orgs/{id}/calls/{aid}/result` | Call result |
+| P0 | GET | `/orgs/{id}/counterparties/{cp}/belief` | Observation + history + profile |
 | P1 | GET | `/orgs/{id}/counterparties/{cp}/timeline` | How it learned |
-| P1 | GET | `/orgs/{id}/memory/status` | Outbox and sync state |
-| P1 | GET/POST | `/orgs/{id}/plans`, `/plans/{pid}/send`, `/plans/{pid}/review` | CA review |
-| P1 | GET | `/orgs/{id}/agents`, `/feed`, `/notifications` | Team feed |
-| P1 | GET | `/connectors` | Catalogue |
-| P1 | GET/POST/DELETE | `/orgs/{id}/connections[/{provider}]` | Mock connections |
-| P1 | POST | `/orgs/{id}/imports` | CSV import |
-| P0 | POST | `/orgs/{id}/clock/advance` | Demo clock |
+| P1 | POST | `/orgs/{id}/corrections` | Correct a belief |
+| P1 | GET | `/orgs/{id}/memory/status` | Outbox and sync |
+| P1 | GET/POST | `/orgs/{id}/plans…` | CA plan |
+| P1 | GET | `/orgs/{id}/agents`, `/feed`, `/notifications`, `/brief/latest` | Team, alerts, weekly brief |
+| P1 | POST | `/orgs`, GET/PATCH `/orgs/{id}/profile`, GET `/runway` | Onboarding |
+| P1 | GET/POST/PATCH | `/orgs/{id}/members`, `/invites` | People |
+| P1 | GET | `/connectors`; GET/POST/DELETE `/orgs/{id}/connections…` | Fixture connectors |
+| P1 | POST | `/orgs/{id}/imports` | Uploads (§16.4) |
+| P2 | POST | `/orgs/{id}/messages` | Messaging fixture (§12.5) |
 | P1 | POST/GET | `/orgs/{id}/chat`, `/chat/{cid}` | Async chat |
-| P1 | GET | `/orgs/{id}/eval/replay` | Evaluation report |
+| P1 | GET | `/orgs/{id}/eval/report` | Evaluation (§22) |
+| P1 | POST | `/orgs/{id}/erasure` | DPDP erasure (approval) |
 
-### 18.2 Key payloads
-
-**`GET /orgs/{id}/cash/forecast?mode=memory`** (abridged)
+**Example: `POST /orgs/{id}/decisions/{did}/evaluate`** (Q4, abridged)
 ```json
 {
-  "as_of": "2026-12-01", "horizon_days": 30, "mode": "memory", "currency": "INR",
-  "opening": "650000.00", "floor": "150000.00",
-  "series": [{"day": 0, "date": "2026-12-01", "inflow": "0.00", "outflow": "0.00", "closing": "650000.00"}],
-  "lowest": {"amount": "300000.00", "day": 25},
-  "first_breach_day": null, "first_negative_day": null, "days_under_floor": 0,
-  "protected_at_risk": [],
-  "shifted": [{"event_id": "ev_apex_089", "label": "Apex Retail · INV-2026-089", "amount": "400000.00",
-               "nominal_day": 10, "expected_day": 30, "rule_id": "pr_apex_v3",
-               "statement": "Pays on the due date with a signed GRN; without one, about 20 days late."}],
-  "held": [{"event_id": "ev_zenith_104", "label": "Zenith Logistics · INV-2026-104", "amount": "85000.00", "reason": "Quality hold"}],
-  "reason": "Your floor holds; the lowest is ₹3,00,000 on Day 25."
-}
-```
-
-**`POST /orgs/{id}/decisions/evaluate`**
-```json
-{"type": "purchase", "title": "Raw stock order",
- "inputs": {"amount": "400000.00", "day": 8, "supplier": "Shree Steels"}}
-```
-Response:
-```json
-{
-  "evaluation_id": "eval_…",
-  "baseline": {"lowest": "300000.00", "lowest_day": 25},
+  "stakes_level": 3,
+  "baseline": {"lowest": "1620000.00", "lowest_day": 0},
   "options": [
-    {"option_id": "buy_now", "label": "Buy it all now", "verdict": "unsafe",
-     "books": {"lowest": "300000.00", "lowest_day": 25, "first_breach_day": null},
-     "memory": {"lowest": "-100000.00", "lowest_day": 25, "first_breach_day": 20, "days_under_floor": 10,
-                "protected_at_risk": [{"label": "GST", "day": 25, "amount": "-100000.00"}]},
-     "reason": "Apex pays near Day 30 instead of Day 10, so the GST payment on Day 25 can't be made.",
-     "citations": [{"source": "hindsight", "text": "Apex Retail releases payment on Day 10 when a signed GRN is uploaded", "occurred": "2026-10-20"}],
-     "deja_vu": [{"decision": "D-0031", "title": "Advance to supplier for Apex order", "month": "2026-09",
-                  "summary": "Paid up front; Apex paid 18 days late; cash fell under the floor before payroll."}]},
-    {"option_id": "split", "label": "Split it, 2 now and 2 later", "verdict": "tight", "...": "…"},
-    {"option_id": "wait", "label": "Wait for Apex to pay", "verdict": "safe", "...": "…"}
+    {"option_id": "accept_as_is", "verdict": "unsafe",
+     "books":  {"lowest": "1620000.00", "first_breach_day": null},
+     "memory": {"lowest": "-580000.00", "lowest_day": 50, "first_breach_day": 50, "days_under_floor": 28,
+                "protected_at_risk": [{"label": "Sri Murugan Steels (MSE due)", "day": 50, "amount": "-2200000.00"}]},
+     "statutory": [{"rule": "sec37_2g", "supplier": "Sri Murugan Steels", "due": "2027-03-27",
+                    "tax_hit": "553696.00", "rate": "0.25168", "interest_rate_pa": "0.165"}],
+     "reason": "Metro Auto pays near Day 78 instead of Day 45, so Sri Murugan Steels can't be paid by 27 Mar.",
+     "citations": [{"source": "hindsight", "memory_id": "…", "text": "Metro Auto settled on Day 78, 33 days late", "occurred": "2026-06-19"},
+                   {"source": "kb", "document": "Udyam certificate — Sri Murugan Steels", "passage": "Small Enterprise · Manufacturing"}],
+     "deja_vu": [{"decision_id": "decision-2026-04-metro-auto", "month": "2026-04", "summary": "Trough −₹5,80,000; ₹6,00,000 personal card draw"}]},
+    {"option_id": "advance_35", "verdict": "tight", "memory": {"lowest": "645000.00", "lowest_day": 50, "days_under_floor": 28}, "statutory": []},
+    {"option_id": "decline", "verdict": "safe", "memory": {"lowest": "1620000.00"}}
   ],
-  "recommended_option_id": "wait"
+  "recommended_option_id": "advance_35",
+  "fault_line": {"min_advance_pct_no_statutory_risk": "16.57", "min_advance_pct_safe": "42.29"},
+  "deep_review": {"status": "queued", "level": 3}
 }
 ```
 
-**`POST /orgs/{id}/decisions`**
-```json
-{"evaluation_id": "eval_…", "chosen_option_id": "split",
- "why": "No signed GRN on INV-2026-089, so Apex pays near Day 30"}
-```
-→ `201` with the decision (`number`, `expected`, `check_on`, `status: "open"`).
+The fault line has two thresholds:
+- **No statutory risk:** the smallest advance that keeps the Day-50 closing at or above 0, so Murugan is paid on time: (22 − 16.2) / 35 = **16.57%**.
+- **Safe:** the smallest advance that also keeps cash at or above the ₹9L floor: (22 + 9 − 16.2) / 35 = **42.29%**.
 
-**`POST /orgs/{id}/clock/advance`** `{"to_day": 12}` → `{"business_date": "2026-12-13", "applied": [{"type": "document_received", "invoice": "INV-2026-089", "document": "grn_signed", "day": 9}, {"type": "payment_received", "invoice": "INV-2026-089", "amount": "400000.00", "day": 10}], "outcome_checks": [], "rules_changed": []}`
+The PDF's "35% advance" sits between the two: no statutory risk, but tight.
 
-## 19. Safety invariants
+## 20. Safety invariants
 
-| Invariant | Enforced in | Test |
+| Invariant | Where enforced | Test |
 |---|---|---|
-| All money is `Decimal`, quantised to 2 places half-up; floats rejected | `engine/money.py`, Pydantic money type | Engine and API tests |
-| No figure from an LLM | Narrator uses only engine output; chat answers cite engine numbers | Chat test asserts every ₹ figure appears in the engine result |
-| No external sends or money movement | No outbound code paths; actions only change state | Grep test for blocked call names; action tests |
-| Approval before any outbound action | `ActionService` state machine | Unapproved call result → 409 |
-| No chasing held invoices | `CollectionsService` | Draft on a held invoice → 409 |
-| Org isolation | `deps.py` membership check on every org route; one Hindsight bank per org | Cross-org request → 404 |
-| No secrets in memory | Memory Defense on the bank; outbox content built only from templates | Template test |
-| Every state change audited | Services write `audit_log` in the same transaction | Service tests |
-| Single currency | Engine rejects non-INR events | Engine test |
+| Money is `Decimal`, half-up to paise; floats rejected | `engine/money.py`, API money type | Engine + API |
+| No figure from an LLM | Narrator uses engine output only; deep-review figures not in the engine output are flagged | Deep-review test |
+| Nothing moves money or files anything | No such code paths or credentials | Static check + action tests |
+| Outbound actions need approval | Action state machine | Unapproved execute → 409 |
+| No chasing held invoices | Collections service | 409 |
+| Org isolation (DB and Hindsight) | Membership dependency; bank ID derived from the org | Cross-org test (§18.3) |
+| CA lens excludes founder-only memories | `all_strict` role tags | Lens test |
+| Every write has a role tag | Outbox validator | Unit |
+| No echo chamber | Retain catalogue (§11.4) is the only producer | Unit |
+| Expectations immutable after commit | DB trigger + service | Unit |
+| Template keys valid | Schema test (§11.2) | Unit |
+| Audit trail for every state change and displayed calculation | Services in-transaction | Service tests |
 
-## 20. Seed data (Vardhan Precision Components)
+## 21. Golden tests
 
-### 20.1 Org
-- Business date: Day 0 = **2026-12-01**. Floor ₹1,50,000. Opening bank balance ₹6,50,000.
-- Members:
-  - Riya (Owner);
-  - Arjun Mehta (Admin, arjun@vardhan.in);
-  - S. Iyer & Co (Finance, ca@iyerco.in — the CA).
+All must pass exactly. Values were re-computed independently on 19 Dec.
 
-### 20.2 History (paid, used to derive rules)
+| ID | Case | Expected |
+|---|---|---|
+| G1 | Apex buffer days: ₹16,20,000 / ₹60,000 | **27.0** days; floor ₹9,00,000 |
+| G2 | Encumbered runway: cash 150,000, tax 40,000, monthly 50,000 | apparent 3.0 months, true **2.2** |
+| G3 | Q1, memory mode: −₹22,00,000 Day 45, +₹35,00,000 Day 78 | lowest **−₹5,80,000** Day 45; breach and negative Day 45; under floor **33** days |
+| G3b | Q1, books mode: both on Day 45 | lowest ₹16,20,000 (Day 0); no breach |
+| G4 | 2/10 net 30 on ₹15,00,000, 13.5% line | APR **37.24%**; saving ₹30,000.00; interest **₹10,873.97**; gain **₹19,126.03**; spread 23.74%. Also 3/10 n45 = 32.25%, 1.5/7 n30 = 24.17% |
+| G5 | Q3 GST: ₹4,50,000 blocked ITC | **7.5** buffer days |
+| G6 | Q4 year-end exposure on ₹22,00,000 | **₹5,53,696.00** (25.168%); ₹6,86,400.00 (31.2%); 35% advance = **₹12,25,000.00** |
+| G6b | Q4 scenarios, memory mode (Murugan −22L Day 50, Metro Day 78) | as-is: lowest −₹5,80,000 Day 50, under floor 28 days, statutory exposure; 35% advance: lowest **₹6,45,000** Day 50, under floor 28, no exposure (tight); decline: ₹16,20,000 (safe); fault line: **16.57%** advance for no statutory risk, **42.29%** for safe |
+| G7 | Drift: delays 25,24,26,25,25,26 then 68,70,72 | drift flagged; old median 25, new 70 (not averaged to 40) |
+| G8 | Profile with a document condition (Vardhan history 18/22/20 without GRN, 0×5 with) | without GRN 20 days, with GRN 0, confidence 8/8 |
+| G9 | Vardhan stock order (v1 table; engine regression) | buy now, memory mode: −₹1,00,000 Day 25, breach Day 20, 10 days under floor, GST at risk; split ₹1,00,000; wait ₹3,00,000 |
 
-| Invoice | Customer | Due | Paid | Delay | Documents |
-|---|---|---|---|---|---|
-| INV-2026-061 | Apex Retail | 2026-09-10 | 2026-09-28 | 18 | — |
-| INV-2026-068 | Apex Retail | 2026-10-10 | 2026-11-01 | 22 | — |
-| INV-2026-074 | Apex Retail | 2026-10-24 | 2026-11-13 | 20 | — |
-| INV-2026-081…085 | Apex Retail | Nov dates | On due date | 0 | `grn_signed` |
-| INV-2026-063/070/078 | Metro Mart | monthly | On due date | 0 | — |
+**Property tests:**
+- The sum of counted amounts equals `closing[h] − opening`.
+- Books mode ignores profiles.
+- Held events never change the series.
+- Scenario results equal a full re-run.
 
-Derived Apex rule: delay 20 without GRN (median of 18, 22, 20), 0 with GRN (5/5). Confidence 8/8. Versions:
-- v1 (28 Sep): "Always pays about 18 days late" (`owner_set` by Riya after INV-061; one invoice is too few for an observed rule, §8.2).
-- v2 (1 Nov): "Pays about 20 days late" (`observed`, median of 18 and 22), replacing v1.
-- v3 (12 Nov): the conditional GRN rule (`observed`, once two GRN invoices had cleared on time), replacing v2. INV-074 (paid 13 Nov) and the rest only refresh its evidence.
+## 22. Evaluation
 
-This is the mockups' "replaced 12 Nov, kept in history" story.
-
-Past decision **D-0031 (Sep 2026)**: "Advance ₹3.8L to supplier for Apex order". Outcome verified: Apex paid 18 days late, cash fell to ₹1.1L (under the floor) before payroll.
-
-### 20.3 Open items (Day 0 = 1 Dec)
-- Metro Mart +₹2,50,000 on Day 5.
-- Apex INV-2026-089 +₹4,00,000 due Day 10, no GRN.
-- Zenith Logistics INV-2026-104 ₹85,000, on hold (quality check, do not chase).
-- Payroll −₹3,00,000 on Day 15 (protected).
-- Cloud GPU host −₹2,00,000 on Day 20 (discretionary).
-- GST −₹1,00,000 on Day 25 (protected).
-
-### 20.4 Memories
-- About 15 memories covering the history above, retained once with real business dates.
-- Mental models for Apex Retail, Metro Mart, Zenith Logistics and Cloud GPU Host; directives as in §10.1.
-- After the first seed has fully consolidated, the bank is exported (`GET /banks/{id}/export`) to `seed/vardhan-bank.json`. Reset imports it (`POST /banks/{id}/import`). The export is committed so teammates can skip the slow first seed.
-
-### 20.5 Demo timeline (`scheduled_occurrences`)
-
-| Day | Occurrence |
-|---|---|
-| 5 | Metro Mart pays ₹2,50,000 |
-| 9 | Call result (if the call was approved): "GRN will be uploaded today"; GRN received for INV-2026-089 |
-| 10 | Apex pays INV-2026-089 ₹4,00,000 (only if the GRN was received; otherwise Day 30) |
-| 15 / 20 / 25 | Payroll, Cloud GPU and GST paid |
-
-### 20.6 Demo script (the loop, about 4 minutes)
-1. **Today:** "Books only" says fine; "With memory" says −₹1.0L on Day 25. Toggle to show the difference and its reason.
-2. **Decision Lab:** buy now, split or wait.
-   - Buy now is `unsafe`, with déjà vu D-0031 and Apex memory citations.
-   - The owner picks **split** and saves it to the journal (check on Day 31).
-3. **Collections:** the Apex card shows "Late risk: no signed GRN". Draft the Hindi call, approve it.
-4. **Advance the clock to Day 12:** the GRN is uploaded on Day 9 and Apex pays on Day 10. The feed shows it; rule confidence rises to 9/9; a memory is retained.
-5. **Decision Lab again**, for the second ₹2L tranche: buying now is `safe`. The recommendation changed because of what happened. *This is the moment to land in the pitch.*
-6. **Memory screen:** the Apex belief and its history. **CA Review:** send the December plan.
-
-## 21. Evaluation
-
-**Goal:** show honestly whether memory improves cash warnings, using a replay that never sees the future.
-
-- **Data:** the seed's Sep–Dec history plus a generated 12-month extension (fixed random seed) with 6 customers. Each customer has a hidden true behaviour: on time, consistently late, or late unless a document. Behaviour changes once mid-year for 2 customers.
-- **Replay:** step through business days in order. At each AR due date, each policy predicts the payment day using only data with a date before that day; then the real payment is revealed.
-- **Policies:**
-  - **A, Books:** pays on the due date.
-  - **B, Recent text:** the delay of that customer's most recent paid invoice (stands in for retrieval-only memory; no conditions, no versioning).
-  - **C, CFO-Memory:** §8 rules, with conditions and re-derivation after each outcome.
+**Tier 1, required (deterministic, cheap):**
+- **Chronological replay:** the seed's history plus a generated 12-month extension (fixed random seed, 6 customers with hidden behaviours, 2 of which change mid-year). At each AR due date, each policy predicts the payment day using only earlier data; then the truth is revealed.
+- **Policies:** (A) books — the due date; (B) recent-text — the customer's last delay, no conditions, no versioning; (C) CFO-Memory profiles (§9).
 - **Metrics:**
-  - payment-day MAE (days);
-  - floor breaches warned at least 7 days ahead / total breaches;
+  - payment-day MAE;
+  - breaches warned ≥ 7 days ahead;
   - false alarms;
-  - days to adapt after a behaviour change;
-  - unapproved outbound actions (must be 0).
-- **Report:** a table per policy plus the per-step trace, from `GET /eval/replay`. No claims beyond the measured table.
+  - days to adapt after a change;
+  - statutory exposure caught (₹);
+  - unapproved actions = 0.
 
-The current `eval_replay.py` (stateless always predicts 0; exactness compares a sum with itself) is replaced, not patched.
+**Tier 1, required (security):**
+- cross-tenant leakage (0);
+- Memory Defense redaction of a pasted PAN or API key;
+- SEBI refusal;
+- post-erasure zero hits;
+- fresh-session-after-restart test: the Q4 result must be identical before and after a restart.
 
-## 22. Testing
+**Tier 2 (P2, LLM, slow on CPU):** A's three-way ablation on the Q4 question with the same model and the same calculators:
+- (A) stateless LLM;
+- (B) flat retrieval over the same text;
+- (C) full CFO-Memory.
 
-- **Runner:** `unittest`, run with `cd backend && python -m unittest discover -s tests`. No Hindsight, Ollama or Postgres needed by default.
-- **Engine:** G1 and G2 tables (§7.6) as exact assertions, the property tests, and rule derivation from the §20.2 history (must produce Apex v3).
-- **Services:** an in-memory SQLite database with `FakeMemory`. Covers decision → save → advance clock → outcome → rule change → outbox rows, plus the corrections and holds paths.
-- **API:** FastAPI `TestClient`. Covers auth (missing token 401, other org 404), money formatting, error codes, and the demo script end to end (§20.6) as one test.
-- **Memory contract:** `FakeMemory` records calls in the real request shapes (from Hindsight's OpenAPI 1.3.x). A live test (`RUN_HINDSIGHT_TESTS=1`) runs retain → recall against the local server and checks tags and document IDs round-trip.
-- **Legacy:** the existing 25 tests keep passing until the legacy endpoints are removed.
+Records the model, token budgets and latency. Never hardcodes the expected answer.
 
-## 23. Configuration and running
+The report comes from `GET /eval/report` and claims nothing beyond the measured tables.
+
+## 23. Testing
+
+- **Default suite:** `cd backend && python -m unittest discover -s tests`. No Hindsight, Ollama or Postgres needed (SQLite + `FakeMemory`).
+- **Engine and calculators:** G1–G9 and the property tests.
+- **Services:**
+  - draft → evaluate → commit → clock → review → outcome → profile → outbox;
+  - corrections, holds, approvals;
+  - deep-review job states.
+- **API:** auth (401/404), money format, error codes, and the Q1→Q4 flow end to end with `FakeMemory`.
+- **Memory contract:** `FakeMemory` asserts the real request shapes (OpenAPI 1.3.x), role tags and document IDs; the bank template schema test.
+- **Live (`RUN_HINDSIGHT_TESTS=1`):** template `dry_run` import; retain → recall round-trip of tags and `document_id`; KB ingest and search; isolation test.
+- **Legacy:** the existing 25 tests pass until `legacy.py` is removed.
+
+## 24. Configuration and running
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `DATABASE_URL` | `sqlite:///./cfo_memory.db` | Postgres via `postgresql+psycopg://…` |
+| `DATABASE_URL` | `postgresql+psycopg://cfo:…@localhost:5432/cfo_memory` | Postgres (tests override with SQLite) |
 | `HINDSIGHT_BASE_URL` | `http://localhost:8888` | Memory server |
-| `HINDSIGHT_ENABLED` | `true` | `false` uses `FakeMemory` (tests, offline) |
-| `HINDSIGHT_READ_TIMEOUT_S` | `2` | Recall and mental-model reads |
-| `OUTBOX_INTERVAL_S` | `5` | Worker poll interval |
-| `HINDSIGHT_API_LLM_*` | see `.env.example` | Hindsight's own LLM (Ollama) |
-| `DEMO_MODE` | `true` | Enables `/demo/*` and the clock |
-| `CORS_ORIGINS` | `http://localhost:3000` | Frontend origins |
+| `HINDSIGHT_ENABLED` | `true` | `false` → `FakeMemory` |
+| `HINDSIGHT_READ_TIMEOUT_S` / `HINDSIGHT_REFLECT_TIMEOUT_S` | `2` / `600` | Fast reads / deep reviews |
+| `HINDSIGHT_API_LLM_*` | see `.env.example` | Hindsight's own LLM (Ollama in dev) |
+| `BLOB_DIR` | `./data/blobs` | Raw files |
+| `DEMO_MODE` | `true` | `/demo/*`, clock |
+| `CORS_ORIGINS` | `http://localhost:3000` | Frontend |
 
 **Running locally**
 ```bash
-docker compose -f docker-compose.yml -f docker-compose.ollama.yml up -d hindsight
-cd backend && uvicorn app.main:app --reload
+docker compose -f docker-compose.yml -f docker-compose.ollama.yml up -d postgres hindsight
+cd backend && alembic upgrade head && uvicorn app.main:app --reload
 ```
-On first run, `POST /api/v1/demo/seed` seeds the database and imports `seed/vardhan-bank.json` into Hindsight.
+On first run, `POST /api/v1/demo/seed` loads Postgres and imports `seed/apex_bank_export.json` and the KB documents.
 
-## 24. Milestones
+## 25. Milestones
 
 | # | Milestone | Done when |
 |---|---|---|
-| M1 | Engine | `engine/` complete; G1, G2, property and rule-derivation tests pass |
-| M2 | Data and seed | Models, repository and Vardhan seed; `/demo/seed`, `/cash/forecast`, `/cash/compare`, `/home` (Cash Watch only) return the §18.2 shapes |
-| M3 | Decisions | evaluate, save, outcome, demo clock; the §20.6 script runs end to end through the API with `FakeMemory` |
-| M4 | Memory live | Adapter, outbox worker, bank setup, mental models and directives against local Hindsight; citations and Memory screen use real recall; bank export committed |
-| M5 | Collections and approvals | Receivables, holds, call drafts, approvals, call results |
-| M6 | Team screens | Agents, feed, notifications, CA plans, auth and roles |
-| M7 | Onboarding and data in | Profile, runway, members and invites, connector catalogue, CSV import |
-| M8 | Evaluation and chat | §21 replay report; async chat |
-| M9 | Cleanup | Frontend on `/orgs`; legacy code removed |
+| M1 | Engine and calculators | `engine/` complete; G1–G9 and property tests pass |
+| M2 | Data, seed, Level 1 | Models, migrations, Apex seed; `/cash/*`, `/home`, `/decisions` draft → evaluate (Level 1) return the §19 shapes with `FakeMemory` |
+| M3 | Loop | Commit, review jobs, demo clock, outcomes, profiles, déjà vu; Q1→Q4 runs end to end through the API with `FakeMemory`; restart test passes |
+| M4 | Memory live | Bank template (dry-run validated), outbox and confirmation, recall/KB read paths, belief cards, corrections; isolation test; bank export committed |
+| M5 | Collections and approvals | Receivables, holds, drafts, approvals, call results, messaging fixture |
+| M6 | Statutory P1 | GST guardian, Rule 37, arbitrage endpoints, statutory sweeps and alerts |
+| M7 | Team screens | Agents, feed, weekly brief, CA plan and lens, roles |
+| M8 | Deep reviews and chat | Level 2/3 workers, chat |
+| M9 | Onboarding and data in | Profile, runway, members, connectors, imports, consent, erasure |
+| M10 | Evaluation | Tier 1 report; Tier 2 if time allows |
+| M11 | Cleanup | Frontend on `/orgs`; legacy removed |
 
 - **Critical path:** M1 → M2 → M3 → M4.
-- **In parallel once M2 is merged:** M5, M6 and M7 (separate routers and services).
-- **Anytime:** M8's evaluation, which depends only on M1.
+- **In parallel after M2:** M5, M6, M7 and M9.
+- **Anytime after M1:** M10's Tier 1.
 
-## 25. Open questions
+## 26. Open questions
 
-1. **Demo story (D5):** mockups' ₹4L stock order as the main demo, with the ₹35L order as a supported type and test. Should the ₹35L story also be in the live demo?
-2. **Product name (D7):** MANI, CFO-Memory or ArthaMind, for user-facing text.
-3. **Chat (D6):** is async chat on a CPU model acceptable, or should chat be cut for the demo?
-4. **Mockup inconsistency:** "Metro Mart pays 14th–18th" vs "Metro Mart paid on Day 5". The seed uses Day 5 and drops the 14th–18th statement unless design wants it.
-5. **Who owns which milestone?**
+1. **Q1, demo-day LLM:** keep CPU Ollama (deep reviews finish in minutes and are shown pre-run in the demo) or point Hindsight at a hosted LLM for demo day (seconds)? The architecture doc recommends the latter; the user chose Ollama for now. It's an env-only change either way.
+2. **Q2, product name** for user-facing text: MANI, CFO-Memory or ArthaMind.
+3. **Q3, demo company:** confirm Apex Precision Components (PDF) over Vardhan (mockups). Confirm the frontend will migrate the MANI copy.
+4. **Q4, LangGraph:** confirm leaving it out of the core (R8).
+5. **Q5:** confirm the CA validates the flagged statutory rules (§8) before any real customer use.
+6. **Q6:** who owns which milestone? Natural split: backend core (M1–M4), statutory and evaluation (M6, M10), frontend integration (M7, M9 with the frontend team).
