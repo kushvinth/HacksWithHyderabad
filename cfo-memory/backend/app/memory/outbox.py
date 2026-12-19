@@ -9,7 +9,7 @@ from typing import Any, Callable, Optional
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
-from app.db.models import MemoryOutbox, Org
+from app.db.models import MemoryOutbox, Org, SourceArtifact
 from app.memory.port import MemoryPort, RetainItem
 from app.memory.templates import expanded_header
 
@@ -122,6 +122,15 @@ def _kb_bytes(row: MemoryOutbox, meta: dict[str, Any]) -> bytes:
     raise ValueError(f"kb_ingest row {row.id} has no content and no readable blob")
 
 
+def _mark_artifact_indexed(session: Session, artifact_id: Any) -> None:
+    """index_retry settled: the upload that was queued while Hindsight was down is now in the KB."""
+    if not artifact_id:
+        return
+    art = session.get(SourceArtifact, str(artifact_id))
+    if isinstance(art, SourceArtifact) and art.status == "uploaded":
+        art.status = "indexed"
+
+
 def send_row(session: Session, row: MemoryOutbox, memory: MemoryPort, now: datetime, stats: OutboxStats) -> None:
     """Send one leased row. Retains become 'sent' (awaiting confirm); curate/kb_ingest confirm at once."""
     meta = dict(row.meta or {})
@@ -161,6 +170,7 @@ def send_row(session: Session, row: MemoryOutbox, memory: MemoryPort, now: datet
             )
             row.status = "confirmed"
             stats.confirmed += 1
+            _mark_artifact_indexed(session, meta.get("artifact_id"))
         else:
             raise ValueError(f"unknown outbox op {row.op!r}")
     except Exception as exc:  # MemoryUnavailable, KeyError from curate, ValueError ...

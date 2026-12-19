@@ -16,3 +16,4 @@ my-video/**/references/
 cfo_memory.db
 **/data/blobs/
 **/data/test-blobs/
+.claude-work/

@@ -20,6 +20,7 @@ from app.db.models import (
     Counterparty,
     Decision,
     Member,
+    MemoryLink,
     MemoryOutbox,
     Org,
     PaymentProfile,
@@ -309,6 +310,27 @@ def _dec(x: Any) -> Optional[Decimal]:
     return Decimal(str(x))
 
 
+def _memory_in_org_bank(session: Session, org: Org, memory: Optional[MemoryPort], memory_id: str) -> bool:
+    """A memory_id may be corrected only if it is one of this org's memories: a memory_links row, else the
+    org's own bank knows it. When memory cannot be asked (down / no adapter) the correction is accepted and
+    the outbox settles it; an unknown id then dead-letters at once instead of retrying."""
+    if session.scalar(select(MemoryLink.id).where(MemoryLink.org_id == org.id, MemoryLink.memory_id == memory_id)):
+        return True
+    if memory is None:
+        return True
+    bank = org.memory_bank_id or f"msme:{org.id}"
+    try:
+        if memory.memory_history(bank, memory_id):
+            return True
+        exists = getattr(memory, "memory_exists", None)
+        if exists is None:
+            return False
+        found = exists(bank, memory_id)
+        return True if found is None else bool(found)
+    except MemoryUnavailable:
+        return True
+
+
 def apply_correction(
     session: Session,
     org: Org,
@@ -339,6 +361,9 @@ def apply_correction(
         raise AppError("counterparty_required", "counterparty_id is required for this correction", status=422)
     if target_type == "memory" and not body.get("memory_id"):
         raise AppError("memory_id_required", "memory_id is required to correct a memory", status=422)
+    if body.get("memory_id") and not _memory_in_org_bank(session, org, memory, str(body["memory_id"])):
+        raise AppError("not_found", "Memory not found in this organisation's memory", status=404,
+                       details={"memory_id": body["memory_id"]})
 
     old: dict[str, Any] = {}
     target_id = str(body.get("memory_id") or (cp.id if cp else ""))

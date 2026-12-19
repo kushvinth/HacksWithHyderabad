@@ -613,16 +613,17 @@ def build_options(session: Session, org: Org, decision: Decision, inp: Projectio
     except EngineError as exc:
         raise _engine_error(exc) from exc
     all_specs = tuple(specs) + custom
-    if decision.category != "credit_order":
-        # §8.2 runs for every category: an option that deepens the trough under a booked MSE bill shows
-        # the year-end exposure (and escalates to Level 3) just like an order does.
-        booked, _ = _booked_mse_payables(session, org, set())
-        if booked:
-            all_specs = tuple(
-                replace(spec, statutory=tuple(spec.statutory) + tuple(
-                    p for p in booked if p.event_id not in {x.event_id for x in spec.statutory}))
-                for spec in all_specs
-            )
+    # §8.2 runs for every category: an option that deepens the trough under a booked MSE bill shows
+    # the year-end exposure (and escalates to Level 3) just like an order does. Order options already
+    # carry them from credit_order_options; custom options (any category) get them here.
+    first_open = len(specs) if decision.category == "credit_order" else 0
+    booked_all, _ = _booked_mse_payables(session, org, set())
+    if booked_all:
+        all_specs = tuple(
+            spec if i < first_open else replace(spec, statutory=tuple(spec.statutory) + tuple(
+                p for p in booked_all if p.event_id not in {x.event_id for x in spec.statutory}))
+            for i, spec in enumerate(all_specs)
+        )
     for spec in all_specs:
         for ev in spec.add:
             if ev.counterparty_id and ev.counterparty_id not in cp_ids:

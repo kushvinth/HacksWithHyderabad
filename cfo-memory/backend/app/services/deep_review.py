@@ -306,16 +306,36 @@ def _claimable(review: DeepReview) -> bool:
     return False
 
 
-def run_pending(session_factory: sessionmaker[Session], memory: MemoryPort, limit: int = 5,
-                timeout: float = 600.0) -> int:
-    """Process up to `limit` queued (or lease-expired) reviews, oldest first. Returns the count processed."""
+def pending_ids(session_factory: sessionmaker[Session], limit: int = 5) -> list[str]:
+    """Ids of up to `limit` queued (or lease-expired) reviews, oldest first."""
     with session_factory() as session:
         rows = list(session.scalars(select(DeepReview).where(DeepReview.status.in_(("queued", "running")))
                                     .order_by(DeepReview.created_at)))
-        ids = [r.id for r in rows if _claimable(r)][:limit]
+        return [r.id for r in rows if _claimable(r)][:limit]
+
+
+def run_pending(session_factory: sessionmaker[Session], memory: MemoryPort, limit: int = 5,
+                timeout: float = 600.0) -> int:
+    """Process up to `limit` queued (or lease-expired) reviews, oldest first. Returns the count processed."""
+    ids = pending_ids(session_factory, limit)
     for rid in ids:
         run_review_by_id(session_factory, memory, rid, timeout)
     return len(ids)
+
+
+def release_review(session_factory: sessionmaker[Session], review_id: str) -> bool:
+    """Shutdown mid-reflect: hand a still-running review back to the queue now instead of waiting for its
+    lease (reflect timeout + margin) to expire. The interrupted attempt is not counted."""
+    with session_factory() as session:
+        review = session.get(DeepReview, review_id)
+        if review is None or review.status != "running":
+            return False
+        review.status = "queued"
+        review.lease_until = None
+        review.attempts = max(0, (review.attempts or 0) - 1)
+        review.last_error = "worker stopped during reflect; queued for retry"
+        session.commit()
+        return True
 
 
 def review_to_dict(row: DeepReview) -> dict[str, Any]:

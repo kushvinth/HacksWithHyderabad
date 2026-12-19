@@ -186,8 +186,10 @@ def rederive_profiles(session: Session, org: Org, counterparty_ids: set[str], on
         session.add(new)
         session.flush()
         if cp is not None:
+            # Append, never replace: the monthly cp document also holds call notes, promises and drift
+            # radar entries; a 'replace' retain would wipe them (same op as templates.payment_profile_update).
             enqueue_memory(
-                session, org, "retain", f"cp-{cp.tag}-{on.year:04d}-{on.month:02d}",
+                session, org, "retain_append", f"cp-{cp.tag}-{on.year:04d}-{on.month:02d}",
                 f"Profile update: {statement}. Based on {len(payments)} reconciled payments.",
                 "The CFO-Memory agent is speaking (automated payment-profile update)", on,
                 ["role:founder", "record_kind:counterparty_behavior", f"cp:{cp.tag}", "source:bank_reconciled"],

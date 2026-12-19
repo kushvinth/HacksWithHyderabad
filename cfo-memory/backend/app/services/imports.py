@@ -355,8 +355,10 @@ def import_file(
         except MemoryUnavailable:
             enqueue_memory(session, org, "kb_ingest", doc_id, "", f"upload {kind}", None, tags,
                            {"blob_path": str(path), "filename": filename, "artifact_id": artifact.id})
+            # §16.4: the file stays in the blob store; the outbox worker re-reads it from blob_path
+            # (index_retry) and flips the artifact to 'indexed' once Hindsight takes it.
             artifact.kb_document_id = doc_id
-            result = {"kb_document_id": doc_id, "memory": "degraded", "queued": True}
+            result = {"kb_document_id": doc_id, "memory": "degraded", "queued": True, "index_retry": True}
     else:
         result = {"stored": True, "note": "voice-note transcription is not implemented in this build"}
 

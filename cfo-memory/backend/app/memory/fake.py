@@ -271,6 +271,11 @@ class FakeMemory:
         unit = next((u for u in (bank.units.values() if bank else []) if u.id == memory_id), None)
         return [dict(h) for h in unit.history] if unit else []
 
+    def memory_exists(self, bank_id: str, memory_id: str) -> Optional[bool]:
+        self._record("memory_exists", bank_id=bank_id, memory_id=memory_id)
+        bank = self._bank(bank_id)
+        return any(u.id == memory_id for u in (bank.units.values() if bank else []))
+
     def get_mental_model(self, bank_id: str, mm_id: str) -> Optional[MentalModel]:
         self._record("get_mental_model", bank_id=bank_id, mm_id=mm_id)
         bank = self._bank(bank_id)

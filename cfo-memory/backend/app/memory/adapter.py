@@ -224,7 +224,18 @@ class HindsightHttpMemory:
             body["state"] = state
         if reason is not None:
             body["reason"] = reason
-        self._request("PATCH", f"{self._bank(bank_id)}/memories/{seg(memory_id)}", json=body)
+        found = self._request("PATCH", f"{self._bank(bank_id)}/memories/{seg(memory_id)}", json=body, allow_404=True)
+        if found is None:
+            # Unknown memory: a permanent failure (the outbox dead-letters KeyError at once), not an outage.
+            raise KeyError(memory_id)
+
+    def memory_exists(self, bank_id: str, memory_id: str) -> Optional[bool]:
+        """True/False when Hindsight answers; raises MemoryUnavailable when it cannot be asked."""
+        data = self._request(
+            "GET", f"{self._bank(bank_id)}/memories/{seg(memory_id)}", timeout=min(self.read_timeout, 2.0),
+            allow_404=True,
+        )
+        return data is not None
 
     def kb_ingest(
         self, kb_id: str, document_id: str, filename: str, content: bytes, tags: Optional[list[str]] = None

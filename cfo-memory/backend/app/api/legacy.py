@@ -29,14 +29,21 @@ _service_lock = threading.Lock()
 
 
 def get_service() -> Any:
-    """Build CFOService on first use (never at import: its seed may talk to Hindsight)."""
+    """Build CFOService on first use, never at import.
+
+    The legacy playground always runs on the in-process Hindsight stand-in, whatever
+    HINDSIGHT_API_ENABLED says: its seed does synchronous retains and its forecast calls reflect,
+    and no request may block on either (or fail because Hindsight is still starting). The real
+    memory path is the /api/v1/orgs API with its outbox and workers.
+    """
     global _service
     if _service is None:
         with _service_lock:
             if _service is None:
                 from app.api.service import CFOService
+                from app.memory.hindsight_client import InMemoryHindsightClient
 
-                _service = CFOService()
+                _service = CFOService(hindsight=InMemoryHindsightClient())
     return _service
 
 

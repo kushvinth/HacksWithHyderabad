@@ -7,7 +7,7 @@ from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 from typing import Any, Optional
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.api.errors import AppError
@@ -190,8 +190,11 @@ def create_org(
     money = {k: _money(answers.get(k), k) for k in MONEY_ANSWERS}
     floor_days, floor_info = _floor_days(answers.get("floor"), money["monthly_spend"])
 
+    email = (email or "").strip().lower() or None  # one account per address, whatever the casing
     if email:
-        existing = session.scalar(select(User).where(User.email == email))
+        existing = session.scalars(
+            select(User).where(func.lower(User.email) == email).order_by(User.created_at)
+        ).first()
         if existing is not None and (caller is None or caller.id != existing.id):
             raise AppError("email_registered", "This email is already registered; sign in to create another org",
                            status=409, details={"field": "email"})

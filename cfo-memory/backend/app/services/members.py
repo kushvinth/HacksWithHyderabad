@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.api.deps import ALL_TAGS, ROLE_TAGS, effective_tags
@@ -123,7 +123,8 @@ def accept_invite(
         if user.email and user.email.strip().lower() != (invite.email or "").strip().lower():
             raise AppError("forbidden", "This invite was sent to a different email address", status=403)
     else:
-        existing = session.scalar(select(User).where(User.email == invite.email))
+        invited = (invite.email or "").strip().lower()
+        existing = session.scalars(select(User).where(func.lower(User.email) == invited)).first()
         if existing is not None:
             # Never mint a session for a pre-existing account without proof it is theirs.
             raise AppError("sign_in_required", "Sign in as the invited account to accept this invite",
