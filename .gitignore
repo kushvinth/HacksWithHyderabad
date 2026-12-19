@@ -15,3 +15,4 @@ my-video/**/references/
 *.log
 cfo_memory.db
 **/data/blobs/
+**/data/test-blobs/
