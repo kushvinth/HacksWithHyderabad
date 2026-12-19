@@ -16,26 +16,42 @@ services:
       retries: 10
 
   hindsight:
-    image: ghcr.io/vectorize-io/hindsight:latest
+    image: images.hindsight.ai/hindsight:${HINDSIGHT_VERSION:-latest}
+    stop_grace_period: 75s
     ports:
-      - "8888:8888"
+      - "8888:8888" # API
+      - "9999:9999" # Hindsight web UI (browse memories)
     environment:
-      HINDSIGHT_API_LLM_API_KEY: ${OPENAI_API_KEY:-}
+      HINDSIGHT_API_LLM_PROVIDER: ${HINDSIGHT_API_LLM_PROVIDER:?Set HINDSIGHT_API_LLM_PROVIDER in .env}
+      HINDSIGHT_API_LLM_API_KEY: ${HINDSIGHT_API_LLM_API_KEY:-not-needed}
+      # Empty values fall back to Hindsight's defaults for the provider.
+      HINDSIGHT_API_LLM_MODEL: ${HINDSIGHT_API_LLM_MODEL:-}
+      HINDSIGHT_API_LLM_BASE_URL: ${HINDSIGHT_API_LLM_BASE_URL:-}
+    extra_hosts:
+      # Lets HINDSIGHT_API_LLM_BASE_URL point at Ollama on the host (Linux).
+      - "host.docker.internal:host-gateway"
+    volumes:
+      # Hindsight's embedded Postgres; memories survive restarts.
+      - hindsight_data:/home/hindsight/.pg0
     restart: unless-stopped
 
   backend:
     build:
       context: ./backend
     env_file:
-      - .env.example
+      - path: .env
+        required: false
     environment:
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-cfo}:${POSTGRES_PASSWORD:-cfo_dev_password}@postgres:5432/${POSTGRES_DB:-cfo_memory}
       HINDSIGHT_BASE_URL: http://hindsight:8888
+      HINDSIGHT_API_ENABLED: "true"
     ports:
       - "8000:8000"
     depends_on:
       postgres:
         condition: service_healthy
+      hindsight:
+        condition: service_started
 
   frontend:
     build:
@@ -49,3 +65,4 @@ services:
 
 volumes:
   pg_data:
+  hindsight_data:

@@ -1,0 +1,27 @@
+# Run Hindsight against Ollama on this machine.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.ollama.yml up -d hindsight
+#
+# Ollama listens on 127.0.0.1 by default, which a normal container cannot reach,
+# so Hindsight joins the host network instead (Linux). Its API and web UI are then
+# on localhost:8888 and localhost:9999 directly.
+
+services:
+  hindsight:
+    network_mode: host
+    ports: !reset []
+    extra_hosts: !reset []
+    environment:
+      HINDSIGHT_API_LLM_PROVIDER: ollama
+      HINDSIGHT_API_LLM_BASE_URL: http://127.0.0.1:11434/v1
+      HINDSIGHT_API_LLM_MODEL: ${HINDSIGHT_API_LLM_MODEL:-huihui_ai/qwen3-abliterated:8b-v2}
+      # CPU-only machines are slow: allow long calls and a context big enough
+      # for Hindsight's extraction prompt (Ollama's default is 4096).
+      HINDSIGHT_API_LLM_TIMEOUT: ${HINDSIGHT_API_LLM_TIMEOUT:-900}
+      HINDSIGHT_API_LLM_OLLAMA_NUM_CTX: ${HINDSIGHT_API_LLM_OLLAMA_NUM_CTX:-8192}
+
+  backend:
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      HINDSIGHT_BASE_URL: http://host.docker.internal:8888
