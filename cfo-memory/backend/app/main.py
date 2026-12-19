@@ -13,15 +13,18 @@ from types import ModuleType
 from typing import Any, Optional
 
 from fastapi import APIRouter, FastAPI, Request
+from fastapi.responses import PlainTextResponse
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 
 from app.api.errors import register_error_handlers
 from app.api.legacy import router as legacy_router
-from app.config import Settings, settings as default_settings
+from app.api.middleware import SecurityMiddleware
+from app.config import Settings, _under_test, settings as default_settings
 from app.db.session import SessionLocal, init_db, make_engine, make_session_factory
 from app.memory.fake import FakeMemory
 from app.memory.port import MemoryPort
+from app.observability import Metrics, configure_logging
 from app.services.common import outbox_pending
 
 logger = logging.getLogger(__name__)
@@ -93,9 +96,22 @@ def build_memory(cfg: Settings) -> MemoryPort:
     return FakeMemory()
 
 
+def check_production_settings(cfg: Settings) -> None:
+    """ENVIRONMENT=prod: refuse DEMO_MODE; warn when Hindsight memory is off."""
+    if not getattr(cfg, "is_prod", False):
+        return
+    if cfg.demo_mode:
+        raise RuntimeError("Refusing to start: DEMO_MODE=true is not allowed when ENVIRONMENT=prod")
+    if not cfg.hindsight_enabled:
+        logger.warning("ENVIRONMENT=prod with HINDSIGHT_ENABLED=false: decision memory runs on FakeMemory")
+
+
 def create_app(settings: Optional[Settings] = None, memory: Optional[MemoryPort] = None) -> FastAPI:
     """Build the API. Engine, session factory and memory are set on app.state immediately."""
     cfg = settings or default_settings
+    check_production_settings(cfg)
+    if not _under_test():
+        configure_logging(getattr(cfg, "log_format", "text"))
     engine = make_engine(cfg.database_url)
     session_factory = make_session_factory(engine)
     if settings is None:
@@ -131,7 +147,8 @@ def create_app(settings: Optional[Settings] = None, memory: Optional[MemoryPort]
     app.state.router_errors = {}
     app.state.routers_included = []
 
-    origins = list(dict.fromkeys([*cfg.cors_origins, "http://localhost:3000", "http://127.0.0.1:3000"]))
+    local_origins = [] if cfg.is_prod else ["http://localhost:3000", "http://127.0.0.1:3000"]
+    origins = list(dict.fromkeys([*cfg.cors_origins, *local_origins]))
     app.add_middleware(
         CORSMiddleware,
         allow_origins=origins,
@@ -139,7 +156,23 @@ def create_app(settings: Optional[Settings] = None, memory: Optional[MemoryPort]
         allow_methods=["*"],
         allow_headers=["*"],
     )
+    metrics = Metrics()
+    app.state.metrics = metrics
+    app.add_middleware(SecurityMiddleware, settings=cfg, metrics=metrics)  # outermost
     register_error_handlers(app)
+
+    @app.get("/metrics", include_in_schema=False)
+    def prometheus_metrics(request: Request) -> PlainTextResponse:
+        pending: Optional[float] = None
+        try:
+            with request.app.state.session_factory() as session:
+                pending = float(outbox_pending(session))
+        except Exception:
+            pending = None
+        body = request.app.state.metrics.render(
+            {"outbox_pending": ("Unconfirmed memory outbox rows.", pending)}
+        )
+        return PlainTextResponse(body, media_type="text/plain; version=0.0.4; charset=utf-8")
 
     @app.get("/health")
     def health(request: Request) -> dict[str, Any]:

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+import sys
 from dataclasses import dataclass, field
 
 
@@ -18,6 +19,16 @@ def _env_bool(name: str, default: bool) -> bool:
 def _env_float(name: str, default: float) -> float:
     raw = os.getenv(name)
     return float(raw) if raw else default
+
+
+def _env_int(name: str, default: int) -> int:
+    raw = os.getenv(name)
+    return int(raw) if raw else default
+
+
+def _under_test() -> bool:
+    """True when running under unittest/pytest (rate limiting defaults off there)."""
+    return "pytest" in sys.modules or any("unittest" in str(a) for a in sys.argv[:1])
 
 
 def _env_list(name: str, default: list[str]) -> list[str]:
@@ -55,6 +66,17 @@ class Settings:
         default_factory=lambda: _env_bool("DEMO_MOCK_CONNECTORS", True)
     )
     default_currency: str = field(default_factory=lambda: _env("DEFAULT_CURRENCY", "INR"))
+    # Enterprise security / ops hardening.
+    environment: str = field(default_factory=lambda: _env("ENVIRONMENT", "dev").strip().lower())
+    session_ttl_hours: float = field(default_factory=lambda: _env_float("SESSION_TTL_HOURS", 12.0))
+    rate_limit_per_minute: int = field(
+        default_factory=lambda: _env_int("RATE_LIMIT_PER_MINUTE", 0 if _under_test() else 120)
+    )
+    log_format: str = field(default_factory=lambda: _env("LOG_FORMAT", "text").strip().lower())
+
+    @property
+    def is_prod(self) -> bool:
+        return self.environment in {"prod", "production"}
 
 
 settings = Settings()

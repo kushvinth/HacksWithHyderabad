@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Optional
 
 from fastapi import Depends, Header, Path, Request
@@ -52,19 +52,35 @@ def _bearer(authorization: Optional[str]) -> str:
     return token
 
 
+def _aware(dt: datetime) -> datetime:
+    return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+
+
+def session_expiry(auth: AuthSession, ttl_hours: float) -> Optional[datetime]:
+    """Explicit expires_at wins; else created_at + SESSION_TTL_HOURS (ttl <= 0 means no expiry)."""
+    if auth.expires_at is not None:
+        return _aware(auth.expires_at)
+    if ttl_hours and ttl_hours > 0 and auth.created_at is not None:
+        return _aware(auth.created_at) + timedelta(hours=ttl_hours)
+    return None
+
+
 def get_auth_session(
+    request: Request,
     authorization: Optional[str] = Header(default=None),
     session: Session = Depends(get_session),
 ) -> AuthSession:
-    """Resolve the bearer token to a live AuthSession or raise 401."""
+    """Resolve the bearer token to a live (unrevoked, unexpired) AuthSession or raise 401."""
     token = _bearer(authorization)
     auth = session.scalar(select(AuthSession).where(AuthSession.token == token))
     if auth is None or auth.revoked_at is not None:
         raise AppError("unauthorized", "Invalid or expired token", status=401)
-    if auth.expires_at is not None:
-        exp = auth.expires_at if auth.expires_at.tzinfo else auth.expires_at.replace(tzinfo=timezone.utc)
-        if exp < datetime.now(timezone.utc):
-            raise AppError("unauthorized", "Invalid or expired token", status=401)
+    cfg = getattr(request.app.state, "settings", None)
+    exp = session_expiry(auth, float(getattr(cfg, "session_ttl_hours", 0) or 0))
+    if exp is not None and exp < datetime.now(timezone.utc):
+        raise AppError("unauthorized", "Invalid or expired token", status=401)
+    if auth.org_id:
+        request.scope.setdefault("state", {})["org_id"] = auth.org_id
     return auth
 
 
