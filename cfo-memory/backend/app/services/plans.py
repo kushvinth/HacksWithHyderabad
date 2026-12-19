@@ -47,7 +47,7 @@ def build_items(session: Session, org: Org, month: str) -> tuple[list[dict[str, 
         select(Decision).where(
             Decision.org_id == org.id,
             or_(Decision.id.like(f"decision-{month}-%"),
-                Decision.status.in_(("draft", "evaluating", "committed", "review_due"))),
+                Decision.status.in_(("draft", "evaluating", "awaiting_approval", "committed", "review_due"))),
         ).order_by(Decision.id)
     )
     for d in decisions:

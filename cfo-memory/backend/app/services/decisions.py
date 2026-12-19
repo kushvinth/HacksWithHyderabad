@@ -55,10 +55,10 @@ from app.engine.types import (
 from app.memory.port import MemoryUnavailable
 from app.narrator.templates import format_inr
 from app.services.action_registry import register
-from app.services.common import audit, business_day, enqueue_memory, jsonable, load_config, memory_status
+from app.services.common import add_feed, audit, business_day, enqueue_memory, jsonable, load_config, memory_status
 
 CATEGORIES = ("credit_order", "purchase", "capex", "hire", "debt", "discount", "supplier_stretch", "early_pay")
-EDITABLE_STATUSES = ("draft", "evaluating")
+EDITABLE_STATUSES = ("draft", "evaluating", "awaiting_approval")
 FROZEN_STATUSES = ("committed", "review_due", "verified", "partially_verified", "superseded")
 REVIEW_KINDS = (("d30", 30), ("d60", 60), ("d90", 90))
 RECALL_TYPES = ["world", "experience", "observation"]
@@ -147,7 +147,33 @@ def get_decision(session: Session, org: Org, decision_id: str) -> Decision:
     decision = session.get(Decision, decision_id)
     if decision is None or decision.org_id != org.id:
         raise AppError("not_found", "Decision not found", status=404)
+    _sync_awaiting(session, org, decision)
     return decision
+
+
+def _sync_awaiting(session: Session, org: Org, decision: Decision) -> None:
+    """A decision awaiting approval falls back to 'evaluating' once no commit approval is still open
+    (the generic decide endpoint has no reject hook, so this reconciles lazily on read)."""
+    if decision.status != "awaiting_approval":
+        return
+    open_action = session.scalar(select(Action).where(
+        Action.org_id == org.id, Action.kind == "commit_decision", Action.ref_id == decision.id,
+        Action.status.in_(("pending", "approved", "executed"))).limit(1))
+    if open_action is None:
+        decision.status = "evaluating"
+        session.flush()
+
+
+def on_action_rejected(session: Session, org: Org, action: Action, member: Optional[Member] = None,
+                       memory: Any = None) -> Optional[dict]:
+    """Call when a commit_decision approval is rejected/expired: the decision goes back to 'evaluating'."""
+    if action.kind != "commit_decision" or action.org_id != org.id:
+        return None
+    decision = session.get(Decision, (action.payload or {}).get("decision_id", ""))
+    if decision is None or decision.org_id != org.id:
+        return None
+    _sync_awaiting(session, org, decision)
+    return {"decision_id": decision.id, "status": decision.status}
 
 
 def _counterparty(session: Session, org: Org, cp_id: Optional[str]) -> Optional[Counterparty]:
@@ -392,6 +418,14 @@ def create_draft(session: Session, org: Org, member: Member, payload: dict[str, 
     return decision
 
 
+def _cancel_pending_commits(session: Session, org: Org, decision: Decision) -> None:
+    """Inputs changed while a commit was awaiting approval: that approval is now stale."""
+    for a in session.scalars(select(Action).where(
+            Action.org_id == org.id, Action.kind == "commit_decision", Action.ref_id == decision.id,
+            Action.status == "pending")):
+        a.status = "expired"
+
+
 def update_draft(session: Session, org: Org, member: Member, decision: Decision, patch: dict[str, Any]) -> Decision:
     """PATCH /decisions/{id}: merge criteria/inputs. Committed decisions are frozen (409)."""
     if decision.status not in EDITABLE_STATUSES:
@@ -408,7 +442,9 @@ def update_draft(session: Session, org: Org, member: Member, decision: Decision,
     if patch.get("criteria") is not None:
         merged = {**(decision.criteria or {}), **dict(patch["criteria"])}
         decision.criteria = _normalise_criteria(org, merged)
-    if decision.status == "evaluating":
+    if decision.status == "awaiting_approval":
+        _cancel_pending_commits(session, org, decision)
+    if decision.status in ("evaluating", "awaiting_approval"):
         decision.status = "draft"  # inputs changed: the old evaluation is stale
         decision.evaluation = None
     session.flush()
@@ -906,8 +942,13 @@ def evaluate(session: Session, org: Org, member: Member, decision: Decision, mem
     }
     decision.evaluation = jsonable(result)
     decision.stakes_level = level
+    if decision.status == "awaiting_approval":
+        _cancel_pending_commits(session, org, decision)
     decision.status = "evaluating"
     session.flush()
+    add_feed(session, org.id, "decision_lab", f"Evaluated: {decision.title}",
+             f"{len(options_json)} options checked against the cash floor; recommended {rec_id}",
+             ref_type="decision", ref_id=decision.id)
     audit(session, org.id, member.user_id, "decision.evaluate", "decision", decision.id,
           f"Evaluated '{decision.title}': recommended {rec_id}",
           {"inputs": {"opening": inp.opening, "floor": inp.floor, "as_of": inp.as_of, "events": len(inp.events)},
@@ -939,10 +980,13 @@ def request_commit(session: Session, org: Org, member: Member, decision: Decisio
         raise AppError("invalid_input", "option_id is required", status=422)
     opt = find_option(decision, option_id)
     key = f"commit:{decision.id}:{opt['option_id']}"
-    existing = session.scalar(select(Action).where(Action.idempotency_key == key))
+    existing = session.scalar(select(Action).where(Action.org_id == org.id, Action.idempotency_key == key))
     if existing is not None and existing.status in ("pending", "approved", "executed"):
+        if existing.status == "pending" and decision.status != "awaiting_approval":
+            decision.status = "awaiting_approval"
+            session.flush()
         return existing
-    if existing is not None:
+    if existing is not None or session.scalar(select(Action.id).where(Action.idempotency_key == key)) is not None:
         key = f"{key}:{utcnow().timestamp():.0f}"
     action = Action(
         org_id=org.id, kind="commit_decision", title=f"Commit: {decision.title} — {opt['label']}",
@@ -954,7 +998,10 @@ def request_commit(session: Session, org: Org, member: Member, decision: Decisio
         status="pending", idempotency_key=key, ref_type="decision", ref_id=decision.id, created_by=member.user_id,
     )
     session.add(action)
+    decision.status = "awaiting_approval"
     session.flush()
+    add_feed(session, org.id, "decision_lab", f"Commit requested: {decision.title}",
+             f"{opt['label']} awaits founder approval", ref_type="decision", ref_id=decision.id)
     audit(session, org.id, member.user_id, "decision.commit_requested", "action", action.id,
           f"Commit of '{decision.title}' ({opt['option_id']}) awaits founder approval",
           {"decision_id": decision.id, "option_id": opt["option_id"]})
@@ -1057,6 +1104,9 @@ def approve_commit(session: Session, org: Org, action: Action, member: Optional[
     decision.chosen_option_id = opt["option_id"]
     decision.committed_by = member.user_id
     decision.committed_at = utcnow()
+    add_feed(session, org.id, "decision_lab", f"Committed: {decision.title}",
+             f"{opt['label']} approved; expectation locked and reviews scheduled", ref_type="decision",
+             ref_id=decision.id)
 
     # 4. decision_thesis memory (outbox, same transaction)
     cp_tags = sorted({c.tag for c in (session.get(Counterparty, i) for i in
